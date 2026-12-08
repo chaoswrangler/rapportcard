@@ -1640,7 +1640,7 @@ const STEP_INFO={
   extract:['Step 5 of 7: Extracting evidence','Pulling cited facts, quotes and human details from the pages in parallel batches. About a minute.'],
   leads:['Step 6 of 7: Deep dive','Following the best leads: their own sites, accounts they link to themselves, and talks or projects mentioned elsewhere.'],
   write:['Step 7 of 7: Writing the briefing','Writing from the evidence. The text streams in on the Dossier tab, then the character card is drawn. About a minute.']};
-const FREE_STEP={find:['Step 1 of 3: Searching free sources','Checking GitHub, research papers, Hacker News, Stack Overflow, Bluesky, Mastodon, Wikipedia, news and podcasts. Under a minute.'],
+const FREE_STEP={find:['Step 1 of 3: Searching free sources','About 30 free sources in three rounds: by name (Wikidata, GitHub, research and book databases, talks, podcasts, Bluesky, Mastodon, news), then accounts they link to themselves, then their company. Usually 1 to 2 minutes.'],
   resolve:['Step 2 of 3: Matching results','Keeping results that match the name and your detail; name-only matches go to a list for you to check.'],
   write:['Step 3 of 3: Building the source digest','Grouping what was found, with links to search further.']};
 function announce(k){const r=C().run;if(!r)return;const info=(r.free?FREE_STEP:STEP_INFO)[k];if(!info)return;r.now={k,title:info[0],detail:info[1],at:Date.now()};r.log.push({msg:`${info[0]}. ${info[1]}`,kind:'step',t:Date.now()});if(r.log.length>80)r.log.shift()}
@@ -1696,7 +1696,7 @@ Build a numbered evidence list (E1, E2, and so on). For each item record: URL, p
 Follow the strongest leads: their own sites and blogs, talks referenced elsewhere, podcasts they appeared on, projects they mention, and site: searches on their confirmed domains. When you find a social account they link to themselves, read what they post publicly about their work, creative pursuits and interests. Stop when new searches stop adding information, and record why you stopped.
 ${ev?`
 === STARTING EVIDENCE (already found by Rapport Card from free sources; verify and build on it, keep these IDs) ===
-${ev}${ledger?`\nProfiles that matched the name and detail:\n${ledger}`:''}
+${ev}${ledger?`\nProfiles that matched the name and detail:\n${ledger}`:''}${(()=>{const H=C().run?.handles||{};const rows=Object.entries(H).filter(([k,v])=>v&&v.length).map(([k,v])=>`${k}: ${v.join(', ')}`);return rows.length?`\nAccounts and websites they link to themselves (start the deep dive here):\n${rows.join('\n')}`:''})()}
 `:''}
 === STEP 6. WRITE THE BRIEFING ===
 Follow the writing instructions at the end exactly, including the section order for the mode (${INT?'INTERVIEW PREP ORDER':'REQUIRED ORDER'}). Cite evidence inline as [E#](url). In Research notes, report the searches you actually ran.
@@ -1771,10 +1771,12 @@ const FREE_SOURCES=[
    for(const u of (r?.items||[]).slice(0,3)){const d=await jget(`https://api.github.com/users/${u.login}`);if(!d)continue;
      const txt=[d.name,d.bio,d.company,d.blog].filter(Boolean).join(' | ');const sc=freeScore(txt+' '+d.login,s);
      out.push({cat:'identity',type:'Profile / bio',url:d.html_url,title:`GitHub: ${d.name||d.login}`,text:txt||'GitHub profile',sc,profile:true,links:[d.blog,d.twitter_username?'https://x.com/'+d.twitter_username:''].filter(Boolean)});
-     if(sc>=freeTH(s)){const repos=await jget(`https://api.github.com/users/${u.login}/repos?sort=updated&per_page=10`);
+     if(sc>=freeTH(s)){addH(ctx,'github',d.login);if(d.blog)addH(ctx,'website',d.blog);if(d.twitter_username)addH(ctx,'x',d.twitter_username);const repos=await jget(`https://api.github.com/users/${u.login}/repos?sort=updated&per_page=10`);
+       ctx.repos=(Array.isArray(repos)?repos:[]).filter(x=>!x.fork).map(x=>x.name);
        for(const x of (Array.isArray(repos)?repos:[]).filter(x=>!x.fork).slice(0,8))out.push({cat:'code',type:'Code / project',url:x.html_url,title:`${x.name}${x.stargazers_count?` (${x.stargazers_count} stars)`:''}`,text:x.description||'Repository',date:(x.pushed_at||'').slice(0,10),sc,owner:d.html_url})}}
    return out}],
  ['Stack Overflow',async(s,N)=>{const r=await jget(`https://api.stackexchange.com/2.3/users?inname=${encodeURIComponent(N)}&site=stackoverflow&pagesize=5&order=desc&sort=reputation`);
+   for(const u of r?.items||[])if(freeScore(strip(u.display_name)+' '+(u.website_url||''),s)>=freeTH(s)&&u.account_id){ctx.seAccounts.push(u.account_id);if(u.website_url)addH(ctx,'website',u.website_url)}
    return (r?.items||[]).map(u=>({cat:'code',type:'Profile / bio',url:u.link,title:`Stack Overflow: ${strip(u.display_name)}`,text:`${strip(u.display_name)}, reputation ${u.reputation}${u.website_url?', site '+u.website_url:''}`,sc:freeScore(strip(u.display_name)+' '+(u.website_url||''),s),profile:true}))}],
  ['Hacker News',async(s,N)=>{const r=await jget(`https://hn.algolia.com/api/v1/search?query=${encodeURIComponent('"'+N+'"')}&tags=story&hitsPerPage=15`);
    return (r?.hits||[]).map(x=>({cat:'writing',type:'Writing',url:x.url||`https://news.ycombinator.com/item?id=${x.objectID}`,title:x.title,text:`${x.title} (${x.points||0} points on Hacker News)`,date:(x.created_at||'').slice(0,10),sc:freeScore(x.title+' '+(x.url||''),s)}))}],
@@ -1810,44 +1812,253 @@ const FREE_SOURCES=[
    for(const x of n?.articles||[])out.push({cat:'company',type:'Business signal',url:x.url,title:x.title,text:`${x.title} (${x.domain})`,date:(x.seendate||'').slice(0,8).replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3'),sc:9,company:true});
    return out}]
 ];
+/* ---------- more free sources: round 1 (by name), round 2 (accounts they link themselves), company round ---------- */
+async function tget(url,ms=14000){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms),on=()=>ctl.abort();runCtl?.signal.addEventListener('abort',on,{once:true});
+  try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)return null;return await r.text()}catch(e){if(runCtl?.signal.aborted)throw{code:'cancelled'};return null}finally{clearTimeout(t)}}
+async function jpost(url,body,ms=14000){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms);
+  try{const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:ctl.signal});if(!r.ok)return null;return await r.json()}catch(e){if(runCtl?.signal.aborted)throw{code:'cancelled'};return null}finally{clearTimeout(t)}}
+const E=encodeURIComponent;
+const addH=(ctx,k,v)=>{v=String(v||'').trim().replace(/^@/,'');if(!v)return;const a=ctx.handles[k]||(ctx.handles[k]=[]);if(!a.some(x=>x.toLowerCase()===v.toLowerCase()))a.push(v)};
+// Wikidata: only professional properties; never birth, family, religion, politics, residence or citizenship
+const WD_PROPS={P108:'employer',P106:'occupation',P101:'field of work',P69:'educated at',P166:'award',P800:'notable work',P463:'member of',P39:'position held'};
+const WD_IDS={P2037:'github',P2002:'x',P2003:'instagram',P2013:'facebook',P7085:'tiktok',P4033:'mastodon',P12361:'bluesky',P496:'orcid',P2456:'dblp',P856:'website',P6634:'linkedin',P2397:'youtube',P1960:'scholar'};
+async function wdLabels(ids){if(!ids.length)return{};const j=await jget(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.slice(0,40).join('|')}&props=labels&languages=en&format=json&origin=*`);const o={};for(const [k,v] of Object.entries(j?.entities||{}))o[k]=v.labels?.en?.value||k;return o}
+async function wdEntity(id){const j=await jget(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${id}&props=claims|descriptions|labels|sitelinks&languages=en&format=json&origin=*`);return j?.entities?.[id]||null}
+const wdVals=(ent,p)=>(ent?.claims?.[p]||[]).map(c=>c.mainsnak?.datavalue?.value).filter(v=>v!=null);
+const FREE_SOURCES_2=[
+ ['Wikidata',async(s,N,ctx)=>{const r=await jget(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${E(N)}&language=en&type=item&limit=7&format=json&origin=*`);const out=[];
+   for(const it of (r?.search||[]).slice(0,4)){const sc=freeScore(`${it.label} ${it.description||''}`,s);if(sc<3)continue;
+     const ent=await wdEntity(it.id);if(!ent)continue;if(!wdVals(ent,'P31').some(v=>v.id==='Q5'))continue;// people only
+     const refIds=Object.keys(WD_PROPS).flatMap(p=>wdVals(ent,p).map(v=>v.id).filter(Boolean));const L=await wdLabels([...new Set(refIds)]);
+     const facts=Object.entries(WD_PROPS).map(([p,l])=>{const v=wdVals(ent,p).map(x=>L[x.id]||'').filter(Boolean);return v.length?`${l}: ${v.slice(0,5).join(', ')}`:''}).filter(Boolean);
+     const txt=`${it.description||''}. ${facts.join('; ')}`;const sc2=freeScore(`${it.label} ${txt}`,s);
+     out.push({cat:'identity',type:'Profile / bio',url:`https://www.wikidata.org/wiki/${it.id}`,title:`Wikidata: ${it.label}`,text:txt,sc:sc2,profile:true});
+     if(sc2>=freeTH(s)){for(const [p,k] of Object.entries(WD_IDS))for(const v of wdVals(ent,p))addH(ctx,k,typeof v==='string'?v:'');const wp=ent.sitelinks?.enwiki?.title;if(wp)ctx.wikiTitle=wp}}
+   return out}],
+ ['DuckDuckGo',async(s,N)=>{const r=await jsonp(`https://api.duckduckgo.com/?q=${E(N)}&format=json&no_html=1&skip_disambig=1`);if(!r?.AbstractText)return[];
+   return [{cat:'press',type:'Profile / bio',url:r.AbstractURL||`https://duckduckgo.com/?q=${E(N)}`,title:`${r.Heading||N} (${r.AbstractSource||'summary'})`,text:r.AbstractText,sc:freeScore(r.Heading+' '+r.AbstractText,s)}]}],
+ ['DBLP',async(s,N)=>{const r=await jget(`https://dblp.org/search/author/api?q=${E(N)}&format=json&h=5`);const out=[];
+   for(const hh of (r?.result?.hits?.hit||[]).slice(0,3)){const a=hh.info||{};const notes=[].concat(a.notes?.note||[]).map(n=>n.text||n['@text']||'').join(' ');const sc=freeScore(`${a.author} ${notes}`,s);
+     out.push({cat:'code',type:'Profile / bio',url:a.url,title:`DBLP: ${a.author}`,text:notes||'Computer science bibliography profile',sc,profile:true});
+     if(sc>=freeTH(s)){const pid=String(a.url||'').split('/pid/')[1];const p=await jget(`https://dblp.org/search/publ/api?q=${E('author:'+String(a.author).replace(/ /g,'_')+':')}&format=json&h=12`);
+       for(const ph of p?.result?.hits?.hit||[]){const i=ph.info||{};out.push({cat:'writing',type:'Writing',url:i.ee||i.url,title:String(i.title||'').replace(/\.$/,''),text:`${i.title} (${i.venue||''} ${i.year||''})`,date:String(i.year||''),sc})}}}
+   return out}],
+ ['Semantic Scholar',async(s,N)=>{const r=await jget(`https://api.semanticscholar.org/graph/v1/author/search?query=${E(N)}&fields=name,affiliations,homepage,paperCount,citationCount,url&limit=5`);const out=[];
+   for(const a of (r?.data||[]).slice(0,3)){const sc=freeScore(`${a.name} ${(a.affiliations||[]).join(' ')} ${a.homepage||''}`,s);
+     out.push({cat:'code',type:'Profile / bio',url:a.url,title:`Semantic Scholar: ${a.name}`,text:`${a.paperCount||0} papers, ${a.citationCount||0} citations${(a.affiliations||[]).length?'. '+a.affiliations.join(', '):''}`,sc,profile:true});
+     if(sc>=freeTH(s)){const p=await jget(`https://api.semanticscholar.org/graph/v1/author/${a.authorId}/papers?fields=title,year,venue,url,citationCount&limit=10`);
+       for(const x of p?.data||[])out.push({cat:'writing',type:'Writing',url:x.url,title:x.title,text:`${x.title} (${x.venue||''} ${x.year||''}, cited ${x.citationCount||0} times)`,date:String(x.year||''),sc})}}
+   return out}],
+ ['ORCID',async(s,N,ctx)=>{const r=await jget(`https://pub.orcid.org/v3.0/expanded-search/?q=${E(`given-and-family-names:"${N}"`)}&rows=5`);const out=[];
+   for(const p of (r?.['expanded-result']||[]).slice(0,3)){const nm=`${p['given-names']||''} ${p['family-names']||''}`.trim();const inst=[].concat(p['institution-name']||[]).join(', ');const sc=freeScore(`${nm} ${inst}`,s);
+     out.push({cat:'code',type:'Profile / bio',url:`https://orcid.org/${p['orcid-id']}`,title:`ORCID: ${nm}`,text:inst?`Affiliations: ${inst}`:'Researcher profile',sc,profile:true});if(sc>=freeTH(s))addH(ctx,'orcid',p['orcid-id'])}
+   return out}],
+ ['Crossref',async(s,N)=>{const r=await jget(`https://api.crossref.org/works?query.author=${E(N)}&rows=12&select=DOI,title,author,container-title,issued,URL`);const nl=N.toLowerCase();
+   return (r?.message?.items||[]).filter(x=>(x.author||[]).some(a=>`${a.given||''} ${a.family||''}`.trim().toLowerCase()===nl)).map(x=>{const aff=(x.author||[]).flatMap(a=>(a.affiliation||[]).map(f=>f.name)).join(' ');const t=(x.title||[''])[0];
+     return{cat:'writing',type:'Writing',url:x.URL,title:t,text:`${t} (${(x['container-title']||[''])[0]} ${x.issued?.['date-parts']?.[0]?.[0]||''})`,date:String(x.issued?.['date-parts']?.[0]?.[0]||''),sc:freeScore(`${N} ${t} ${aff}`,s)}})}],
+ ['Europe PMC',async(s,N)=>{const r=await jget(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${E(`AUTH:"${N}"`)}&format=json&pageSize=10&resultType=core`);
+   return (r?.resultList?.result||[]).map(x=>{const aff=(x.authorList?.author||[]).flatMap(a=>(a.authorAffiliationDetailsList?.authorAffiliation||[]).map(f=>f.affiliation)).join(' ');
+     return{cat:'writing',type:'Writing',url:x.doi?`https://doi.org/${x.doi}`:`https://europepmc.org/article/${x.source}/${x.id}`,title:x.title,text:`${x.title} (${x.journalInfo?.journal?.title||''} ${x.pubYear||''})`,date:String(x.pubYear||''),sc:freeScore(`${x.authorString||''} ${x.title} ${aff}`,s)}})}],
+ ['Zenodo',async(s,N)=>{const r=await jget(`https://zenodo.org/api/records?q=${E(`creators.name:"${N}"`)}&size=10`);
+   return (r?.hits?.hits||[]).map(x=>{const m=x.metadata||{};const aff=(m.creators||[]).map(c=>c.affiliation||'').join(' ');
+     return{cat:'code',type:'Code / project',url:x.links?.self_html||x.links?.html||`https://zenodo.org/records/${x.id}`,title:`${m.title} (${m.resource_type?.title||'record'})`,text:strip(m.description||m.title).slice(0,300),date:m.publication_date||'',sc:freeScore(`${(m.creators||[]).map(c=>c.name).join(' ')} ${aff} ${m.title} ${strip(m.description||'')}`,s)}})}],
+ ['arXiv',async(s,N)=>{const t=await tget(`https://export.arxiv.org/api/query?search_query=${E(`au:"${N}"`)}&max_results=10`);if(!t)return[];const d=new DOMParser().parseFromString(t,'text/xml');
+   return [...d.getElementsByTagName('entry')].map(e=>{const g=n=>e.getElementsByTagName(n)[0]?.textContent?.trim()||'';const au=[...e.getElementsByTagName('author')].map(a=>a.textContent.trim()).join(', ');
+     return{cat:'writing',type:'Writing',url:g('id'),title:g('title').replace(/\s+/g,' '),text:`${g('title').replace(/\s+/g,' ')}. ${g('summary').replace(/\s+/g,' ').slice(0,220)}`,date:g('published').slice(0,10),sc:freeScore(`${au} ${g('title')} ${g('summary')}`,s)}})}],
+ ['Google Books',async(s,N)=>{const r=await jget(`https://www.googleapis.com/books/v1/volumes?q=${E(`inauthor:"${N}"`)}&maxResults=10`);
+   return (r?.items||[]).map(x=>{const v=x.volumeInfo||{};return{cat:'writing',type:'Writing',url:v.infoLink||v.canonicalVolumeLink,title:`${v.title}${v.subtitle?': '+v.subtitle:''} (book)`,text:`${v.title} by ${(v.authors||[]).join(', ')}${v.publisher?', '+v.publisher:''}. ${strip(v.description||'').slice(0,240)}`,date:v.publishedDate||'',sc:freeScore(`${(v.authors||[]).join(' ')} ${v.title} ${v.description||''}`,s)}})}],
+ ['Open Library',async(s,N)=>{const r=await jget(`https://openlibrary.org/search.json?author=${E(N)}&limit=10&fields=key,title,author_name,first_publish_year,subject`);
+   return (r?.docs||[]).filter(d=>(d.author_name||[]).some(a=>a.toLowerCase()===N.toLowerCase())).map(d=>({cat:'writing',type:'Writing',url:`https://openlibrary.org${d.key}`,title:`${d.title} (book)`,text:`${d.title} by ${(d.author_name||[]).join(', ')}${d.first_publish_year?` (${d.first_publish_year})`:''}${(d.subject||[]).length?'. Subjects: '+d.subject.slice(0,5).join(', '):''}`,date:String(d.first_publish_year||''),sc:freeScore(`${N} ${d.title} ${(d.subject||[]).join(' ')}`,s)}))}],
+ ['Internet Archive',async(s,N)=>{const r=await jget(`https://archive.org/advancedsearch.php?q=${E(`"${N}"`)}&fl[]=identifier&fl[]=title&fl[]=description&fl[]=date&fl[]=mediatype&fl[]=creator&rows=15&output=json`);
+   return (r?.response?.docs||[]).map(d=>{const desc=strip([].concat(d.description||'').join(' '));return{cat:'media',type:'Podcast / video',url:`https://archive.org/details/${d.identifier}`,title:`${[].concat(d.title||'')[0]} (${d.mediatype||'item'})`,text:desc.slice(0,300)||[].concat(d.title||'')[0],date:String(d.date||'').slice(0,10),sc:freeScore(`${[].concat(d.creator||'').join(' ')} ${d.title} ${desc}`,s)}})}],
+ ['PeerTube',async(s,N)=>{const r=await jget(`https://sepiasearch.org/api/v1/search/videos?search=${E(`"${N}"`)}&count=10`);
+   return (r?.data||[]).map(v=>({cat:'media',type:'Podcast / video',url:v.url,title:`${v.name} (video, ${v.account?.displayName||v.channel?.displayName||''})`,text:strip(v.description||v.name).slice(0,300),date:String(v.publishedAt||'').slice(0,10),sc:freeScore(`${v.name} ${v.description||''}`,s)}))}],
+ ['Podcasts they host',async(s,N)=>{const r=await jsonp(`https://itunes.apple.com/search?term=${E(N)}&media=podcast&entity=podcast&limit=10`);
+   return (r?.results||[]).filter(x=>String(x.artistName||'').toLowerCase().includes(N.toLowerCase())).map(x=>({cat:'media',type:'Podcast / video',url:x.collectionViewUrl,title:`${x.collectionName} (podcast they host)`,text:`${x.collectionName} by ${x.artistName}${x.primaryGenreName?', '+x.primaryGenreName:''}`,date:String(x.releaseDate||'').slice(0,10),sc:freeScore(`${x.artistName} ${x.collectionName}`,s)+1}))}],
+ ['Mastodon (more servers)',async(s,N,ctx)=>{const out=[];for(const host of ['infosec.exchange','hachyderm.io','fosstodon.org','mastodon.online']){const r=await jget(`https://${host}/api/v2/search?q=${E(N)}&type=accounts&limit=4`);
+   for(const a of r?.accounts||[]){if(out.some(x=>x.url===a.url))continue;const txt=`${a.display_name} @${a.acct} ${strip(a.note)} ${(a.fields||[]).map(f=>strip(f.value)).join(' ')}`;const sc=freeScore(txt,s);
+     out.push({cat:'identity',type:'Profile / bio',url:a.url,title:`Mastodon: ${a.display_name||a.acct} (${host})`,text:strip(a.note)||'Mastodon profile',sc,profile:true});
+     if(sc>=freeTH(s)){const st=await jget(`https://${host}/api/v1/accounts/${a.id}/statuses?limit=15&exclude_replies=true&exclude_reblogs=true`);
+       for(const p of (Array.isArray(st)?st:[]).slice(0,8)){const t=strip(p.content);if(t.length<30)continue;out.push({cat:'community',type:'Social post',url:p.url,title:'Mastodon post',text:t.slice(0,400),date:(p.created_at||'').slice(0,10),sc})}}}}
+   return out}],
+ ['Bluesky mentions',async(s,N)=>{const r=await jget(`https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=${E(`"${N}"`)}&limit=25`);
+   return (r?.posts||[]).map(p=>{const t=strip(p.record?.text);return{cat:'press',type:'Perception',url:`https://bsky.app/profile/${p.author?.handle}/post/${String(p.uri).split('/').pop()}`,title:`Bluesky post by @${p.author?.handle} mentioning them`,text:t.slice(0,300),date:String(p.record?.createdAt||'').slice(0,10),sc:freeScore(t,s)}}).filter(x=>x.text.length>30)}],
+];
+// round 2: only accounts the person links to themselves (from GitHub, Wikidata, Keybase, Stack Exchange)
+const HANDLE_SOURCES=[
+ ['GitHub profile README',async(s,N,ctx)=>{const out=[];for(const login of (ctx.handles.github||[]).slice(0,2)){const t=await tget(`https://raw.githubusercontent.com/${login}/${login}/HEAD/README.md`);
+   if(t&&t.trim().length>60)out.push({cat:'identity',type:'Profile / bio',url:`https://github.com/${login}/${login}`,title:`GitHub profile README (${login})`,text:t.replace(/<[^>]+>/g,' ').replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\s+/g,' ').trim().slice(0,700),sc:9,linked:true});
+   const orgs=await jget(`https://api.github.com/users/${login}/orgs`);if(Array.isArray(orgs)&&orgs.length)out.push({cat:'history',type:'Profile / bio',url:`https://github.com/${login}`,title:`GitHub organizations (${login})`,text:`Public member of: ${orgs.map(o=>o.login).join(', ')}`,sc:9,linked:true})}
+   return out}],
+ ['Keybase',async(s,N,ctx)=>{const out=[];for(const login of (ctx.handles.github||[]).slice(0,1)){const r=await jget(`https://keybase.io/_/api/1.0/user/lookup.json?github=${E(login)}`);const u=(r?.them||[])[0];if(!u)continue;
+   const pr=u.proofs_summary?.all||[];for(const p of pr){if(p.proof_type==='twitter')addH(ctx,'x',p.nametag);if(p.proof_type==='hackernews')addH(ctx,'hn',p.nametag);if(/dns|generic_web_site/.test(p.proof_type))addH(ctx,'website',p.service_url||('https://'+p.nametag));if(p.proof_type==='mastodon')addH(ctx,'mastodon',p.nametag)}
+   out.push({cat:'identity',type:'Profile / bio',url:`https://keybase.io/${u.basics?.username}`,title:`Keybase: ${u.profile?.full_name||u.basics?.username}`,text:`${u.profile?.bio||''} Proven accounts: ${pr.map(p=>`${p.proof_type} ${p.nametag}`).join(', ')}`.trim(),sc:9,profile:true,linked:true})}
+   return out}],
+ ['Hacker News profile',async(s,N,ctx)=>{const out=[];for(const hn of (ctx.handles.hn||[]).slice(0,1)){const u=await jget(`https://hn.algolia.com/api/v1/users/${E(hn)}`);if(u?.about)out.push({cat:'identity',type:'Profile / bio',url:`https://news.ycombinator.com/user?id=${hn}`,title:`Hacker News: ${hn}`,text:strip(u.about).slice(0,500),sc:9,linked:true});
+   const p=await jget(`https://hn.algolia.com/api/v1/search_by_date?tags=${E('story,author_'+hn)}&hitsPerPage=10`);for(const x of p?.hits||[])out.push({cat:'writing',type:'Writing',url:x.url||`https://news.ycombinator.com/item?id=${x.objectID}`,title:x.title,text:`${x.title} (shared on Hacker News)`,date:(x.created_at||'').slice(0,10),sc:9,linked:true})}
+   return out}],
+ ['Dev.to',async(s,N,ctx)=>{const out=[];for(const login of (ctx.handles.github||[]).slice(0,2)){const u=await jget(`https://dev.to/api/users/by_username?url=${E(login)}`);if(!u||String(u.github_username||'').toLowerCase()!==login.toLowerCase())continue;
+   out.push({cat:'identity',type:'Profile / bio',url:`https://dev.to/${u.username}`,title:`DEV: ${u.name}`,text:u.summary||'DEV profile',sc:9,profile:true,linked:true});
+   const a=await jget(`https://dev.to/api/articles?username=${E(u.username)}&per_page=10`);for(const x of Array.isArray(a)?a:[])out.push({cat:'writing',type:'Writing',url:x.url,title:x.title,text:`${x.title}. ${x.description||''}`,date:(x.published_at||'').slice(0,10),sc:9,linked:true})}
+   return out}],
+ ['Hashnode',async(s,N,ctx)=>{const out=[];for(const login of (ctx.handles.github||[]).slice(0,1)){const j=await jpost('https://gql.hashnode.com',{query:`query($u:String!){user(username:$u){name username bio{text} socialMediaLinks{github} posts(page:1,pageSize:8){nodes{title url brief publishedAt}}}}`,variables:{u:login}});const u=j?.data?.user;
+   if(!u||!String(u.socialMediaLinks?.github||'').toLowerCase().includes(login.toLowerCase()))continue;out.push({cat:'identity',type:'Profile / bio',url:`https://hashnode.com/@${u.username}`,title:`Hashnode: ${u.name}`,text:u.bio?.text||'Hashnode profile',sc:9,profile:true,linked:true});
+   for(const p of u.posts?.nodes||[])out.push({cat:'writing',type:'Writing',url:p.url,title:p.title,text:`${p.title}. ${p.brief||''}`.slice(0,300),date:(p.publishedAt||'').slice(0,10),sc:9,linked:true})}
+   return out}],
+ ['Hugging Face',async(s,N,ctx)=>{const out=[];for(const login of (ctx.handles.github||[]).slice(0,1)){const u=await jget(`https://huggingface.co/api/users/${E(login)}/overview`);if(!u||!String(u.fullname||'').toLowerCase().includes(N.split(' ').slice(-1)[0].toLowerCase()))continue;
+   const m=await jget(`https://huggingface.co/api/models?author=${E(login)}&limit=8&sort=downloads`);const sp=await jget(`https://huggingface.co/api/spaces?author=${E(login)}&limit=8`);
+   for(const x of [...(m||[]).map(x=>({...x,k:'model'})),...(sp||[]).map(x=>({...x,k:'space'}))])out.push({cat:'code',type:'Code / project',url:`https://huggingface.co/${x.k==='space'?'spaces/':''}${x.id}`,title:`${x.id} (Hugging Face ${x.k})`,text:`${x.id}${x.pipeline_tag?', '+x.pipeline_tag:''}${x.likes?`, ${x.likes} likes`:''}`,sc:8,linked:true})}
+   return out}],
+ ['npm',async(s,N,ctx)=>{const out=[];for(const login of (ctx.handles.github||[]).slice(0,1)){const r=await jget(`https://registry.npmjs.org/-/v1/search?text=${E('maintainer:'+login)}&size=10`);
+   for(const o of r?.objects||[]){const p=o.package||{};if(!String(p.links?.repository||'').toLowerCase().includes(`github.com/${login.toLowerCase()}/`))continue;out.push({cat:'code',type:'Code / project',url:p.links?.npm,title:`${p.name} (npm package)`,text:p.description||p.name,date:(p.date||'').slice(0,10),sc:9,linked:true})}}
+   return out}],
+ ['crates.io',async(s,N,ctx)=>{const out=[];for(const login of (ctx.handles.github||[]).slice(0,1)){const u=await jget(`https://crates.io/api/v1/users/${E(login)}`);if(!u?.user)continue;const r=await jget(`https://crates.io/api/v1/crates?user_id=${u.user.id}&per_page=8`);
+   for(const c of r?.crates||[])out.push({cat:'code',type:'Code / project',url:`https://crates.io/crates/${c.id}`,title:`${c.name} (Rust crate)`,text:c.description||c.name,date:(c.updated_at||'').slice(0,10),sc:9,linked:true})}
+   return out}],
+ ['Their website',async(s,N,ctx)=>{const out=[];const sites=[...new Set((ctx.handles.website||[]).map(u=>/^https?:/.test(u)?u:'https://'+u))].filter(u=>!/github\.com|linkedin\.com|x\.com|twitter\.com/.test(u)).slice(0,2);
+   for(const site of sites){const av=await jget(`https://archive.org/wayback/available?url=${E(site)}`);const snap=av?.archived_snapshots?.closest;if(!snap?.url){out.push({cat:'identity',type:'Profile / bio',url:site,title:`Their website: ${site.replace(/^https?:\/\//,'')}`,text:'Website they link to themselves (not readable without a key; open it to read).',sc:9,linked:true});continue}
+     const raw=snap.url.replace(/^http:/,'https:').replace(/\/web\/(\d+)\//,'/web/$1id_/');const html=await tget(raw,18000);let txt='';
+     if(html){const d=new DOMParser().parseFromString(html,'text/html');d.querySelectorAll('script,style,nav,footer,noscript').forEach(n=>n.remove());txt=(d.body?.textContent||'').replace(/\s+/g,' ').trim()}
+     out.push({cat:'identity',type:'Profile / bio',url:site,title:`Their website: ${site.replace(/^https?:\/\//,'')}`,text:txt?txt.slice(0,900):'Website they link to themselves.',date:snap.timestamp?`${snap.timestamp.slice(0,4)}-${snap.timestamp.slice(4,6)}-${snap.timestamp.slice(6,8)}`:'',sc:9,linked:true})}
+   return out}],
+ ['Stack Exchange network',async(s,N,ctx)=>{const out=[];for(const id of (ctx.seAccounts||[]).slice(0,1)){const r=await jget(`https://api.stackexchange.com/2.3/users/${id}/associated?pagesize=20`);
+   const sites=(r?.items||[]).filter(x=>x.reputation>100).sort((a,b)=>b.reputation-a.reputation);if(sites.length)out.push({cat:'community',type:'Community / hobby',url:sites[0].site_url?`${sites[0].site_url}/users/${sites[0].user_id}`:'',title:'Stack Exchange communities they take part in',text:sites.slice(0,8).map(x=>`${x.site_name} (reputation ${x.reputation})`).join(', '),sc:9,linked:true})}
+   return out}],
+];
+// company round: interview mode, or when the detail looks like a company
+const slugs=co=>{const b=co.toLowerCase().replace(/&/g,'and').replace(/\b(inc|llc|ltd|corp|corporation|co|company|gmbh)\b\.?/g,'').trim();return [...new Set([b.replace(/[^a-z0-9]/g,''),b.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')])].filter(Boolean)};
+const COMPANY_SOURCES=[
+ ['Company profile',async(s,N,ctx)=>{const co=ctx.co;const out=[];const r=await jget(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${E(co)}&language=en&type=item&limit=5&format=json&origin=*`);
+   const it=(r?.search||[]).find(x=>/compan|corporat|business|enterprise|organi[sz]ation|firm|agency|startup|universit|manufacturer|developer/i.test(x.description||''));
+   if(it){const ent=await wdEntity(it.id);const P={P169:'CEO',P488:'chair',P571:'founded',P452:'industry',P1128:'employees',P749:'parent organization',P355:'subsidiaries',P1056:'products',P414:'stock exchange'};
+     const ids=Object.keys(P).flatMap(p=>wdVals(ent,p).map(v=>v.id).filter(Boolean));const L=await wdLabels([...new Set(ids)]);
+     const f=Object.entries(P).map(([p,l])=>{const v=wdVals(ent,p).map(x=>x.id?L[x.id]:x.amount?String(Math.round(+x.amount)):x.time?String(x.time).slice(1,5):'').filter(Boolean);return v.length?`${l}: ${v.slice(0,6).join(', ')}`:''}).filter(Boolean);
+     out.push({cat:'company',type:'Business signal',url:`https://www.wikidata.org/wiki/${it.id}`,title:`${it.label}: company facts`,text:`${it.description||''}. ${f.join('; ')}`,sc:9,company:true})}
+   const w=await jget(`https://en.wikipedia.org/api/rest_v1/page/summary/${E(co.replace(/ /g,'_'))}`);if(w?.extract)out.push({cat:'company',type:'Business signal',url:w.content_urls?.desktop?.page||'',title:`About ${co}`,text:w.extract,sc:9,company:true});
+   return out}],
+ ['Open jobs',async(s,N,ctx)=>{const out=[];const role=(s.role||'').toLowerCase();
+   for(const sl of slugs(ctx.co)){
+     const g=await jget(`https://boards-api.greenhouse.io/v1/boards/${sl}/jobs`);const l=g?.jobs?null:await jget(`https://api.lever.co/v0/postings/${sl}?mode=json&limit=200`);
+     const a=g?.jobs||Array.isArray(l)?null:await jget(`https://api.ashbyhq.com/posting-api/job-board/${sl}`);const sr=g?.jobs||Array.isArray(l)||a?.jobs?null:await jget(`https://api.smartrecruiters.com/v1/companies/${sl}/postings?limit=100`);
+     const rc=g?.jobs||Array.isArray(l)||a?.jobs||sr?.content?.length?null:await jget(`https://${sl}.recruitee.com/api/offers/`);const wk=g?.jobs||Array.isArray(l)||a?.jobs||sr?.content?.length||rc?.offers?null:await jget(`https://apply.workable.com/api/v1/widget/accounts/${sl}`);
+     const jobs=g?.jobs?g.jobs.map(j=>({t:j.title,u:j.absolute_url,d:(j.departments||[]).map(x=>x.name).join(', ')||'',at:j.updated_at})):Array.isArray(l)?l.map(j=>({t:j.text,u:j.hostedUrl,d:j.categories?.team||j.categories?.department||'',at:''})):a?.jobs?a.jobs.map(j=>({t:j.title,u:j.jobUrl,d:j.department||j.team||'',at:j.publishedAt})):sr?.content?.length?sr.content.map(j=>({t:j.name,u:`https://jobs.smartrecruiters.com/${sl}/${j.id}`,d:j.department?.label||'',at:j.releasedDate})):rc?.offers?rc.offers.map(j=>({t:j.title,u:j.careers_url,d:j.department||'',at:j.published_at})):wk?.jobs?wk.jobs.map(j=>({t:j.title,u:j.url||j.shortlink,d:j.department||'',at:j.published_on})):null;
+     if(!jobs)continue;const board=g?.jobs?'Greenhouse':Array.isArray(l)?'Lever':a?.jobs?'Ashby':sr?.content?.length?'SmartRecruiters':rc?.offers?'Recruitee':'Workable';
+     const depts={};jobs.forEach(j=>{if(j.d)depts[j.d]=(depts[j.d]||0)+1});const top=Object.entries(depts).sort((x,y)=>y[1]-x[1]).slice(0,6).map(([k,v])=>`${k} (${v})`).join(', ');
+     out.push({cat:'company',type:'Business signal',url:jobs[0]?.u||'',title:`${ctx.co} is hiring: ${jobs.length} open roles (${board})`,text:`${jobs.length} open roles${top?'. Most openings in: '+top:''}.`,sc:9,company:true});
+     if(role){const words=role.split(/\W+/).filter(w=>w.length>2);for(const j of jobs.filter(j=>words.length&&words.every(w=>j.t.toLowerCase().includes(w))).slice(0,3))out.push({cat:'company',type:'Business signal',url:j.u,title:`Posting that matches your role: ${j.t}`,text:`${j.t}${j.d?' in '+j.d:''}`,date:String(j.at||'').slice(0,10),sc:9,company:true})}
+     break}
+   return out}],
+ ['SEC filings',async(s,N,ctx)=>{const r=await jget(`https://efts.sec.gov/LATEST/search-index?q=${E(`"${ctx.co}"`)}&forms=10-K,10-Q,8-K`);
+   return (r?.hits?.hits||[]).slice(0,8).map(h=>{const x=h._source||{};const cik=String((x.ciks||[])[0]||'').replace(/^0+/,'');const adsh=String(h._id||'').split(':')[0];
+     return{cat:'company',type:'Business signal',url:cik&&adsh?`https://www.sec.gov/Archives/edgar/data/${cik}/${adsh.replace(/-/g,'')}/`:'https://www.sec.gov/edgar/search/',title:`${x.form||'Filing'}: ${(x.display_names||[])[0]||ctx.co}`,text:`${x.form||'SEC filing'} filed ${x.file_date||''}${x.period_ending?`, period ending ${x.period_ending}`:''}`,date:x.file_date||'',sc:9,company:true}})}],
+ ['Company GitHub',async(s,N,ctx)=>{for(const sl of slugs(ctx.co)){const o=await jget(`https://api.github.com/orgs/${sl}`);if(!o?.login)continue;const rp=await jget(`https://api.github.com/orgs/${sl}/repos?sort=updated&per_page=6`);
+   return [{cat:'company',type:'Business signal',url:o.html_url,title:`${o.name||o.login} on GitHub`,text:`${o.public_repos} public repositories${o.description?'. '+o.description:''}${Array.isArray(rp)&&rp.length?'. Recently active: '+rp.map(r=>r.name).join(', '):''}`,sc:9,company:true}]}return[]}],
+ ['Company on Hacker News',async(s,N,ctx)=>{const r=await jget(`https://hn.algolia.com/api/v1/search?query=${E(`"${ctx.co}"`)}&tags=story&hitsPerPage=8&numericFilters=${E('created_at_i>'+Math.floor(Date.now()/1000-365*86400))}`);
+   return (r?.hits||[]).map(x=>({cat:'company',type:'Perception',url:x.url||`https://news.ycombinator.com/item?id=${x.objectID}`,title:x.title,text:`${x.title} (${x.points||0} points, ${x.num_comments||0} comments on Hacker News)`,date:(x.created_at||'').slice(0,10),sc:9,company:true}))}],
+];
+
+/* ---------- free sources, part 3 ---------- */
+const FREE_SOURCES_3=[
+ ['IETF Datatracker',async(s,N)=>{const r=await jget(`https://datatracker.ietf.org/api/v1/person/person/?name__icontains=${E(N)}&format=json&limit=4`);const out=[];
+   for(const p of (r?.objects||[]).slice(0,2)){const d=await jget(`https://datatracker.ietf.org/api/v1/doc/documentauthor/?person=${p.id}&format=json&limit=20`);const docs=d?.objects||[];
+     const aff=[...new Set(docs.map(x=>x.affiliation).filter(Boolean))].join(', ');const sc=freeScore(`${p.name} ${aff} ${strip(p.biography||'')}`,s);
+     out.push({cat:'code',type:'Profile / bio',url:`https://datatracker.ietf.org/person/${E(p.name)}`,title:`IETF: ${p.name}`,text:`${docs.length} IETF documents${aff?`. Affiliations listed: ${aff}`:''}`,sc,profile:true,why:aff});
+     if(sc>=freeTH(s))for(const x of docs.slice(0,10)){const nm=String(x.document||'').split('/').filter(Boolean).pop();if(nm)out.push({cat:'writing',type:'Writing',url:`https://datatracker.ietf.org/doc/${nm}/`,title:nm,text:`IETF document ${nm}${x.affiliation?`, as ${x.affiliation}`:''}`,sc,why:x.affiliation||''})}}
+   return out}],
+ ['NSF awards',async(s,N)=>{const r=await jget(`https://api.nsf.gov/services/v1/awards.json?pdPIName=${E(`"${N}"`)}&printFields=id,title,awardeeName,startDate,piFirstName,piLastName,fundsObligatedAmt&rpp=10`);
+   return (r?.response?.award||[]).map(a=>({cat:'code',type:'Code / project',url:`https://www.nsf.gov/awardsearch/showAward?AWD_ID=${a.id}`,title:`NSF award: ${a.title}`,text:`${a.title}. ${a.awardeeName||''}${a.startDate?`, started ${a.startDate}`:''}`,date:a.startDate||'',sc:freeScore(`${a.piFirstName} ${a.piLastName} ${a.awardeeName} ${a.title}`,s),why:a.awardeeName||''}))}],
+ ['NIH RePORTER',async(s,N)=>{const r=await jpost('https://api.reporter.nih.gov/v2/projects/search',{criteria:{pi_names:[{any_name:N}]},limit:10,include_fields:['ProjectTitle','Organization','FiscalYear','ApplId','PrincipalInvestigators']});
+   return (r?.results||[]).map(x=>({cat:'code',type:'Code / project',url:`https://reporter.nih.gov/project-details/${x.appl_id}`,title:`NIH project: ${x.project_title}`,text:`${x.project_title}. ${x.organization?.org_name||''} (${x.fiscal_year||''})`,date:String(x.fiscal_year||''),sc:freeScore(`${(x.principal_investigators||[]).map(p=>p.full_name).join(' ')} ${x.organization?.org_name||''} ${x.project_title}`,s),why:x.organization?.org_name||''}))}],
+ ['GitLab',async(s,N,ctx)=>{const r=await jget(`https://gitlab.com/api/v4/users?search=${E(N)}&per_page=5`);const out=[];
+   for(const u0 of (Array.isArray(r)?r:[]).slice(0,3)){const u=await jget(`https://gitlab.com/api/v4/users/${u0.id}`)||u0;const txt=[u.name,u.bio,u.organization,u.job_title,u.website_url].filter(Boolean).join(' | ');const sc=freeScore(txt,s);
+     out.push({cat:'code',type:'Profile / bio',url:u.web_url,title:`GitLab: ${u.name} (${u.username})`,text:txt||'GitLab profile',sc,profile:true,why:u.organization||''});
+     if(sc>=freeTH(s)){if(u.website_url)addH(ctx,'website',u.website_url);if(u.twitter)addH(ctx,'x',u.twitter);if(u.linkedin)addH(ctx,'linkedin',u.linkedin);if(u.discord===undefined&&u.github)addH(ctx,'github',u.github);
+       const pr=await jget(`https://gitlab.com/api/v4/users/${u.id}/projects?per_page=8&order_by=last_activity_at`);for(const x of Array.isArray(pr)?pr:[])out.push({cat:'code',type:'Code / project',url:x.web_url,title:`${x.name} (GitLab)`,text:x.description||x.name,date:(x.last_activity_at||'').slice(0,10),sc})}}
+   return out}],
+];
+const HANDLE_SOURCES_3=[
+ ['PyPI',async(s,N,ctx)=>{const out=[];const login=(ctx.handles.github||[])[0];if(!login)return out;
+   for(const rp of (ctx.repos||[]).slice(0,6)){const j=await jget(`https://pypi.org/pypi/${E(rp)}/json`);const i=j?.info;if(!i)continue;const links=[i.home_page,...Object.values(i.project_urls||{})].join(' ').toLowerCase();
+     if(!links.includes(`github.com/${login.toLowerCase()}/`))continue;out.push({cat:'code',type:'Code / project',url:i.package_url||`https://pypi.org/project/${rp}/`,title:`${i.name} (PyPI package)`,text:i.summary||i.name,date:'',sc:9,linked:true,why:'package links to their GitHub'})}
+   return out}],
+ ['Pages on their website',async(s,N,ctx)=>{const out=[];const hosts=[...new Set((ctx.handles.website||[]).map(u=>{try{return new URL(/^https?:/.test(u)?u:'https://'+u).hostname}catch(e){return ''}}).filter(h=>h&&!/github\.com|linkedin\.com|x\.com|twitter\.com/.test(h)))].slice(0,2);
+   for(const host of hosts){const r=await jget(`https://web.archive.org/cdx/search/cdx?url=${E(host+'/*')}&output=json&fl=original&filter=statuscode:200&filter=mimetype:text/html&collapse=urlkey&limit=80`);
+     const urls=(Array.isArray(r)?r.slice(1):[]).map(x=>x[0]).filter(u=>!/\.(css|js|png|jpg|svg|xml)(\?|$)|\/(tag|tags|category|page|feed|wp-)\b/i.test(u));
+     const titled=[...new Set(urls.map(u=>{try{const p=new URL(u).pathname.replace(/\/$/,'');return p&&p!=='/'?p:''}catch(e){return ''}}).filter(Boolean))].slice(0,25);
+     if(titled.length)out.push({cat:'writing',type:'Writing',url:`https://${host}/`,title:`Pages on ${host} (from the Wayback Machine index)`,text:titled.map(p=>p.split('/').pop().replace(/[-_]+/g,' ')).filter(Boolean).slice(0,20).join('; '),sc:9,linked:true,why:'their own site'})}
+   return out}],
+];
+const COMPANY_SOURCES_3=[
+ ['Legal entity (GLEIF)',async(s,N,ctx)=>{const f=await jget(`https://api.gleif.org/api/v1/fuzzycompletions?field=entity.legalName&q=${E(ctx.co)}`);const lei=(f?.data||[]).map(d=>d.relationships?.['lei-records']?.data?.id).find(Boolean);if(!lei)return[];
+   const rec=await jget(`https://api.gleif.org/api/v1/lei-records/${lei}`);const par=await jget(`https://api.gleif.org/api/v1/lei-records/${lei}/ultimate-parent`);const e=rec?.data?.attributes?.entity||{};const pn=par?.data?.attributes?.entity?.legalName?.name;
+   return [{cat:'company',type:'Business signal',url:`https://search.gleif.org/#/record/${lei}`,title:`Legal entity: ${e.legalName?.name||ctx.co}`,text:`${e.legalName?.name||''}${e.jurisdiction?`, registered in ${e.jurisdiction}`:''}${pn&&pn!==e.legalName?.name?`. Ultimate parent: ${pn}`:''}`,sc:9,company:true}]}],
+ ['Federal contracts (USAspending)',async(s,N,ctx)=>{const y=new Date().getFullYear();const r=await jpost('https://api.usaspending.gov/api/v2/search/spending_by_award/',{filters:{recipient_search_text:[ctx.co],award_type_codes:['A','B','C','D'],time_period:[{start_date:`${y-3}-01-01`,end_date:`${y}-12-31`}]},fields:['Award ID','Recipient Name','Award Amount','Awarding Agency','Description','Start Date'],limit:8,sort:'Award Amount',order:'desc'});
+   const res=r?.results||[];if(!res.length)return[];const ag=[...new Set(res.map(x=>x['Awarding Agency']).filter(Boolean))].slice(0,5).join(', ');
+   return [{cat:'company',type:'Business signal',url:`https://www.usaspending.gov/search/?hash=`,title:`${ctx.co}: federal contracts in the last 3 years`,text:`Largest listed awards come from ${ag}. Top award: ${res[0]['Description']||''} (${res[0]['Awarding Agency']||''}).`,sc:9,company:true},
+     ...res.slice(0,4).map(x=>({cat:'company',type:'Business signal',url:x.generated_internal_id?`https://www.usaspending.gov/award/${x.generated_internal_id}`:'https://www.usaspending.gov/',title:`Contract: ${x['Awarding Agency']||''}`,text:`${x['Description']||''} (${x['Recipient Name']||''}${x['Start Date']?`, from ${x['Start Date']}`:''})`,date:x['Start Date']||'',sc:9,company:true}))]}],
+];
+// optional general web search through the user's own SearXNG instance (JSON output enabled)
+async function searxRound(s,N,ctx,runSrc){const base=String(store.settings?.searx||'').trim().replace(/\/+$/,'');if(!base)return;
+  const qs=allQueries().filter(q=>!q.blocked&&!/site:/.test(q.text)).slice(0,14);rlog(`Web search through your SearXNG: ${qs.length} searches`,'step');
+  let got=0,okQ=0;const before=ctx.quiet;ctx.quiet=true;
+  await pool(qs,3,q=>runSrc([`Web: ${CATS.find(c=>c[0]===q.cat)?.[1]||q.cat}`,async()=>{const r=await jget(`${base}/search?q=${E(q.text)}&format=json`,18000);if(r)okQ++;got+=(r?.results||[]).length;
+    return (r?.results||[]).slice(0,8).filter(x=>!blockedUrl(x.url)).map(x=>({cat:q.cat==='company'?'company':q.cat==='identity'?'identity':q.cat,type:'Other',url:x.url,title:x.title,text:strip(x.content||x.title).slice(0,300),date:String(x.publishedDate||'').slice(0,10),sc:freeScore(`${x.title} ${x.content||''} ${x.url}`,s),company:q.cat==='company'}))}]));ctx.quiet=before;rlog(okQ?`Web search: ${got} results from ${okQ} of ${qs.length} searches`:'Web search: your SearXNG address didn’t answer. Check that JSON output and browser access are turned on.',okQ?'ok':'warn')}
+// which anchor tied a result to the person, for the evidence ledger
+function freeWhy(x,s){const t=`${x.title} ${x.text} ${x.why||''}`.toLowerCase();const hit=freeAnchors(s).filter(a=>t.includes(a));if(x.linked)return x.why||'an account or site they link to themselves';if(hit.length)return `name and "${hit.slice(0,2).join('", "')}"`;if(freeAnchors(s).length&&x.sc>=freeTH(s))return `their ${x.src} profile, which matches your detail`;return 'name only'}
+
 async function runFree(){
   let c=C(),s=c.subject;runCtl=new AbortController();
   const nm=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,' ');
   if((c.evidence.length||c.dossier||c.portrait)&&c.runName&&nm(c.runName)!==nm(s.name)){const n=blankCase();n.id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);n.subject=JSON.parse(JSON.stringify(s));
     c.subject=c.runSubject?JSON.parse(JSON.stringify(c.runSubject)):{...s,name:c.runName};store.cases[n.id]=n;store.current=n.id;c=n;s=c.subject;renderCases()}
   c.evidence=[];c.ledger=[];c.dossier='';c.portrait=null;c.qstatus={};c.freeDigest=true;c.runName=s.name;c.runSubject=JSON.parse(JSON.stringify(s));
-  c.run={phases:{},log:[{msg:`Starting a free search for ${s.name.trim()}. No API key, so this uses free public sources only and costs nothing. It takes under a minute.`,kind:'step',t:Date.now()}],hits:[],pages:[],started:Date.now(),done:false,running:true,free:true};c.autoLog=[];save();render();
-  const N=s.name.trim(),co=(list(s.orgs)[0]||s.detail||'').trim();const ctx={co:isInt()||co?co:'',linked:[]};
+  c.run={phases:{},log:[{msg:`Starting a free search for ${s.name.trim()}. No API key, so this uses free public sources only and costs nothing. Three rounds: sources searched by name, then accounts and websites they link to themselves, then their company. Usually 1 to 2 minutes.`,kind:'step',t:Date.now()}],hits:[],pages:[],started:Date.now(),done:false,running:true,free:true};c.autoLog=[];save();render();
+  const N=s.name.trim(),co=(list(s.orgs)[0]||s.detail||'').trim();const ctx={co:isInt()||co?co:'',linked:[],handles:{},seAccounts:[]};
   try{
     setPhase('find','active');rlog('No API key: searching free public sources');
-    const all=[];const firsts=FREE_SOURCES.filter(([n])=>n==='GitHub'),rest=FREE_SOURCES.filter(([n])=>n!=='GitHub');
-    const runSrc=async([name,fn])=>{try{const items=(await fn(s,N,ctx))||[];all.push(...items.map(x=>({...x,src:name})));
-        const rel=items.filter(x=>x.sc>=freeTH(s)).length;if(name==='Company'){rlog(`Company: ${items.length} results about ${ctx.co}`,items.length?'ok':'')}else rlog(`${name}: ${items.length} results${items.length?`, ${rel} match${freeAnchors(s).length?' the name and your detail':' the name'}`:''}`,rel?'ok':'');
+    const all=[];const firsts=FREE_SOURCES.filter(([n])=>n==='GitHub'),rest=[...FREE_SOURCES.filter(([n])=>n!=='GitHub'&&n!=='Company'),...FREE_SOURCES_2,...FREE_SOURCES_3],companyOld=FREE_SOURCES.filter(([n])=>n==='Company');
+    const runSrc=async([name,fn])=>{try{const items=(await fn(s,N,ctx))||[];all.push(...items.map(x=>({...x,src:name})));if(ctx.quiet){c.run.hits=dedupe(all.filter(x=>x.sc>=2).map(x=>({url:x.url,title:x.title,text:x.text,cat:x.cat})));save();paintScope();return}
+        const rel=items.filter(x=>x.sc>=freeTH(s)).length;if(name==='Company'||[...COMPANY_SOURCES,...COMPANY_SOURCES_3].some(([n])=>n===name)){rlog(`${name}: ${items.length?`${items.length} result${items.length>1?'s':''} about ${ctx.co}`:'nothing found'}`,items.length?'ok':'')}else rlog(`${name}: ${items.length?`${items.length} result${items.length>1?'s':''}`:'nothing found'}${items.length?`, ${rel} match${freeAnchors(s).length?' the name and your detail':' the name'}`:''}`,rel?'ok':'');
         c.run.hits=dedupe(all.filter(x=>x.sc>=2).map(x=>({url:x.url,title:x.title,text:x.text,cat:x.cat})));save();paintScope()}
       catch(e){if(e?.code==='cancelled')throw e;rlog(`${name}: not reachable right now`,'warn')}};
     for(const x of firsts)await runSrc(x);
     ctx.linked=all.filter(x=>x.src==='GitHub'&&x.sc>=freeTH(s)).flatMap(x=>x.links||[]).map(l=>l.toLowerCase());
-    await Promise.all(rest.map(runSrc));
+    rlog(`Round 1: checking ${rest.length+1} sources by name`,'step');
+    await pool(rest,6,runSrc);
+    await searxRound(s,N,ctx,runSrc);
+    const hk=Object.keys(ctx.handles).filter(k=>ctx.handles[k].length);
+    if(hk.length||ctx.seAccounts.length){rlog(`Round 2: following accounts they link to themselves (${hk.map(k=>`${k} ${ctx.handles[k].slice(0,2).join(', ')}`).join('; ')||'Stack Exchange'})`,'step');await pool(HANDLE_SOURCES.filter(([n])=>n==='Keybase'),1,runSrc);await pool([...HANDLE_SOURCES.filter(([n])=>n!=='Keybase'),...HANDLE_SOURCES_3],4,runSrc)}
+    else rlog('Round 2 skipped: no account they link to themselves was found in round 1.');
+    if(ctx.co){rlog(`Company round: ${ctx.co}`,'step');await pool([...COMPANY_SOURCES,...COMPANY_SOURCES_3,...companyOld],4,runSrc)}
+    c.run.handles=ctx.handles;
     setPhase('find','done');setPhase('resolve','active');
-    const TH=freeTH(s),likely=all.filter(x=>x.sc>=TH),possible=all.filter(x=>x.sc>=2&&x.sc<TH&&!x.company);
+    {const best=new Map();for(const x of all){const k=(x.url||'')+'|'+(x.company?'c':'p');const o=best.get(k);if(!o||(x.sc>o.sc))best.set(k,x)}all.length=0;all.push(...best.values())}
+    const TH=freeTH(s),likely=all.filter(x=>x.sc>=TH||x.linked),possible=all.filter(x=>x.sc>=2&&x.sc<TH&&!x.company);
     rlog(TH>3?`${likely.length} results match the name and your detail, ${possible.length} match the name only`:`${likely.length} results match the name. Add a detail like their company to tell namesakes apart.`,likely.length?'ok':'warn');
-    for(const x of likely.filter(x=>x.profile))c.ledger.push({id:'L'+Math.random().toString(36).slice(2,8),account:x.url,evidence:`${x.src} profile matches ${TH>3?'the name and your detail':'the name only'}`,status:'provisional',conflict:''});
-    for(const x of likely.filter(x=>!x.profile||x.text.length>40))c.evidence.push({retrieved:new Date().toISOString(),id:nextEv(),url:x.url,title:x.title,date:x.date||'',type:TYPES.includes(x.type)?x.type:'Other',prov:x.type==='Social post'||x.profile?'first':(x.company?'third':'observed'),label:'Observed',excerpt:x.text,supports:`${x.src}${x.company?'':TH>3?', matches name and detail':', matches name only'}`,auto:true,free:true});
+    for(const x of likely.filter(x=>x.profile))c.ledger.push({id:'L'+Math.random().toString(36).slice(2,8),account:x.url,evidence:`${x.src} profile, matched on ${freeWhy(x,s)}`,status:'provisional',conflict:''});
+    for(const x of likely.filter(x=>!x.profile||x.text.length>40))c.evidence.push({retrieved:new Date().toISOString(),id:nextEv(),url:x.url,title:x.title,date:x.date||'',type:TYPES.includes(x.type)?x.type:'Other',prov:x.type==='Social post'||x.profile?'first':(x.company?'third':'observed'),label:'Observed',excerpt:x.text,supports:x.company?`${x.src}: about ${ctx.co}`:`${x.src}: matched on ${freeWhy(x,s)}`,auto:true,free:true});
     setPhase('resolve','done');setPhase('write','active');
     c.dossier=freeDigest(s,likely,possible,all.filter(x=>x.company));c._view='full';
     setPhase('write','done');c.run.done=true;c.run.running=false;rlog('Source digest ready. Next: run the full research prompt in your own AI chat, or add an API key for the full briefing.','ok');save();render();
     setTimeout(()=>{if(tab==='run')openPromptModal()},400);
   }catch(e){runFail(e)}
 }
+
+function linkedSection(H){if(!H)return '';const U={x:h=>`https://x.com/${h}`,instagram:h=>`https://www.instagram.com/${h}/`,tiktok:h=>`https://www.tiktok.com/@${h}`,facebook:h=>`https://www.facebook.com/${h}`,linkedin:h=>`https://www.linkedin.com/in/${h}`,
+  mastodon:h=>{const m=String(h).replace(/^@/,'').split('@');return m.length===2?`https://${m[1]}/@${m[0]}`:''},bluesky:h=>`https://bsky.app/profile/${h}`,youtube:h=>`https://www.youtube.com/channel/${h}`,github:h=>`https://github.com/${h}`,orcid:h=>`https://orcid.org/${h}`,dblp:h=>`https://dblp.org/pid/${h}`,scholar:h=>`https://scholar.google.com/citations?user=${h}`,hn:h=>`https://news.ycombinator.com/user?id=${h}`,website:h=>/^https?:/.test(h)?h:`https://${h}`};
+  const L={x:'X',instagram:'Instagram',tiktok:'TikTok',facebook:'Facebook',linkedin:'LinkedIn',mastodon:'Mastodon',bluesky:'Bluesky',youtube:'YouTube',github:'GitHub',orcid:'ORCID',dblp:'DBLP',scholar:'Google Scholar',hn:'Hacker News',website:'Website'};
+  const rows=Object.entries(H).flatMap(([k,v])=>(v||[]).map(h=>U[k]?.(h)?`- **${L[k]||k}:** [${h}](${U[k](h)})`:'')).filter(Boolean);
+  return rows.length?`## Accounts they link to themselves\n\nFound on profiles that match them (GitHub, Wikidata, Keybase or Stack Exchange). Open these to see what they share publicly.\n\n${rows.join('\n')}\n\n`:''}
 function freeDigest(s,likely,possible,company){
   const N=s.name.trim(),g={};const ev=C().evidence;const cite=u=>{const e=ev.find(x=>x.url===u);return e?` [${e.id}](${u})`:''};
   for(const x of likely)(g[x.cat]=g[x.cat]||[]).push(x);
-  const CL={identity:'Profiles',code:'Code, research and projects',writing:'Writing and discussion',media:'Podcasts',press:'News and reference',community:'Posts they shared'};
+  const CL={history:'Affiliations',identity:'Profiles',code:'Code, research and projects',writing:'Writing and discussion',media:'Podcasts',press:'News and reference',community:'Posts they shared'};
   const line=x=>`- **${x.title.replace(/[\[\]*]/g,'')}**${x.date?` (${x.date})`:''}: ${x.text.replace(/\n/g,' ').slice(0,260)}${cite(x.url)||` [link](${x.url})`}`;
   const q=t=>encodeURIComponent(t).replace(/\(/g,'%28').replace(/\)/g,'%29'),anchor=list(s.orgs)[0]||s.detail||'';const gq=t=>`https://www.google.com/search?q=${q(t)}`;
   let o=`# ${N}: source digest\n\n**What this is:** results from free public sources that match ${N}${anchor?` and "${anchor}"`:''}, collected without an API key. Nothing here has been read in full or analysed. **Add a Claude, OpenAI or Gemini API key in Settings for the full briefing:** search across the whole web, reading every page, identity checks, and the written analysis with how to connect and questions to ask.\n\n`;
   if(!likely.length)o+=`## What was found\n\nNo free source had a result that matched both the name and your detail. Add a detail such as their company or role, check the possible matches below, or add an API key for a wider search.\n\n`;
-  for(const k of ['identity','code','writing','media','press','community'])if(g[k]?.length)o+=`## ${CL[k]}\n\n${g[k].slice(0,14).map(line).join('\n')}\n\n`;
+  for(const k of ['identity','history','code','writing','media','press','community'])if(g[k]?.length)o+=`## ${CL[k]}\n\n${g[k].slice(0,14).map(line).join('\n')}\n\n`;
+  o+=linkedSection(C().run?.handles);
   if(company.length)o+=`## Company context\n\n${company.slice(0,10).map(line).join('\n')}\n\n`;
   if(possible.length)o+=`## Possible matches to check\n\nThese match the name but not your detail, so they may be someone else.\n\n${possible.slice(0,12).map(x=>`- ${x.src}: [${x.title.replace(/[\[\]*]/g,'')}](${x.url})`).join('\n')}\n\n`;
   o+=`## Search further yourself\n\nThese open in a new tab. Free sources can't cover talks, blogs, company pages or most social media.\n\n`+[
@@ -1856,6 +2067,10 @@ function freeDigest(s,likely,possible,company){
     ['LinkedIn',`https://www.linkedin.com/search/results/all/?keywords=${q(N+(anchor?' '+anchor:''))}`],
     ['YouTube',`https://www.youtube.com/results?search_query=${q('"'+N+'"'+(anchor?' '+anchor:''))}`],
     ['Speaker profiles',gq(`"${N}" site:sessionize.com OR site:speakerdeck.com OR site:slideshare.net`)],
+    ['Black Hat and DEF CON talks',gq(`"${N}" site:blackhat.com OR site:defcon.org OR site:media.defcon.org`)],
+    ['BSides and pretalx schedules',gq(`"${N}" (bsides OR pretalx OR "call for papers")`)],
+    ['Security advisory credits',`https://github.com/advisories?query=${q('"'+N+'"')}`],
+    ['Google Scholar',`https://scholar.google.com/scholar?q=${q('author:"'+N+'"')}`],
     ...(anchor?[['Company news',`https://news.google.com/search?q=${q('"'+anchor+'"')}`]]:[])
   ].map(([l,u])=>`- [${l}](${u})`).join('\n')+'\n\n';
   o+=`## Next step\n\n- **Add an API key** in Settings and run again for the full briefing.\n- **Or run the full research in your own chat:** choose Get research prompt, paste it into Claude or ChatGPT with web search on, then bring the answer back with Paste briefing.\n`;
@@ -2162,7 +2377,7 @@ function viewRun(m){
       <input id="ju" class="mid full" type="url" value="${esc(s.jobUrl)}" placeholder="Link to the job posting (optional)" autocomplete="off" ${running?'disabled':''}>
       <textarea id="jd" placeholder="Or paste or type the job description (optional)" ${running?'disabled':''}>${esc(s.jobDesc)}</textarea>
       <textarea id="mn" placeholder="Your background in a few lines (optional). Used to map your experience to the role." ${running?'disabled':''}>${esc(s.mine)}</textarea></div>`:''}
-    ${NEEDKEY()&&!running?`<div class="keyreq" role="status"><span class="kdot"></span><div><b>No API key: free sources, or run it in your own chat.</b> Without a key, Rapport Card searches free public sources: GitHub, research papers, Hacker News, Stack Overflow, Bluesky, Mastodon, Wikipedia, news and podcasts. <b>Add a Claude, OpenAI or Gemini key for the full briefing:</b> search across the whole web, reading every page, identity checks, and the written analysis with questions to ask. <b>Or get the full research prompt</b> to run the same steps in Claude or ChatGPT, then paste the answer back.</div><div class="row"><button class="btn sm teal" id="kreqAdd">Add my key</button><button class="btn sm ghost" id="kreqPrompt">Get full research prompt</button><button class="btn sm ghost" id="kreqHow">How to get one</button></div></div>`:''}
+    ${NEEDKEY()&&!running?`<div class="keyreq" role="status"><span class="kdot"></span><div><b>No API key: free sources, or run it in your own chat.</b> Without a key, Rapport Card searches about 30 free public sources: Wikidata, GitHub, research and book databases, recorded talks, podcasts, Bluesky, Mastodon, news, and for interviews the company’s open jobs and filings. <b>Add a Claude, OpenAI or Gemini key for the full briefing:</b> search across the whole web, reading every page, identity checks, and the written analysis with questions to ask. <b>Or get the full research prompt</b> to run the same steps in Claude or ChatGPT, then paste the answer back.</div><div class="row"><button class="btn sm teal" id="kreqAdd">Add my key</button><button class="btn sm ghost" id="kreqPrompt">Get full research prompt</button><button class="btn sm ghost" id="kreqHow">How to get one</button></div></div>`:''}
     <div class="row">
       ${running?`<button class="btn big" id="stopRun">Stop</button>`:`<button class="btn pri big" id="go" ${s.name.trim()?'':'disabled'}>${NEEDKEY()?(r?.done?'Run free search again':'Run free search'):(r?.done?'Run again':'Run')}</button>`}
       <button class="btn ghost" id="more">${c._more?'Hide extra details':'Add extra details'}</button>
@@ -2505,7 +2720,8 @@ function openSettings(needKey){
     <button type="button" class="occo" data-p="openai" role="radio"><b>OpenAI</b><span>OpenAI API key</span></button>
     <button type="button" class="occo" data-p="gemini" role="radio"><b>Gemini</b><span>Google AI Studio key</span></button>
     <button type="button" class="occo" data-p="none" role="radio"><b>No API key</b><span>Free sources, then a prompt for your own AI chat</span></button></div></div>
-  <div id="nokeyNote" class="note hidden" style="margin-bottom:14px"><b>No API key.</b> Run searches free public sources, then gives you the full research prompt to paste into Claude, ChatGPT, Gemini, Perplexity or Microsoft Copilot. Paste the answer back with Paste briefing on the Dossier tab. Any key you saved stays in this browser, unused, until you pick a provider again.</div><div id="keyFields">
+  <div id="nokeyNote" class="note hidden" style="margin-bottom:14px"><b>No API key.</b> Run searches free public sources, then gives you the full research prompt to paste into Claude, ChatGPT, Gemini, Perplexity or Microsoft Copilot. Paste the answer back with Paste briefing on the Dossier tab. Any key you saved stays in this browser, unused, until you pick a provider again.
+    <div class="field" style="margin-top:10px"><label for="sx">Your SearXNG address (optional)</label><input type="url" id="sx" placeholder="https://search.example.org" value="${esc(store.settings?.searx||'')}"><div class="hint">For general web search without any key: a SearXNG instance you run, with JSON output and browser access (CORS) turned on. Public instances usually block this.</div></div></div><div id="keyFields">
   <details id="kguide" style="margin:14px 0"><summary style="cursor:pointer;color:var(--teal);font-weight:600" id="kgs"></summary><div id="kgb"></div></details>
   <div class="field"><label id="kl"></label><input type="password" id="k" autocomplete="off" spellcheck="false">
   <div class="hint" id="kh"></div></div>
@@ -2528,7 +2744,7 @@ function openSettings(needKey){
       md.value=m.default||P.models.default;mq.value=m.quick||P.models.quick;ts.textContent=''};
     r.querySelectorAll('.prov .occo').forEach(b=>b.onclick=()=>{pid=b.dataset.p;paint()});
     k.addEventListener('input',()=>{const g=guessProv(k.value);if(g&&g!==pid){pid=g;paint(true)}});
-    const saveIt=()=>{if(pid==='none'){s.noKey=true;save();return}s.noKey=false;s.provider=pid;setKey(k.value.trim(),rem.checked,pid);const m=curModels(pid),P=LLM(pid);
+    const saveIt=()=>{const sxv=r.querySelector('#sx')?.value.trim();s.searx=sxv||'';if(pid==='none'){s.noKey=true;save();return}s.noKey=false;s.provider=pid;setKey(k.value.trim(),rem.checked,pid);const m=curModels(pid),P=LLM(pid);
       m.default=md.value.trim()&&md.value.trim()!==P.models.default?md.value.trim():undefined;m.quick=mq.value.trim()&&mq.value.trim()!==P.models.quick?mq.value.trim():undefined;save()};
     r.querySelector('#sv').onclick=()=>{saveIt();closeModal();checkKeySoon(true);toast(noKeyMode()?'No API key: Run will give you a research prompt':getKey()?`${LLM().label} API key saved`:'Settings saved');paintKeyBadge();render()};
     r.querySelector('#clr').onclick=()=>{setKey('',false,pid);k.value='';ts.textContent='Key removed from this browser.';paintKeyBadge();render()};
