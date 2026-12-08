@@ -577,6 +577,7 @@ input[type=password]:focus{border-bottom-color:var(--amber)}
 @media (max-width:420px){#setBtn{font-size:10px;letter-spacing:.3px}}
 .plats{display:flex;flex-wrap:wrap;gap:8px}
 .occ.prov{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.pill.cost{border-color:rgba(94,240,176,.5);color:#5EF0B0}
 </style>
 </head>
 <body>
@@ -1444,7 +1445,7 @@ function viewDossier(m){
   const coverage=c.evidence.length>=12?'rich':c.evidence.length>=5?'mixed':'limited';
   m.innerHTML=`<div class="dbar"><h2>${c.freeDigest&&NEEDKEY()?'Source digest':isInt()?'Interview briefing':'Dossier'}</h2>
     <div class="row">${c.dossier?`<div class="seg" role="tablist"><button class="${(c._view||'brief')==='brief'?'on':''}" data-view="brief">Brief</button><button class="${c._view==='full'?'on':''}" data-view="full">Full</button></div>`:''}${NEEDKEY()?`<button class="btn teal" id="rpOpen">Get research prompt</button><button class="btn teal" id="impOpen">Paste briefing</button>`:''}<button class="btn pri" id="gen" ${ready?'':'disabled'}>${NEEDKEY()?'Add API key for full briefing':c.dossier&&!c.freeDigest?'Rewrite':'Write dossier'}</button><button class="btn hidden" id="stop">Stop</button>${c.dossier?'<button class="btn teal" id="cpd">Copy Markdown</button><button class="btn teal" id="dlm">Download .md</button><button class="btn teal" id="pdf">Download PDF</button>':''}</div></div>
-  <div class="row" style="margin-bottom:18px"><span class="pill">${c.evidence.length} evidence items</span><span class="pill">${ran.length} queries logged</span><span class="pill">${conf} confirmed identities</span><span class="pill ${coverage==='rich'?'ok':coverage==='mixed'?'acc':'warn'}">coverage: ${coverage}</span></div>
+  <div class="row" style="margin-bottom:18px">${costText(c,true)?`<span class="pill cost" title="${esc(costText(c))}">${esc(costText(c,true))}</span>`:''}<span class="pill">${c.evidence.length} evidence items</span><span class="pill">${ran.length} queries logged</span><span class="pill">${conf} confirmed identities</span><span class="pill ${coverage==='rich'?'ok':coverage==='mixed'?'acc':'warn'}">coverage: ${coverage}</span></div>
   ${coverage==='limited'?`<div class="note">With fewer than 5 evidence items the dossier will lean on discovery questions and include a limited-footprint section. That's expected, not a failure.</div>`:''}
   <div class="status" id="ds"></div>
   <section class="dsec p90sec" id="pbox">${c.portrait?portraitHtml(c):`<div class="p90empty"><div><h3 style="margin-top:0">Character card</h3><p class="lede" style="margin:0">How they seem to see themselves and what to steer clear of, drawn from their own words.</p></div><div class="row"><button class="btn teal" id="drawP" ${c.evidence.length?'':'disabled'}>Draw it</button><span class="status" id="pstat"></span></div></div>`}</section>
@@ -1453,8 +1454,8 @@ function viewDossier(m){
   const rp=m.querySelector('#redrawP');if(rp)rp.onclick=()=>{rp.parentElement.insertAdjacentHTML('beforeend','<span class="status" id="pstat" style="margin-left:12px"></span>');drawPortrait()};
   m.querySelector('#gen').onclick=generate;m.querySelector('#rpOpen')?.addEventListener('click',openPromptModal);m.querySelector('#impOpen')?.addEventListener('click',openImport);
   m.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{c._view=b.dataset.view;save();render()});
-  const cp=m.querySelector('#cpd');if(cp)cp.onclick=()=>copy(c.dossier);
-  const dl=m.querySelector('#dlm');if(dl)dl.onclick=()=>{const meta=`<!-- Rapport Card · ${c.subject.name} · ${isInt()?'Interview briefing':'Connection briefing'} · ${stampShort()} · ${c.evidence.length} evidence items · ${c.autoLog.length} searches -->\n\n`;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([meta+c.dossier],{type:'text/markdown'}));a.download=fileBase()+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+  const cp=m.querySelector('#cpd');if(cp)cp.onclick=()=>copy(c.dossier+(costText(c)?`\n\n---\n*${costText(c)}.*\n`:''));
+  const dl=m.querySelector('#dlm');if(dl)dl.onclick=()=>{const meta=`<!-- Rapport Card · ${c.subject.name} · ${isInt()?'Interview briefing':'Connection briefing'} · ${stampShort()} · ${c.evidence.length} evidence items · ${c.autoLog.length} searches${costText(c)?' · '+costText(c):''} -->\n\n`;const foot=costText(c)?`\n\n---\n*${costText(c)}. Generated ${stampShort()}.*\n`:'';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([meta+c.dossier+foot],{type:'text/markdown'}));a.download=fileBase()+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
   const pdfb=m.querySelector('#pdf');if(pdfb)pdfb.onclick=()=>downloadPdf(pdfb);
   m.querySelector('#stop').onclick=()=>stopAll();
 }
@@ -1729,7 +1730,7 @@ function importBriefing(t){
   const evSec=t.match(/\n#{1,3}\s*Evidence\s*\n([\s\S]*?)(?=\n#{1,3}\s|\s*$)/i);
   if(evSec){const items=[];for(const line of evSec[1].split('\n')){const m=line.replace(/^\s*[-*]\s*/,'').split('|').map(x=>x.trim());if(m.length>=5&&/^E\d+$/i.test(m[0])){items.push({retrieved:new Date().toISOString(),id:m[0].toUpperCase(),type:TYPES.includes(m[1])?m[1]:'Other',label:LABELS.includes(m[2])?m[2]:'Observed',title:m[3]||'',url:(m[4]||'').replace(/[<>]/g,''),date:m[5]||'',excerpt:m.slice(6).join(' | '),prov:m[2]==='Stated'?'first':'third',supports:'imported from chat',auto:true})}}
     if(items.length){c.evidence=items;res.ev=items.length;t=t.replace(evSec[0],'\n')}}
-  c.dossier=t.trim();c.freeDigest=false;c._view='brief';save();return res;
+  c.dossier=t.trim();c.freeDigest=false;c.imported=true;c._view='brief';save();return res;
 }
 /* ================= Free public sources (no API key) ================= */
 async function jget(url,ms=14000){
@@ -1859,7 +1860,7 @@ async function startRun(){
     toast('Started a new case. Your earlier research is still in the case menu.')}
   c.evidence=[];c.ledger=[];c.dossier='';c.portrait=null;c.qstatus={};
   c.runName=s.name;c.runSubject=JSON.parse(JSON.stringify(s));
-  c.run={phases:{},log:[],hits:[],candidates:null,started:Date.now(),done:false,running:true,session:newSession()};
+  c.run={phases:{},log:[],hits:[],candidates:null,started:Date.now(),done:false,running:true,session:newSession(),provider:LLM().label};c.imported=false;
   c.run.log.push({msg:`Starting research on ${s.name.trim()} with ${LLM().label}. A full run usually takes 3 to 6 minutes and goes through 7 steps; each one is described here as it starts. You can stop at any time and resume later.${costLine()?' '+costLine():''}`,kind:'step',t:Date.now()});c.autoLog=[];save();render();
   try{await runFrom('find',mcp,sample)}catch(e){runFail(e)}
 }
@@ -2046,6 +2047,11 @@ ${b.map((x,i)=>`[${i+1}] ${x.title} | ${x.url}\n    ${x.text.slice(0,240)}`).joi
   if(C().dossier&&!C().portrait)await drawPortrait();
   runSummary();
 }
+function costText(c,short){c=c||C();const r=c.run;
+  if(c.imported)return short?'Cost: not tracked (own AI chat)':'API cost: not tracked. The research ran in your own AI chat.';
+  if(r?.free)return short?'Cost: $0 (free sources)':'API cost: $0. Free public sources only, no API key.';
+  if(!r?.cost)return '';const k=Math.round((r.cost.in+r.cost.out)/1000);const v=(r.cost.unpriced?'at least ':'about ')+usd(r.cost.usd);
+  return short?`API cost: ${v}`:`API cost: ${v} (${r.provider||LLM().label}, ${r.cost.searches} web searches, ${k}k tokens, at list prices)`}
 function runSummary(){const r=C().run;if(!r)return;
   try{const mins=mmss(Date.now()-r.started);const cst=r.cost?` API cost about ${usd(r.cost.usd)}${r.cost.unpriced?' or more (some models have no price on file)':''}, from ${r.cost.searches} web searches and ${Math.round((r.cost.in+r.cost.out)/1000)}k tokens.`:'';
     r.log.push({msg:`Done in ${mins}. ${(r.pages||[]).length} pages read, ${C().evidence.length} evidence items.${cst} Open the Dossier tab for the briefing.`,kind:'ok',t:Date.now()});
@@ -2508,7 +2514,7 @@ async function downloadPdf(btn){
     const wrap=document.createElement('div');wrap.className='pdfdoc';
     const kind=isInt()?'Interview briefing':'Connection briefing';
     const card=c.portrait?`<div class="pdfcard">${portraitSVG(c.portrait).replace('<svg ','<svg width="170" height="255" ')}<div class="pdfcardtxt"><h2>How they see themselves</h2><p><i>${esc(c.portrait.self_line||'')}</i></p>${(c.portrait.props||[]).length?`<p><b>Signature gear:</b> ${c.portrait.props.map(x=>esc(x.label)).join(', ')}</p>`:''}${(c.portrait.powers||[]).length?`<p><b>Power moves:</b> ${c.portrait.powers.map(x=>esc(x.name)+(x.detail?' ('+esc(x.detail)+')':'')).join('; ')}</p>`:''}${[].concat(c.portrait.kryptonite||[]).length?`<p><b>Kryptonite:</b> ${[].concat(c.portrait.kryptonite).map(k=>esc(k.text)+(k.instead?'. Do instead: '+esc(k.instead):'')).join('; ')}</p>`:''}</div></div>`:'';
-    wrap.innerHTML=`<header class="pdfhead"><div class="pdfbrand">RAPPORT CARD</div><div class="pdfmeta">${esc(c.subject.name||'')} · ${esc(kind)} · ${stampShort()}</div></header>${card}<div class="pdfbody">${md(c.dossier)}</div><footer class="pdffoot">Built from public information. Treat it as a starting point for real conversation, not a verdict about a person. ${c.evidence.length} evidence items, ${c.autoLog.length} searches.</footer>`;
+    wrap.innerHTML=`<header class="pdfhead"><div class="pdfbrand">RAPPORT CARD</div><div class="pdfmeta">${esc(c.subject.name||'')} · ${esc(kind)} · ${stampShort()}${costText(c,true)?' · '+esc(costText(c,true)):''}</div></header>${card}<div class="pdfbody">${md(c.dossier)}</div><footer class="pdffoot">Built from public information. Treat it as a starting point for real conversation, not a verdict about a person. ${c.evidence.length} evidence items, ${c.autoLog.length} searches.${costText(c)?' '+esc(costText(c))+'.':''}</footer>`;
     const hold=document.createElement('div');hold.className='pdfhold';hold.appendChild(wrap);document.body.appendChild(hold);
     const fname=fileBase()+'.pdf';
     await window.html2pdf().set({margin:[12,12,14,12],filename:fname,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,backgroundColor:'#ffffff',useCORS:true},jsPDF:{unit:'mm',format:'letter',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['li','h2','h3','.pdfcard']}}).from(wrap).save();
