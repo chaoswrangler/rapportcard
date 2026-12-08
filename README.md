@@ -1,1 +1,39 @@
-# rapportcard
+# Rapport Card
+
+Public-source people research for the people you're about to meet or interview with. Enter a name and one detail. Rapport Card searches the public web, checks every result against the person's confirmed identity, reads the relevant pages, and writes a cited briefing.
+
+**Live site:** https://chaoswrangler.github.io/rapportcard/
+
+## Two modes
+
+- **Get to know someone.** A human-connection backgrounder: field card, who they are beyond the job title, five ways to connect, what to say, and where it could go wrong.
+- **Prep for an interview.** Add their company, the role, an optional job posting link or description, and your background. You get the role decoded, how to position yourself, business signals about the company, likely interview themes, and questions to ask.
+
+Both include a character card: a collectible action figure of how the person seems to see themselves, built from their own words.
+
+## How it works
+
+Everything runs in the visitor's browser. Each visitor adds their own Claude API key in **Settings**. The key stays in their browser and is sent only to Anthropic's API (`api.anthropic.com`). Searching and page reading use Claude's built-in web search and web fetch tools, so there's no third-party search service and no server.
+
+- Get a key at console.anthropic.com. Web search must be enabled for your organization in the Claude Console.
+- Runs are billed to the visitor's own Anthropic account. Most of the cost is web searches and page reads.
+- Cases are saved in the browser. Use **Case → Export** to keep a copy.
+
+## What it will and won't do
+
+It reads public, attributable material: talks, writing, projects, interviews, community involvement, company news, and social accounts the person has publicly linked to themselves.
+
+It will not search for or record family members, home or location, contact details, photos, finances, health, religion, politics, or accounts the person hasn't linked to their name. People-search, data-broker, breach and records sites are blocked in code. It stops when someone has no public professional presence.
+
+## Deploying
+
+1. Create a public repository named `rapportcard`.
+2. Upload `index.html`, `.nojekyll`, `README.md` and the `assets` folder.
+3. In the repository, open **Settings → Pages**, choose **Deploy from a branch**, branch `main`, folder `/ (root)`, and save.
+4. The site appears at `https://<your-username>.github.io/rapportcard/` within a minute or two.
+
+If you use a different repository name or username, update the `canonical`, `og:url`, `og:image` and `twitter:image` addresses near the top of `index.html` so link previews work.
+
+---
+
+Built from public information. Treat it as a starting point for real conversation, not a verdict about a person.
