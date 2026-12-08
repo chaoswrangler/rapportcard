@@ -20,6 +20,7 @@ Everything runs in the visitor's browser.
 **With a key**, for the full briefing, each visitor picks a provider in **Settings** and adds their own API key:
 
 - **Claude** (Anthropic): key sent only to `api.anthropic.com`. Uses Claude's built-in web search and web fetch tools. Web search must be enabled for the organization in the Claude Console.
+- **Gemini**: key sent only to `generativelanguage.googleapis.com`. Uses Google Search grounding to find pages and the URL context tool to read them.
 - **OpenAI**: key sent only to `api.openai.com`. Uses the Responses API with OpenAI's hosted web search, which also opens pages. Page text comes back close to the original rather than word for word.
 
 There's no third-party search service and no server. Model names for each provider can be changed in Settings.
