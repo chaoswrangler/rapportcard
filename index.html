@@ -578,6 +578,26 @@ input[type=password]:focus{border-bottom-color:var(--amber)}
 .plats{display:flex;flex-wrap:wrap;gap:8px}
 .occ.prov{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .pill.cost{border-color:rgba(94,240,176,.5);color:#5EF0B0}
+
+.fbox{position:relative;margin:18px auto 0;width:min(760px,100%);padding:22px 18px 14px;border:1px solid rgba(95,208,255,.3);background:rgba(8,19,38,.5);text-align:left;transition:border-color .15s,box-shadow .15s}
+.fbox:focus-within{border-color:#5FD0FF;box-shadow:inset 0 0 0 1px #5FD0FF,0 0 24px rgba(95,208,255,.12)}
+.fbox .flab{position:absolute;top:-11px;left:14px;padding:0 8px;background:#050b18;font:600 14px Inter,system-ui,sans-serif;color:#5FD0FF;letter-spacing:.2px;text-transform:none}
+.fbox .flab em{font-style:normal;font-weight:500;color:#8FA9D3;margin-left:8px;font-size:13px}
+.fbox input.big{text-align:left;padding:4px 0}
+.fbox input.mid{border-bottom:0;padding:6px 0;font-size:19px;color:#EAF6FF}
+.fbox input.mid::placeholder{color:#5B76A6}
+.fbox input.big::placeholder{color:#26386B;text-transform:none}
+.fhint{font-size:13px;color:#8FA9D3;margin-top:6px;line-height:1.4}
+.nmwarn{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-top:10px;padding:10px 12px;background:rgba(255,214,107,.08);box-shadow:inset 0 0 0 1px rgba(255,214,107,.5);color:#F4E3B0;font-size:14px;line-height:1.45}
+.nmwarn b{color:#FFE7A3}
+@media (max-width:640px){.nmwarn{flex-direction:column;align-items:flex-start}.fbox .flab em{display:none}}
+.stage .fbox input.big{font-size:clamp(28px,3.4vw,54px)}
+.console{align-items:start!important}
+.dradis{position:sticky;top:96px}
+@media (max-width:1000px){.dradis{position:relative;top:0}}
+.sform .keyreq{display:grid!important;grid-template-columns:14px minmax(0,1fr);gap:8px 12px;align-items:start;text-align:left}
+.sform .keyreq .kdot{margin-top:7px}
+.sform .keyreq .row{grid-column:2;justify-content:flex-start;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -1842,7 +1862,17 @@ function freeDigest(s,likely,possible,company){
   return o;
 }
 function handoffToClaude(){openPromptModal()}
+
+/* people often type "Jordan Rivera, VP at Contoso" into the name box: split it */
+function splitName(v){const t=String(v||'').trim().replace(/\s+/g,' ');if(!t)return null;
+  const m=t.match(/^(.+?)\s*(?:,|;|\||\s[-–—]\s|\(|:|\s(?:at|from|works at|who|is a|is an|is the|with)\s)\s*(.+)$/i);
+  if(m){const nmP=m[1].trim(),wc=nmP.split(' ').length;if(wc>=1&&wc<=4&&m[2].trim())return{name:nmP,detail:m[2].replace(/\)\s*$/,'').trim()}}
+  const w=t.split(' ');
+  if(w.length>4)return{name:w.slice(0,2).join(' '),detail:w.slice(2).join(' ')};
+  if(w.length>2&&/\b(ceo|cto|cfo|coo|ciso|vp|svp|director|manager|engineer|recruiter|founder|lead|head|inc|llc|corp|linkedin)\b/i.test(t)){const i=w.findIndex(x=>/^(ceo|cto|cfo|coo|ciso|vp|svp|director|manager|engineer|recruiter|founder|lead|head|inc|llc|corp|linkedin)$/i.test(x.replace(/[^a-z]/gi,'')));const cut=i>=1?Math.min(i,3):2;return{name:w.slice(0,cut).join(' '),detail:w.slice(cut).join(' ')}}
+  return null}
 async function startRun(){
+  {const c0=C(),sp=splitName(c0.subject.name);if(sp){c0.subject.name=sp.name;c0.subject.detail=[sp.detail,(c0.subject.detail||'').trim()].filter(Boolean).join('; ');save();toast(`Moved “${sp.detail}” from the name box to the detail box.`);render()}}
   let c=C(),s=c.subject;if(!s.name.trim())return;
   if(!ackOk()){openPurpose(()=>startRun());return}
   if(!getKey())return runFree();
@@ -2117,8 +2147,12 @@ function viewRun(m){
   m.innerHTML=welcome+`<section class="stage ${lockState}" id="stage"><div class="lock"><i></i><i></i><i></i><i></i></div>
   <div class="console"><div class="dradis ${running?'live':''}" id="dradis">${scopeFrame()}<div class="dstat" id="dstat"></div></div><div class="sform">
     <label class="hl" for="nm">Who are you meeting?</label>
-    <input id="nm" class="big" type="text" value="${esc(s.name)}" placeholder="Full name" autocomplete="off" spellcheck="false" ${running?'disabled':''}>
-    <input id="dt" class="mid" type="text" value="${esc(s.detail)}" placeholder="${s.mode==='interview'?'Their company':'One detail, like their company, role or where you met'}" autocomplete="off" ${running?'disabled':''}>
+    <div class="fbox namebox"><label class="flab" for="nm">Their full name<em>name only</em></label>
+      <input id="nm" class="big" type="text" value="${esc(s.name)}" placeholder="First and last name" autocomplete="off" spellcheck="false" aria-describedby="nmHint" ${running?'disabled':''}>
+      <div class="fhint" id="nmHint">Just their name, like Jordan Rivera. Their company, role or how you know them goes in the box below.</div>
+      <div class="nmwarn hidden" id="nmWarn" role="status"></div></div>
+    <div class="fbox detbox"><label class="flab" for="dt">${s.mode==='interview'?'Their company':'One detail about them'}<em>tells apart people with the same name</em></label>
+      <input id="dt" class="mid" type="text" value="${esc(s.detail)}" placeholder="${s.mode==='interview'?'For example: Contoso':'For example: Contoso, or met at BSides'}" autocomplete="off" ${running?'disabled':''}></div>
     <div class="occ" role="radiogroup" aria-label="What it's for"><div class="occl">What's it for?</div>
       <button class="occo ${s.mode!=='interview'?'on':''}" data-mode="connect" role="radio" aria-checked="${s.mode!=='interview'}" ${running?'disabled':''}><b>Getting to know them</b><span>Who they are, how to connect, what to say and what to avoid.</span></button>
       <button class="occo ${s.mode==='interview'?'on':''}" data-mode="interview" role="radio" aria-checked="${s.mode==='interview'}" ${running?'disabled':''}><b>Interviewing with them</b><span>The role decoded, how to position yourself, business signals and questions to ask.</span></button>
@@ -2142,8 +2176,12 @@ function viewRun(m){
   m.querySelector('#wx')?.addEventListener('click',dismissW);m.querySelector('#wok')?.addEventListener('click',dismissW);
   m.querySelector('#wkey')?.addEventListener('click',()=>{dismissW();openSettings(true)});
   const nm=m.querySelector('#nm'),dt=m.querySelector('#dt');
+  const warn=m.querySelector('#nmWarn');
+  const checkName=()=>{const sp=splitName(nm.value);if(!warn)return;if(!sp){warn.classList.add('hidden');warn.innerHTML='';return}
+    warn.classList.remove('hidden');warn.innerHTML=`<div>It looks like there’s more than a name here. Rapport Card searches the name box as a name, so details belong in the box below.<br><b>Name:</b> ${esc(sp.name)}<br><b>Detail:</b> ${esc(sp.detail)}</div><button class="btn sm teal" type="button" id="nmFix">Move the detail down</button>`;
+    warn.querySelector('#nmFix').onclick=()=>{nm.value=sp.name;dt.value=[sp.detail,dt.value.trim()].filter(Boolean).join('; ');sync();checkName();dt.focus()}};
   const sync=()=>{s.name=nm.value;s.detail=dt.value;save();renderCases();const g=m.querySelector('#go');if(g)g.disabled=!s.name.trim()};
-  nm.oninput=dt.oninput=sync;
+  nm.oninput=()=>{sync();checkName()};dt.oninput=sync;checkName();
   [nm,dt].forEach(el=>el.onkeydown=e=>{if(e.key==='Enter'&&s.name.trim()&&!running)startRun()});
   m.querySelector('#more').onclick=()=>{c._more=!c._more;save();render()};
   m.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{s.mode=b.dataset.mode;c.dossier&&(c._modeChanged=true);save();render()});
