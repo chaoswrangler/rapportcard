@@ -575,6 +575,8 @@ input[type=password]:focus{border-bottom-color:var(--amber)}
 @media (max-width:760px){.casebox{min-width:0;width:100%;justify-self:stretch!important;justify-content:flex-end;overflow:hidden}.casebox select{flex:1 1 70px;min-width:0;width:auto!important;max-width:170px}#setBtn{flex:none;font-size:11px;padding:4px 8px}}
 @media (max-width:680px){.brandrow .brand{display:none}.cmd{grid-template-columns:44px minmax(0,1fr)!important}.homewolf{width:36px;height:36px;min-width:36px;margin:0}}
 @media (max-width:420px){#setBtn{font-size:10px;letter-spacing:.3px}}
+.plats{display:flex;flex-wrap:wrap;gap:8px}
+.occ.prov{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 </style>
 </head>
 <body>
@@ -851,23 +853,28 @@ function guessProv(k){k=(k||'').trim();return /^sk-ant-/.test(k)?'anthropic':/^s
 const MODELS=new Proxy({},{get:(_,t)=>LLM().models[t]});
 function curModels(pid){const s=(typeof store!=='undefined'&&store)?(store.settings||(store.settings={})):{};if(!s.modelsBy){s.modelsBy={anthropic:s.models||{},openai:{}}}if(!s.modelsBy.gemini)s.modelsBy.gemini={};const id=pid||provId();return s.modelsBy[id]||(s.modelsBy[id]={})}
 const KEYSTORE='rapport-card-key';
-function getKey(pid){const ks=LLM(pid).ks;try{return sessionStorage.getItem(ks)||localStorage.getItem(ks)||''}catch(e){return ''}}
+function noKeyMode(){return !!((typeof store!=='undefined'&&store)?store.settings?.noKey:false)}
+function getKey(pid){if(!pid&&noKeyMode())return '';const ks=LLM(pid).ks;try{return sessionStorage.getItem(ks)||localStorage.getItem(ks)||''}catch(e){return ''}}
 function setKey(k,remember,pid){const ks=LLM(pid).ks;try{if(k!==getKey(pid)&&typeof store!=='undefined'&&store?.settings?.keyStatus)delete store.settings.keyStatus[pid||provId()];sessionStorage.removeItem(ks);localStorage.removeItem(ks);if(k)(remember?localStorage:sessionStorage).setItem(ks,k)}catch(e){}}
 function apiErr(status,body){const e=apiErr0(status,body);if(e.code==='invalid_key')markKey('rejected',e.message);else if(e.code==='quota')markKey('quota',e.message);else if(e.code==='no_credit')markKey('credit',e.message);else if(e.code==='model_not_found')markKey('set',e.message);return e}
-function apiErr0(status,body){const msg=body?.error?.message||('HTTP '+status);
-  if(/API key not valid|API_KEY_INVALID|API key expired/i.test(msg))return{code:'invalid_key',message:msg};
-  if(body?.error?.code==='insufficient_quota'||body?.error?.type==='insufficient_quota'||/credit balance|insufficient_quota|exceeded your current quota|billing details/i.test(msg))return{code:'no_credit',message:msg};
-  if(status===429&&(body?.error?.status==='RESOURCE_EXHAUSTED'||/quota|limit: 0|Limit 0/i.test(msg)))return{code:'quota',message:msg};
+// Classify by each provider's structured fields, never by wording: Gemini says "exceeded your current quota" even for a per-minute limit.
+function gemQuotaKind(body){const v=(body?.error?.details||[]).flatMap(d=>d.violations||[]);const ids=v.map(x=>`${x.quotaId||''} ${x.quotaMetric||''}`).join(' ');const msg=body?.error?.message||'';
+  if(/limit: 0\b/i.test(msg))return 'none';if(/PerDay|per_day|RequestsPerDay/i.test(ids))return 'daily';return 'rate'}
+function apiErr0(status,body){const err=body?.error||{};const msg=err.message||('HTTP '+status);
+  if(/API key not valid|API_KEY_INVALID|API key expired|invalid x-api-key|Incorrect API key/i.test(msg))return{code:'invalid_key',message:msg};
+  if(err.code==='insufficient_quota'||err.type==='insufficient_quota')return{code:'no_credit',message:msg};
+  if(/credit balance is too low/i.test(msg))return{code:'no_credit',message:msg};
+  if(status===429&&err.status==='RESOURCE_EXHAUSTED'){const k=gemQuotaKind(body);return k==='rate'?{code:'rate_limited',message:msg}:{code:'quota',message:msg,daily:k==='daily'}}
+  if(status===429)return /\bLimit 0\b/.test(msg)?{code:'quota',message:msg}:{code:'rate_limited',message:msg};
   if(status===404&&/model|not found/i.test(msg))return{code:'model_not_found',message:msg};
-  if(status===503||status===529||/overloaded|UNAVAILABLE/i.test(msg+' '+(body?.error?.status||'')))return{code:'busy',message:msg};
-  if(body?.error?.code==='insufficient_quota'||/credit balance|insufficient_quota|exceeded your current quota/i.test(msg))return{code:'no_credit',message:msg};
-  const code=status===401||status===403?'invalid_key':status===429?'rate_limited':status===400?'invalid_request':status===529||status>=500?'upstream_error':'upstream_error';return{code,message:msg}}
+  if(status===503||status===529||/overloaded|UNAVAILABLE/i.test(msg+' '+(err.status||'')))return{code:'busy',message:msg};
+  const code=status===401||status===403?'invalid_key':status===400?'invalid_request':'upstream_error';return{code,message:msg}}
 /* one shared lane for API calls: at most 5 in flight, and back off on rate limits */
-const apiLane={n:0,q:[]};
+const apiLane={n:0,q:[],max:5};
 function laneTake(signal){return new Promise((res,rej)=>{if(signal?.aborted)return rej({code:'cancelled'});
-  const go=()=>{apiLane.n++;res()};if(apiLane.n<5)return go();
+  const go=()=>{apiLane.n++;res()};if(apiLane.n<apiLane.max)return go();
   const w={go,rej};apiLane.q.push(w);signal?.addEventListener('abort',()=>{const i=apiLane.q.indexOf(w);if(i>=0){apiLane.q.splice(i,1);rej({code:'cancelled'})}},{once:true})})}
-function laneGive(){apiLane.n--;const w=apiLane.q.shift();if(w)w.go()}
+function laneGive(){apiLane.n--;while(apiLane.n<apiLane.max&&apiLane.q.length){apiLane.q.shift().go()}}
 const nap=(ms,signal)=>new Promise((res,rej)=>{const t=setTimeout(res,ms);signal?.addEventListener('abort',()=>{clearTimeout(t);rej({code:'cancelled'})},{once:true})});
 let apiNoRetry=false;
 async function apiFetch(url,init,opt={}){
@@ -876,11 +883,12 @@ async function apiFetch(url,init,opt={}){
     try{res=await fetch(url,init)}catch(e){throw{code:e?.name==='AbortError'?'cancelled':'upstream_error',message:String(e)}}finally{laneGive()}
     if((res.status===429||res.status===529||res.status===503)&&a<4&&!opt.noRetry&&!apiNoRetry){
       let body=null;try{body=await res.clone().json()}catch(e){}
-      if(body?.error?.code==='insufficient_quota'||/credit balance|exceeded your current quota|quota|limit: 0/i.test(body?.error?.message||''))return res;
-      const rd=(body?.error?.details||[]).find(d=>d.retryDelay)?.retryDelay;const rdS=rd?parseFloat(rd):0;if(rdS>30)return res;
-      const ra=parseFloat(res.headers.get('retry-after'))||rdS||0;const wait=Math.min(30000,ra?ra*1000:1500*2**a)+Math.random()*700;
+      const cls=apiErr0(res.status,body);if(cls.code!=='rate_limited'&&cls.code!=='busy')return res;
+      const rd=(body?.error?.details||[]).find(d=>d.retryDelay)?.retryDelay;const rdS=rd?parseFloat(rd):0;if(rdS>65)return res;
+      if(cls.code==='rate_limited'&&apiLane.max>1)apiLane.max--;
+      const ra=parseFloat(res.headers.get('retry-after'))||rdS||0;const wait=Math.min(65000,ra?ra*1000:1500*2**a)+Math.random()*700;
       try{opt.onRetry?.(a+1,Math.round(wait/1000))}catch(e){}
-      if(typeof rlog==='function'&&C()?.run?.running)rlog(`The AI service is busy; retrying in ${Math.round(wait/1000)}s`,'warn');
+      if(typeof rlog==='function'&&C()?.run?.running)rlog(cls.code==='rate_limited'?`Hit the provider’s per-minute limit; slowing to ${apiLane.max} request${apiLane.max>1?'s':''} at a time and retrying in ${Math.round(wait/1000)}s`:`The AI service is busy; retrying in ${Math.round(wait/1000)}s`,'warn');
       await nap(wait,init.signal);continue}
     if(res.ok&&!opt.noMark)markKey('active');else if(res.status===401||res.status===403)markKey('rejected','The provider returned '+res.status);
     return res}
@@ -1150,10 +1158,10 @@ function makeMcp(){
 }
 function getMcp(){return getKey()?(provId()==='openai'?makeMcpOAI():provId()==='gemini'?makeMcpGEM():makeMcp()):null}
 function getSample(){return Promise.resolve(getKey()?(provId()==='openai'?makeSampleOAI():provId()==='gemini'?makeSampleGEM():makeSample()):null)}
-const ERR={no_key:'Add your Claude, OpenAI or Gemini API key in Settings to run this.',invalid_key:'Your API key was rejected. Check it in Settings.',busy:'The AI service is overloaded right now. Try again in a minute.',quota:'Your API key has no quota for this model or tool.',model_not_found:'The AI service doesn’t recognize that model name. Check the model names in Settings.',no_credit:'Your API account is out of credit. Add credit in your provider’s billing settings, then run again.',not_granted:'Claude access was not allowed for this page.',sampling_disabled:'Claude is not available for this account.',rate_limited:'Too many requests right now. Wait a moment and try again.',refused:'The model declined that request. Adjust the input and try again.',invalid_json:'The model replied in an unexpected format. Try again.',prompt_too_large:'Too much text at once. Trim the pasted material.',session_expired:'Please sign in again.',empty_completion:'No answer came back. Try again with less text.'};
+const ERR={no_key:'Add your Claude, OpenAI or Gemini API key in Settings to run this.',invalid_key:'Your API key was rejected. Check it in Settings.',busy:'The AI service is overloaded right now. Try again in a minute.',quota:'Your API key has no quota for this model or tool.',model_not_found:'The AI service doesn’t recognize that model name. Check the model names in Settings.',no_credit:'The provider refused this key for billing or quota reasons.',not_granted:'Claude access was not allowed for this page.',sampling_disabled:'Claude is not available for this account.',rate_limited:'Too many requests right now. Wait a moment and try again.',refused:'The model declined that request. Adjust the input and try again.',invalid_json:'The model replied in an unexpected format. Try again.',prompt_too_large:'Too much text at once. Trim the pasted material.',session_expired:'Please sign in again.',empty_completion:'No answer came back. Try again with less text.'};
 const KEY_ADVICE={
-  openai:{no_credit:'Add credit in OpenAI Billing (platform.openai.com, Settings, Billing). New accounts need a payment before the API works.',quota:'Your OpenAI usage tier doesn’t allow this yet. Add credit in Billing; limits rise after your first payment.',rate_limited:'OpenAI limits new accounts to very few requests per minute. Adding credit in Billing raises the limit.'},
-  gemini:{quota:'Free-tier Gemini keys can’t use Google Search with current models and have low daily limits. Turn on billing for the project in AI Studio, or remove the key to use free sources and the research prompt.',rate_limited:'Gemini’s free tier allows only a few requests per minute. Turning on billing raises the limit.'},
+  openai:{no_credit:'OpenAI sends this when the key can’t spend, which isn’t always a zero balance. Check in the OpenAI dashboard: the project this key belongs to has a monthly budget that isn’t used up (Settings, Limits), the credit is in that same organization and project, the credit hasn’t expired, and if you just added credit, wait a few minutes and test again. A ChatGPT subscription doesn’t include API credit.',quota:'Your OpenAI usage tier doesn’t allow this yet. Add credit in Billing; limits rise after your first payment.',rate_limited:'OpenAI limits new accounts to very few requests per minute. Adding credit in Billing raises the limit.'},
+  gemini:{quota:'Google says this project has no allowance for this model or tool, or its daily limit is used up (daily limits reset at midnight Pacific). Free-tier projects can’t use Google Search with current models: turn on billing for the project in AI Studio, or remove the key to use free sources and the research prompt.',rate_limited:'Gemini’s free tier allows only a few requests per minute. Turning on billing raises the limit.'},
   anthropic:{no_credit:'Add credits in the Claude Console under Settings, Billing.',quota:'Your Claude Console plan limits were reached. Check Settings, Limits.',rate_limited:'Your Claude Console rate limit was reached. Limits rise as your usage tier goes up.'}};
 const errMsg=e=>{const base=ERR[e?.code]||'Something went wrong reaching the AI service. Try again.';const adv=(KEY_ADVICE[provId()]||{})[e?.code];return adv?base+' '+adv:base};
 
@@ -1523,7 +1531,7 @@ Interests/events fields above are user-supplied unless an evidence item supports
 EVIDENCE ITEMS:
 ${ev||'(none collected)'}
 
-IDENTITY LEDGER (only "confirmed" may support findings):
+IDENTITY LEDGER ("confirmed" = matched to this person on the page itself and by the user's detail; "provisional" may support a finding only when labeled as likely the same person; "rejected" never):
 ${ledger||'(empty)'}
 
 EXECUTED SEARCH LOG (report exactly these; do not invent others):
@@ -1570,7 +1578,8 @@ function searchArgs(schema,objective,queries){const sid=C().run?.session;const p
 function fetchArgs(schema,urls,objective,queries){const sid=C().run?.session;const pr=schema?.properties;if(!pr)return{urls,objective,session_id:sid};const a={};if('session_id' in pr)a.session_id=sid;if('search_queries' in pr&&queries?.length)a.search_queries=queries.slice(0,3);
   if('urls' in pr)a.urls=urls;if('url' in pr)a.url=urls[0];if('objective' in pr)a.objective=objective;if('target_content' in pr)a.target_content=objective;
   if(!Object.keys(a).length)return{urls,objective};return a}
-const CONNECT_CODES=['server_not_connected','needs_reauth','not_in_manifest','not_granted','capability_disabled','capability_removed','selection_required','blocked_by_policy','server_not_found'];
+const KEY_FATAL=['invalid_key','no_credit','quota','no_key','model_not_found'];
+const CONNECT_CODES=[...KEY_FATAL,'server_not_connected','needs_reauth','not_in_manifest','not_granted','capability_disabled','capability_removed','selection_required','blocked_by_policy','server_not_found'];
 async function withRetry(fn){let last;for(let a=0;a<3;a++){try{return await fn()}catch(e){last=e;if(!(e?.retryable||['upstream_error','server_unavailable','rate_limited'].includes(e?.code))||a===2)throw e;await new Promise(r=>setTimeout(r,(e.retryAfterMs||800*2**a)+Math.random()*400))}}throw last}
 async function webSearch(mcp,objective,queries,cat){
   const c=C();queries=[...new Set(queries.map(q=>q.trim()).filter(q=>q&&!lint(q)).map(toParallel).filter(Boolean))].slice(0,3);
@@ -1626,7 +1635,7 @@ function ctxLine(s){return [s.detail,s.orgs,s.pastOrgs,s.region,s.handles,s.anch
 
 
 /* ================= Full research prompt (no API key) ================= */
-function researchPrompt(){
+function researchPrompt(short){
   const c=C(),s=c.subject,N=s.name.trim(),INT=isInt();
   const qs=allQueries().filter(q=>!q.blocked);
   const byCat=CATS.map(([k,l])=>{const x=qs.filter(q=>q.cat===k);return x.length?`${l}:\n${x.map(q=>'- '+q.text).join('\n')}`:''}).filter(Boolean).join('\n\n');
@@ -1683,19 +1692,28 @@ E# | type | label | title | url | date | excerpt
 When you're done, I'll paste your whole answer into Rapport Card, which reads the briefing, the character card and the evidence list.
 
 === WRITING INSTRUCTIONS ===
-${document.getElementById('spec').textContent}
+${short?shortSpec(INT):document.getElementById('spec').textContent}
 Mode: ${INT?'INTERVIEW PREP (use the INTERVIEW PREP ORDER above instead of REQUIRED ORDER)':'Get to know someone (use REQUIRED ORDER)'}
 Scope: ${({integrated:'Integrated rapport + protective self-review',rapport:'Rapport only (omit the self-protection section)',self:'Protective self-review only'})[s.scope]||'Integrated rapport + protective self-review'}`;
 }
+const PLATFORMS=[['claude','Claude','https://claude.ai/new','turn on web search, or Research for the most thorough run'],['chatgpt','ChatGPT','https://chatgpt.com/','turn on Search, or Deep research for the most thorough run'],['gemini','Gemini','https://gemini.google.com/app','Deep Research gives the most thorough run'],['perplexity','Perplexity','https://www.perplexity.ai/','Research mode gives the most thorough run'],['copilot','Microsoft Copilot','https://copilot.microsoft.com/','use the shorter version if it says the message is too long']];
+function shortSpec(INT){const t=document.getElementById('spec').textContent;const start=t.indexOf(INT?'INTERVIEW PREP ORDER':'REQUIRED ORDER');let block=start>=0?t.slice(start):'';const stop=block.indexOf('\n\n',200);
+  const heads=(block.slice(0,stop>0?stop+4000:6000).match(/^## .*$/gm)||[]).map(x=>x.replace(/\s*\(.*$/,'')).slice(0,16);
+  return `Write a practical, warm, plain-language briefing with these sections in this order:\n${heads.join('\n')}\nUse bold labels and short bullets. Lead with who they are as a person, not their résumé. Every claim cites [E#](url). Keep facts, what they said, and your inferences clearly separate. No punchy one-liners or dramatic fragments; write complete, conversational sentences.`}
 function openPromptModal(){
   const c=C();if(!c.subject.name.trim()){toast('Enter a name first.');return}
   const txt=researchPrompt();
   modal(`<h3>Full research prompt</h3>
   <p class="lede" style="margin-top:0">This runs Rapport Card's full research in your own AI chat, no API key needed: confirming who it is, every planned search, reading the pages, cited evidence, the briefing and the character card.</p>
-  <ol class="steps"><li><b>Copy the prompt</b> and paste it into a new chat in Claude or ChatGPT with web search turned on. A research or deep research mode gives the most thorough results.</li><li><b>Let it finish.</b> It may ask you which person you mean if the name is shared.</li><li><b>Paste the whole answer back</b> with Paste briefing on the Dossier tab to see it here with the character card and evidence.</li></ol>
-  <textarea id="rpt" readonly style="width:100%;height:220px;margin-top:10px;font-size:12px">${esc(txt)}</textarea>
-  <div class="row" style="margin-top:14px"><button class="btn pri" id="rpcopy">Copy prompt</button><a class="btn teal" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a><a class="btn teal" href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT</a><button class="btn ghost" id="rpimport">Paste briefing</button><span class="status">${Math.round(txt.length/1000)}k characters</span></div>`,r=>{
-    r.querySelector('#rpcopy').onclick=()=>copy(txt);r.querySelector('#rpimport').onclick=()=>{closeModal();openImport()}});
+  <ol class="steps"><li><b>Pick where to run it</b> below. The button copies the prompt and opens that site; paste it into a new chat with web search on. A research or deep research mode gives the most thorough results.</li><li><b>Let it finish.</b> It may ask you which person you mean if the name is shared.</li><li><b>Paste the whole answer back</b> with Paste briefing on the Dossier tab to see it here with the character card and evidence.</li></ol>
+  <label class="ack" style="margin-top:6px"><input type="checkbox" id="rpshort"> Shorter version, for chats that limit how much you can paste</label>
+  <textarea id="rpt" readonly style="width:100%;height:200px;margin-top:10px;font-size:12px">${esc(txt)}</textarea>
+  <div class="field" style="margin-top:12px"><label>Copy and open in</label><div class="plats">${PLATFORMS.map(([id,l,u])=>`<button class="btn teal" data-plat="${id}">${l}</button>`).join('')}</div></div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" id="rpcopy">Copy prompt</button><button class="btn ghost" id="rpimport">Paste briefing</button><span class="status" id="rplen">${Math.round(txt.length/1000)}k characters</span></div>`,r=>{
+    let cur=txt;const ta=r.querySelector('#rpt'),len=r.querySelector('#rplen');
+    r.querySelector('#rpshort').onchange=e=>{cur=e.target.checked?researchPrompt(true):txt;ta.value=cur;len.textContent=`${Math.round(cur.length/1000)}k characters`};
+    r.querySelector('#rpcopy').onclick=()=>copy(cur);r.querySelector('#rpimport').onclick=()=>{closeModal();openImport()};
+    r.querySelectorAll('[data-plat]').forEach(b=>b.onclick=()=>{const pl=PLATFORMS.find(x=>x[0]===b.dataset.plat);copy(cur);try{window.open(pl[2],'_blank','noopener')}catch(e){}toast(`Copied. Paste it into ${pl[1]}${pl[3]?'; '+pl[3]:''}.`)})});
 }
 function openImport(){
   modal(`<h3>Paste briefing</h3><p class="lede" style="margin-top:0">Paste the whole answer from your chat. Rapport Card picks out the briefing, the character card and the evidence list.</p>
@@ -1796,7 +1814,8 @@ async function runFree(){
     for(const x of likely.filter(x=>!x.profile||x.text.length>40))c.evidence.push({retrieved:new Date().toISOString(),id:nextEv(),url:x.url,title:x.title,date:x.date||'',type:TYPES.includes(x.type)?x.type:'Other',prov:x.type==='Social post'||x.profile?'first':(x.company?'third':'observed'),label:'Observed',excerpt:x.text,supports:`${x.src}${x.company?'':TH>3?', matches name and detail':', matches name only'}`,auto:true,free:true});
     setPhase('resolve','done');setPhase('write','active');
     c.dossier=freeDigest(s,likely,possible,all.filter(x=>x.company));c._view='full';
-    setPhase('write','done');c.run.done=true;c.run.running=false;rlog('Source digest ready. Add an API key for the full briefing.','ok');save();render();
+    setPhase('write','done');c.run.done=true;c.run.running=false;rlog('Source digest ready. Next: run the full research prompt in your own AI chat, or add an API key for the full briefing.','ok');save();render();
+    setTimeout(()=>{if(tab==='run')openPromptModal()},400);
   }catch(e){runFail(e)}
 }
 function freeDigest(s,likely,possible,company){
@@ -1829,7 +1848,7 @@ async function startRun(){
   const mcp=getMcp();
   const sample=await getSample();
   if(!mcp||!sample){c.run={phases:{},log:[],error:'unavailable'};save();render();return}
-  runCtl=new AbortController();
+  runCtl=new AbortController();apiLane.max=5;
   // a run is about one person: never carry evidence, sources or a card over from someone else
   const nm=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,' ');
   const had=c.evidence.length||c.dossier||c.portrait||c.ledger.length;
@@ -1848,6 +1867,7 @@ function runFail(e){
   const r=C().run;if(!r)return;
   r.running=false;
   if(e?.code==='cancelled'){r.stopped=true;rlog('Stopped. Nothing else will run until you resume or start again.','warn');}
+  else if(KEY_FATAL.includes(e?.code)&&e?.code!=='no_key'){r.error='other';r.errorMsg=`Stopped: ${errMsg(e)}${e.message?` ${LLM().label} said: “${String(e.message).slice(0,260)}”`:''}`;rlog(r.errorMsg,'warn')}
   else if(CONNECT_CODES.includes(e?.code)){r.error='connect';r.errorCode=e.code;}
   else{r.error='other';r.errorMsg=e?.code&&ERR[e.code]?ERR[e.code]:(e?.message||'Something went wrong.');rlog(r.errorMsg,'warn')}
   Object.keys(r.phases).forEach(k=>{if(r.phases[k]==='active')r.phases[k]='stopped'});
@@ -1988,7 +2008,7 @@ ${b.map((x,i)=>`[${i+1}] ${x.title} | ${x.url}\n    ${x.text.slice(0,240)}`).joi
     const PLAT={instagram:'instagram.com',tiktok:'tiktok.com',facebook:'facebook.com',x:'x.com',bluesky:'bsky.app',threads:'threads.net',youtube:'youtube.com',github:'github.com',linkedin:'linkedin.com',mastodon:''};
     const hl=(r.linkedHandles||[]).slice(0,6).flatMap(x=>{const d=PLAT[x.platform];return [{lead:`${x.platform} @${x.handle} (linked by them)`,query:d?`site:${d} ${x.handle}`:`${x.handle} ${N}`},{lead:`@${x.handle} posts`,query:`${x.handle} ${N} ${x.platform}`}]});
     if(hl.length)rlog(`Following ${r.linkedHandles.length} account${r.linkedHandles.length>1?'s':''} they publicly linked`,'ok');
-    const leads=[...hl,...pl.slice(0,6),...dl,...wl].filter(l=>!lint(l.query));
+    const leads=[...hl,...pl.slice(0,4),...dl,...wl].filter(l=>!lint(l.query)).slice(0,12);
     if(leads.length){
       const lb=[];for(let i=0;i<leads.length;i+=3)lb.push(leads.slice(i,i+3));
       rlog(`Deep dive: ${leads.length} follow-up searches`);
@@ -2001,7 +2021,7 @@ ${b.map((x,i)=>`[${i+1}] ${x.title} | ${x.url}\n    ${x.text.slice(0,240)}`).joi
       });
       const last=N.split(/\s+/).slice(-1)[0].toLowerCase();
       const hset=(r.linkedHandles||[]).map(x=>x.handle.toLowerCase());
-      const fresh=[...new Set(newHits.filter(x=>x.url&&!before.has(x.url)&&!blockedUrl(x.url)&&((x.title+' '+x.text+' '+x.url).toLowerCase().includes(last)||hset.some(hd=>(x.url+' '+x.title).toLowerCase().includes(hd)))).map(x=>x.url))].slice(0,40);
+      const fresh=[...new Set(newHits.filter(x=>x.url&&!before.has(x.url)&&!blockedUrl(x.url)&&((x.title+' '+x.text+' '+x.url).toLowerCase().includes(last)||hset.some(hd=>(x.url+' '+x.title).toLowerCase().includes(hd)))).map(x=>x.url))].slice(0,15);
       r.hits=dedupe([...r.hits,...newHits]);
       if(fresh.length){
         rlog(`Deep dive: reading ${fresh.length} new pages`);
@@ -2049,7 +2069,7 @@ Already collected evidence (do not repeat these): ${c.evidence.slice(-40).map(e=
   let res;try{res=await sample.json(xprompt,{modelTier:tier||'default',signal:runCtl.signal})}catch(e){if(e?.code!=='invalid_json')throw e;res=await sample.json(xprompt+'\n\nKeep the reply short: at most 8 items, 3 leads and 3 personal_leads, excerpts under 25 words.',{modelTier:tier||'default',signal:runCtl.signal})}
   const diff=new Set();
   for(const s of (res?.sources||[])){if(!s?.url)continue;if(s.verdict==='different')diff.add(s.url);
-    const ex=c.ledger.find(l=>l.account===s.url);const status=s.verdict==='match'?'confirmed':s.verdict==='different'?'rejected':'provisional';
+    const ex=c.ledger.find(l=>l.account===s.url);const status=s.verdict==='match'||s.verdict==='likely'?'confirmed':s.verdict==='different'?'rejected':'provisional';
     if(ex){ex.status=status;ex.evidence=s.reason||ex.evidence}else c.ledger.push({id:'L'+Math.random().toString(36).slice(2,8),account:s.url,evidence:String(s.reason||''),status,conflict:''})}
   let n=0;const seen=new Set(c.evidence.map(e=>(e.url+'|'+e.excerpt).toLowerCase().slice(0,140)));for(const it of (res?.items||[])){if(!it||diff.has(it.url)||blockedUrl(it.url))continue;const key=(String(it.url||'')+'|'+(it.isQuote?'“'+it.excerpt+'”':String(it.excerpt||''))).toLowerCase().slice(0,140);if(seen.has(key))continue;seen.add(key);
     c.evidence.push({retrieved:new Date().toISOString(),id:nextEv(),url:String(it.url||''),title:String(it.title||''),date:String(it.date||''),type:TYPES.includes(it.type)?it.type:'Other',prov:PROV[it.prov]?it.prov:'third',label:LABELS.includes(it.label)?it.label:'Observed',excerpt:it.isQuote?'“'+it.excerpt+'”':String(it.excerpt||''),supports:String(it.supports||''),auto:true});n++}
@@ -2059,7 +2079,8 @@ Already collected evidence (do not repeat these): ${c.evidence.slice(-40).map(e=
        if(!c.ledger.some(l=>l.account===x.platform+':'+hd))c.ledger.push({id:'L'+Math.random().toString(36).slice(2,8),account:x.platform+':'+hd,evidence:'Linked by the person on '+x.linked_from,status:'confirmed',conflict:''})}}}
   if(!snippetsOnly){const ql=new Set((r.leads||[]).map(l=>l.query));r.leads=[...(r.leads||[]),...(res?.leads||[]).filter(l=>l&&l.query&&!ql.has(l.query))];
     r.personalLeads=[...new Set([...(r.personalLeads||[]),...(res?.personal_leads||[]).filter(x=>typeof x==='string'&&x.trim()&&!lint(x))])].slice(0,8)}
-  rlog(`${n} evidence items, ${(res?.sources||[]).filter(s=>s.verdict==='match').length} confirmed sources`,'ok');save();
+  {const ss=res?.sources||[];const ok=ss.filter(s=>s.verdict==='match'||s.verdict==='likely').length,unc=ss.filter(s=>s.verdict==='unclear').length,diff=ss.filter(s=>s.verdict==='different').length;
+    rlog(`${n} evidence items from this batch. Identity: ${ok} page${ok===1?'':'s'} confirmed as this person${unc?`, ${unc} unclear`:''}${diff?`, ${diff} someone else (left out)`:''}`,'ok')}save();
 }
 function choose(id,resume){
   const c=C(),r=c.run,x=r.candidates.find(k=>k.id===id);if(!x)return;r.chosen=x;
@@ -2381,10 +2402,10 @@ ${ev}`,{modelTier:'default',cache:false,signal:portraitCtl.signal});
 function keyState(pid){return ((typeof store!=='undefined'&&store?.settings?.keyStatus)||{})[pid||provId()]||null}
 function markKey(state,msg,pid){try{pid=pid||provId();const s=store.settings||(store.settings={});s.keyStatus=s.keyStatus||{};const prev=s.keyStatus[pid];
   if(prev&&prev.state===state&&Date.now()-prev.at<30000)return;s.keyStatus[pid]={state,msg:String(msg||'').slice(0,240),at:Date.now()};try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}paintKeyBadge()}catch(e){}}
-function paintKeyBadge(){const b=document.getElementById('setBtn');if(!b)return;const k=!!getKey(),L=LLM().label,ks=keyState(),st=k?(ks?.state||'set'):'none';
-  const T={none:['API key: not set','No key yet. Free sources only. Click to add a Claude, OpenAI or Gemini key.'],set:[`${L} key: set`,'Saved but not checked yet. Click, then Test key.'],checking:[`${L} key: checking`,'Checking the key with the provider…'],
+function paintKeyBadge(){const b=document.getElementById('setBtn');if(!b)return;const k=!!getKey(),L=LLM().label,ks=keyState(),st=noKeyMode()?'nokey':k?(ks?.state||'set'):'none';
+  const T={nokey:['No API key: prompt mode','Run searches free sources, then gives you a research prompt for your own AI chat. Click to change.'],none:['API key: not set','No key yet. Free sources only. Click to add a Claude, OpenAI or Gemini key.'],set:[`${L} key: set`,'Saved but not checked yet. Click, then Test key.'],checking:[`${L} key: checking`,'Checking the key with the provider…'],
     active:[`${L} key: active`,'The provider accepted this key.'],rejected:[`${L} key: rejected`,'The provider rejected this key. Click to replace it.'],quota:[`${L} key: no quota`,'The key works but has no quota for the chosen model. Click to change models or turn on billing.'],
-    credit:[`${L} key: no credit`,'The key works but the account is out of credit.'],unreachable:[`${L} key: no answer`,'The provider did not answer the last check. It may be busy.']};
+    credit:[`${L} key: billing issue`,'The provider refused the key for a billing or quota reason, such as a project budget limit or credit in a different project. Hover text and Test key in Settings show the provider’s exact message.'],unreachable:[`${L} key: no answer`,'The provider did not answer the last check. It may be busy.']};
   const [t,tip]=T[st]||T.set;b.innerHTML=`<i class="kdot" aria-hidden="true"></i>${t}`;b.title=tip+(ks?.msg&&st!=='active'?`\n${ks.msg}`:'')+(ks?.at?`\nLast checked ${new Date(ks.at).toLocaleString()}`:'');
   b.setAttribute('aria-label',`${t}. ${tip}`);b.className=b.className.replace(/\bks-\S+/g,'').trim()+' ks-'+st;b.classList.toggle('keyset',k);b.classList.toggle('keymissing',!k)}
 let keyChecked=false;
@@ -2433,12 +2454,14 @@ async function testKey(){const pid=provId();
   catch(e){if(e?.code==='cancelled')throw{code:'timeout',message:`No answer from ${LLM(pid).label} after 20 seconds. Try again in a minute.`};throw e}finally{clearTimeout(t);apiNoRetry=false}}
 function openSettings(needKey){
   const s=store.settings||(store.settings={});curModels();
-  let pid=provId();
+  let pid=noKeyMode()?'none':provId();
   modal(`<h3>Settings</h3>${needKey?'<div class="note warn">Add an API key from Claude, OpenAI or Gemini to run Rapport Card.</div>':''}
   <div class="field"><label>AI provider</label><div class="occ prov" role="radiogroup" aria-label="AI provider">
     <button type="button" class="occo" data-p="anthropic" role="radio"><b>Claude</b><span>Anthropic API key</span></button>
     <button type="button" class="occo" data-p="openai" role="radio"><b>OpenAI</b><span>OpenAI API key</span></button>
-    <button type="button" class="occo" data-p="gemini" role="radio"><b>Gemini</b><span>Google AI Studio key</span></button></div></div>
+    <button type="button" class="occo" data-p="gemini" role="radio"><b>Gemini</b><span>Google AI Studio key</span></button>
+    <button type="button" class="occo" data-p="none" role="radio"><b>No API key</b><span>Free sources, then a prompt for your own AI chat</span></button></div></div>
+  <div id="nokeyNote" class="note hidden" style="margin-bottom:14px"><b>No API key.</b> Run searches free public sources, then gives you the full research prompt to paste into Claude, ChatGPT, Gemini, Perplexity or Microsoft Copilot. Paste the answer back with Paste briefing on the Dossier tab. Any key you saved stays in this browser, unused, until you pick a provider again.</div><div id="keyFields">
   <details id="kguide" style="margin:14px 0"><summary style="cursor:pointer;color:var(--teal);font-weight:600" id="kgs"></summary><div id="kgb"></div></details>
   <div class="field"><label id="kl"></label><input type="password" id="k" autocomplete="off" spellcheck="false">
   <div class="hint" id="kh"></div></div>
@@ -2446,10 +2469,12 @@ function openSettings(needKey){
   <div class="grid2" style="margin-top:14px">
     <div class="field"><label>Writing model</label><input type="text" id="md"></div>
     <div class="field"><label>Fast model (search, reading, extraction)</label><input type="text" id="mq"></div>
-  </div>
+  </div></div>
   <div class="row" style="margin-top:16px"><button class="btn pri" id="sv">Save</button><button class="btn teal" id="tst">Test key</button><button class="btn ghost" id="clr">Forget key</button><span class="status" id="ts"></span></div>`,r=>{
     const k=r.querySelector('#k'),ts=r.querySelector('#ts'),md=r.querySelector('#md'),mq=r.querySelector('#mq'),rem=r.querySelector('#rem');
-    const paint=keep=>{const P=LLM(pid),m=curModels(pid);
+    const paint=keep=>{const none=pid==='none';r.querySelector('#nokeyNote').classList.toggle('hidden',!none);r.querySelector('#keyFields').classList.toggle('hidden',none);r.querySelectorAll('#tst,#clr').forEach(b=>b.classList.toggle('hidden',none));
+      if(none){r.querySelectorAll('.prov .occo').forEach(b=>{const on=b.dataset.p==='none';b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});return}
+      const P=LLM(pid),m=curModels(pid);
       r.querySelectorAll('.prov .occo').forEach(b=>{const on=b.dataset.p===pid;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
       r.querySelector('#kgs').textContent=`How to get ${pid==='openai'?'an OpenAI':pid==='gemini'?'a Gemini':'a Claude'} API key`;r.querySelector('#kgb').innerHTML=KEY_GUIDE[pid];
       r.querySelector('#kguide').open=!getKey(pid);
@@ -2459,9 +2484,9 @@ function openSettings(needKey){
       md.value=m.default||P.models.default;mq.value=m.quick||P.models.quick;ts.textContent=''};
     r.querySelectorAll('.prov .occo').forEach(b=>b.onclick=()=>{pid=b.dataset.p;paint()});
     k.addEventListener('input',()=>{const g=guessProv(k.value);if(g&&g!==pid){pid=g;paint(true)}});
-    const saveIt=()=>{s.provider=pid;setKey(k.value.trim(),rem.checked,pid);const m=curModels(pid),P=LLM(pid);
+    const saveIt=()=>{if(pid==='none'){s.noKey=true;save();return}s.noKey=false;s.provider=pid;setKey(k.value.trim(),rem.checked,pid);const m=curModels(pid),P=LLM(pid);
       m.default=md.value.trim()&&md.value.trim()!==P.models.default?md.value.trim():undefined;m.quick=mq.value.trim()&&mq.value.trim()!==P.models.quick?mq.value.trim():undefined;save()};
-    r.querySelector('#sv').onclick=()=>{saveIt();closeModal();checkKeySoon(true);toast(getKey()?`${LLM().label} API key saved`:'Settings saved');paintKeyBadge();render()};
+    r.querySelector('#sv').onclick=()=>{saveIt();closeModal();checkKeySoon(true);toast(noKeyMode()?'No API key: Run will give you a research prompt':getKey()?`${LLM().label} API key saved`:'Settings saved');paintKeyBadge();render()};
     r.querySelector('#clr').onclick=()=>{setKey('',false,pid);k.value='';ts.textContent='Key removed from this browser.';paintKeyBadge();render()};
     r.querySelector('#tst').onclick=async()=>{saveIt();const tb=r.querySelector('#tst');tb.disabled=true;ts.textContent=`Testing with ${curModels(pid).quick||PROVIDERS[pid].models.quick}…`;
       try{markKey('checking');await testKey();markKey('active');ts.textContent='Key works.'}catch(e){if(e?.code==='timeout'||e?.code==='busy'||e?.code==='upstream_error')markKey('unreachable',e.message);if(e?.code==='rate_limited')markKey('unreachable',e.message);ts.textContent=(e.code==='timeout'?e.message:errMsg(e))+(e.message&&e.code!=='timeout'&&e.code!=='invalid_key'?` ${LLM(pid).label} said: “${String(e.message).slice(0,220)}”`:'')}finally{tb.disabled=false}};
