@@ -536,7 +536,7 @@ input[type=password]:focus{border-bottom-color:var(--amber)}
 .dradis:not(.live) .wolf .arcs{opacity:.35}
 @keyframes dvisor{50%{opacity:.45}}
 @keyframes darc{50%{opacity:.15}}
-.dstat{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;border-top:1px solid rgba(95,208,255,.18);padding-top:10px}
+.dstat{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;border-top:1px solid rgba(95,208,255,.18);padding-top:10px}
 .dstat b{display:block;font:600 24px Antonio,Inter,sans-serif;color:var(--hi,#EDF4FF);letter-spacing:.5px}
 .dstat span{display:block;font-size:12px;color:#7FA3D6}
 .hud3{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)!important}
@@ -545,12 +545,52 @@ input[type=password]:focus{border-bottom-color:var(--amber)}
 @media (prefers-reduced-motion:reduce){.sweep{animation:none!important;transform:rotate(-40deg)}}
 .occ.prov{grid-template-columns:repeat(3,minmax(0,1fr))!important;display:grid;gap:10px}.occ.prov .occo b{font-size:17px}
 @media (max-width:640px){.occ.prov{grid-template-columns:1fr!important}}
+
+#setBtn{display:inline-flex;align-items:center;gap:7px}
+#setBtn .kdot{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor;flex:none}
+#setBtn.ks-active{color:#5EF0B0;border-color:rgba(94,240,176,.55)}
+#setBtn.ks-checking .kdot{animation:kpulse 1s ease-in-out infinite}
+#setBtn.ks-rejected,#setBtn.ks-quota,#setBtn.ks-credit{color:#FF6B8A;border-color:rgba(255,107,138,.6)}
+#setBtn.ks-unreachable,#setBtn.ks-set,#setBtn.ks-checking{color:#FFD66B;border-color:rgba(255,214,107,.55)}
+@keyframes kpulse{50%{opacity:.3}}
+
+.nowbox{display:grid;gap:4px;margin:0 0 12px;padding:12px 14px;background:rgba(95,208,255,.07);box-shadow:inset 0 0 0 1px rgba(95,208,255,.35)}
+.nowbox b{font:600 16px Antonio,Inter,sans-serif;letter-spacing:.5px;color:var(--amber,#5FD0FF)}
+.nowbox span{font-size:14px;color:#C9DAF2;line-height:1.45}
+.nowbox em{font-style:normal;font-size:12px;color:#7FA3D6}
+.feed{max-height:340px;overflow-y:auto}
+.feed .step{color:#EAF6FF;font-weight:600;margin-top:6px}
+.tip.costline{color:#9CC4F5}
+
+.homewolf{flex:none;width:40px;height:40px;padding:0;margin-right:10px;border:0;background:none;cursor:pointer;border-radius:50%;display:grid;place-items:center;transition:transform .2s ease,filter .2s ease}
+.homewolf svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 6px rgba(95,208,255,.45))}
+.homewolf:hover{transform:scale(1.07);filter:brightness(1.15)}
+.homewolf:focus-visible{outline:2px solid #5FD0FF;outline-offset:3px}
+.homewolf.spin{animation:hwspin .6s ease}
+@keyframes hwspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@media (max-width:760px){.homewolf{width:32px;height:32px;margin-right:8px}}
+.brandrow{display:flex;align-items:center;min-width:0}
+.dstat b#dcost{font-size:20px;white-space:nowrap}
+@media (max-width:560px){.brandrow .brand{display:none}.brandrow{margin-right:0}.cmd{grid-template-columns:44px minmax(0,1fr)!important}.homewolf{width:36px;height:36px;min-width:36px;margin:0}.casebox{justify-self:end;min-width:0}}
+@media (max-width:760px){.casebox{min-width:0;width:100%;justify-self:stretch!important;justify-content:flex-end;overflow:hidden}.casebox select{flex:1 1 70px;min-width:0;width:auto!important;max-width:170px}#setBtn{flex:none;font-size:11px;padding:4px 8px}}
+@media (max-width:680px){.brandrow .brand{display:none}.cmd{grid-template-columns:44px minmax(0,1fr)!important}.homewolf{width:36px;height:36px;min-width:36px;margin:0}}
+@media (max-width:420px){#setBtn{font-size:10px;letter-spacing:.3px}}
 </style>
 </head>
 <body>
 <div class="backdrop" aria-hidden="true"><div class="city"></div><div class="fog"></div></div>
 <header class="cmd">
-  <h1 class="brand">RAPPORT<span>/CARD</span></h1>
+  <div class="brandrow"><button class="homewolf" id="homeBtn" type="button" title="Back to the main screen" aria-label="Rapport Card home: back to the main screen"><svg viewBox="0 0 64 64" aria-hidden="true">
+<defs><linearGradient id="lw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6F8FF"/><stop offset="1" stop-color="#5FD0FF"/></linearGradient>
+<linearGradient id="ls" x1="32" y1="32" x2="62" y2="20" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5FD0FF" stop-opacity="0"/><stop offset="1" stop-color="#5FD0FF" stop-opacity=".55"/></linearGradient></defs>
+<circle cx="32" cy="32" r="31" fill="#061229"/>
+<path d="M32 32 L48 5.3 A31 31 0 0 1 62.4 26 Z" fill="url(#ls)"/>
+<circle cx="32" cy="32" r="29.5" fill="none" stroke="#5FD0FF" stroke-width="2.4"/>
+
+<g transform="translate(9.5 8.6) scale(.09)">
+<path d="M250 150 L200 140 L118 18 L98 172 L38 160 L74 214 L12 242 L70 272 L24 326 L92 322 L64 392 L142 372 L150 436 L206 448 L250 505 L294 448 L350 436 L358 372 L436 392 L408 322 L476 326 L430 272 L488 242 L426 214 L462 160 L402 172 L382 18 L300 140 L250 150 Z" fill="url(#lw)"/>
+<path d="M140 240 L214 262 L170 272 Z M360 240 L286 262 L330 272 Z M226 392 L274 392 L250 420 Z" fill="#061229"/>
+</g></svg></button><h1 class="brand">RAPPORT<span>/CARD</span></h1></div>
   <nav class="nav" id="nav" aria-label="Sections"></nav>
   <div class="casebox">
     <select id="caseSel" aria-label="Case"></select>
@@ -812,9 +852,14 @@ const MODELS=new Proxy({},{get:(_,t)=>LLM().models[t]});
 function curModels(pid){const s=(typeof store!=='undefined'&&store)?(store.settings||(store.settings={})):{};if(!s.modelsBy){s.modelsBy={anthropic:s.models||{},openai:{}}}if(!s.modelsBy.gemini)s.modelsBy.gemini={};const id=pid||provId();return s.modelsBy[id]||(s.modelsBy[id]={})}
 const KEYSTORE='rapport-card-key';
 function getKey(pid){const ks=LLM(pid).ks;try{return sessionStorage.getItem(ks)||localStorage.getItem(ks)||''}catch(e){return ''}}
-function setKey(k,remember,pid){const ks=LLM(pid).ks;try{sessionStorage.removeItem(ks);localStorage.removeItem(ks);if(k)(remember?localStorage:sessionStorage).setItem(ks,k)}catch(e){}}
-function apiErr(status,body){const msg=body?.error?.message||('HTTP '+status);
+function setKey(k,remember,pid){const ks=LLM(pid).ks;try{if(k!==getKey(pid)&&typeof store!=='undefined'&&store?.settings?.keyStatus)delete store.settings.keyStatus[pid||provId()];sessionStorage.removeItem(ks);localStorage.removeItem(ks);if(k)(remember?localStorage:sessionStorage).setItem(ks,k)}catch(e){}}
+function apiErr(status,body){const e=apiErr0(status,body);if(e.code==='invalid_key')markKey('rejected',e.message);else if(e.code==='quota')markKey('quota',e.message);else if(e.code==='no_credit')markKey('credit',e.message);else if(e.code==='model_not_found')markKey('set',e.message);return e}
+function apiErr0(status,body){const msg=body?.error?.message||('HTTP '+status);
   if(/API key not valid|API_KEY_INVALID|API key expired/i.test(msg))return{code:'invalid_key',message:msg};
+  if(body?.error?.code==='insufficient_quota'||body?.error?.type==='insufficient_quota'||/credit balance|insufficient_quota|exceeded your current quota|billing details/i.test(msg))return{code:'no_credit',message:msg};
+  if(status===429&&(body?.error?.status==='RESOURCE_EXHAUSTED'||/quota|limit: 0|Limit 0/i.test(msg)))return{code:'quota',message:msg};
+  if(status===404&&/model|not found/i.test(msg))return{code:'model_not_found',message:msg};
+  if(status===503||status===529||/overloaded|UNAVAILABLE/i.test(msg+' '+(body?.error?.status||'')))return{code:'busy',message:msg};
   if(body?.error?.code==='insufficient_quota'||/credit balance|insufficient_quota|exceeded your current quota/i.test(msg))return{code:'no_credit',message:msg};
   const code=status===401||status===403?'invalid_key':status===429?'rate_limited':status===400?'invalid_request':status===529||status>=500?'upstream_error':'upstream_error';return{code,message:msg}}
 /* one shared lane for API calls: at most 5 in flight, and back off on rate limits */
@@ -824,14 +869,20 @@ function laneTake(signal){return new Promise((res,rej)=>{if(signal?.aborted)retu
   const w={go,rej};apiLane.q.push(w);signal?.addEventListener('abort',()=>{const i=apiLane.q.indexOf(w);if(i>=0){apiLane.q.splice(i,1);rej({code:'cancelled'})}},{once:true})})}
 function laneGive(){apiLane.n--;const w=apiLane.q.shift();if(w)w.go()}
 const nap=(ms,signal)=>new Promise((res,rej)=>{const t=setTimeout(res,ms);signal?.addEventListener('abort',()=>{clearTimeout(t);rej({code:'cancelled'})},{once:true})});
-async function apiFetch(url,init){
+let apiNoRetry=false;
+async function apiFetch(url,init,opt={}){
   for(let a=0;;a++){
     await laneTake(init.signal);let res;
     try{res=await fetch(url,init)}catch(e){throw{code:e?.name==='AbortError'?'cancelled':'upstream_error',message:String(e)}}finally{laneGive()}
-    if((res.status===429||res.status===529||res.status===503)&&a<4){
+    if((res.status===429||res.status===529||res.status===503)&&a<4&&!opt.noRetry&&!apiNoRetry){
       let body=null;try{body=await res.clone().json()}catch(e){}
-      if(body?.error?.code==='insufficient_quota'||/credit balance|exceeded your current quota/i.test(body?.error?.message||''))return res;
-      const ra=parseFloat(res.headers.get('retry-after'))||0;await nap(Math.min(30000,ra?ra*1000:1500*2**a)+Math.random()*700,init.signal);continue}
+      if(body?.error?.code==='insufficient_quota'||/credit balance|exceeded your current quota|quota|limit: 0/i.test(body?.error?.message||''))return res;
+      const rd=(body?.error?.details||[]).find(d=>d.retryDelay)?.retryDelay;const rdS=rd?parseFloat(rd):0;if(rdS>30)return res;
+      const ra=parseFloat(res.headers.get('retry-after'))||rdS||0;const wait=Math.min(30000,ra?ra*1000:1500*2**a)+Math.random()*700;
+      try{opt.onRetry?.(a+1,Math.round(wait/1000))}catch(e){}
+      if(typeof rlog==='function'&&C()?.run?.running)rlog(`The AI service is busy; retrying in ${Math.round(wait/1000)}s`,'warn');
+      await nap(wait,init.signal);continue}
+    if(res.ok&&!opt.noMark)markKey('active');else if(res.status===401||res.status===403)markKey('rejected','The provider returned '+res.status);
     return res}
 }
 async function callClaude(body,{signal,beta,onText}={}){
@@ -843,7 +894,7 @@ async function callClaude(body,{signal,beta,onText}={}){
     for(let round=0;round<6;round++){
       const res=await apiFetch(API,{method:'POST',headers,body:JSON.stringify({...body,messages:msgs}),signal});
       const j=await res.json().catch(()=>null);if(!res.ok)throw apiErr(res.status,j);
-      content=content.concat(j.content||[]);stop=j.stop_reason;
+      content=content.concat(j.content||[]);stop=j.stop_reason;meter(body.model,j.usage?.input_tokens,j.usage?.output_tokens,j.usage?.server_tool_use?.web_search_requests);
       if(stop!=='pause_turn')break;
       msgs=[...body.messages,{role:'assistant',content}];
     }
@@ -856,7 +907,8 @@ async function callClaude(body,{signal,beta,onText}={}){
     while((i=buf.indexOf('\n\n'))>=0){const chunk=buf.slice(0,i);buf=buf.slice(i+2);const line=chunk.split('\n').find(l=>l.startsWith('data:'));if(!line)continue;
       let ev;try{ev=JSON.parse(line.slice(5))}catch(e){continue}
       if(ev.type==='content_block_delta'&&ev.delta?.type==='text_delta'){text+=ev.delta.text;onText({text,delta:ev.delta.text})}
-      if(ev.type==='message_delta')stop=ev.delta?.stop_reason||stop;
+      if(ev.type==='message_start')meter(body.model,ev.message?.usage?.input_tokens,0,0);
+      if(ev.type==='message_delta'){stop=ev.delta?.stop_reason||stop;meter(body.model,0,ev.usage?.output_tokens,0)}
       if(ev.type==='error')throw apiErr(500,ev)}}
   return{content:[{type:'text',text}],stop_reason:stop};
 }
@@ -873,6 +925,26 @@ function makeSample(){
   s.json=async(input,opts={})=>{const r=await s(typeof input==='string'?input+'\n\nReply with only the JSON value, no other text.':input,{...opts,onText:undefined});return parseJSON(r.text)};
   return s;
 }
+
+/* ---------- cost meter: list prices per 1M tokens (USD) and per web search, from each provider's pricing page ---------- */
+const PRICES={'claude-haiku-5-5':{i:.10,o:.50,hiAt:100000,ih:.50,oh:2.50},'claude-sonnet-5-5':{i:2,o:10},'claude-opus-5-5':{i:4,o:20},
+  'gpt-5.5':{i:5,o:30},'gpt-5.4':{i:2.5,o:15},'gpt-5.4-mini':{i:.75,o:4.5},
+  'gemini-3.6-flash':{i:1.5,o:7.5},'gemini-3.1-pro-preview':{i:2,o:12,hiAt:200000,ih:4,oh:18},'gemini-3.1-flash-lite':{i:.25,o:1.5}};
+const SEARCH_PRICE={anthropic:.01,openai:.01,gemini:.014};
+function callCost(model,inT,outT){const p=PRICES[model];if(!p)return null;const hi=p.hiAt&&inT>p.hiAt;return (inT*(hi?p.ih:p.i)+outT*(hi?p.oh:p.o))/1e6}
+function meter(model,inT,outT,searches){try{const r=C()?.run;if(!r)return;const m=r.cost||(r.cost={usd:0,in:0,out:0,searches:0,unpriced:false});
+  inT=+inT||0;outT=+outT||0;searches=+searches||0;m.in+=inT;m.out+=outT;m.searches+=searches;
+  const c=callCost(model,inT,outT);if(c==null&&(inT||outT))m.unpriced=true;m.usd+=(c||0)+searches*(SEARCH_PRICE[provId()]||0);paintCost()}catch(e){}}
+const usd=v=>v<0.01?'under $0.01':'$'+(v<10?v.toFixed(2):v.toFixed(0));
+function paintCost(){const el=document.getElementById('dcost');const r=C()?.run;if(el&&r?.cost)el.textContent=(r.cost.unpriced?'≥ ':'≈ ')+usd(r.cost.usd)}
+function estRun(pid){pid=pid||provId();const m=curModels(pid),P=PROVIDERS[pid].models;const q=m.quick||P.quick,d=m.default||P.default;
+  const prof={anthropic:{qi:900e3,qo:60e3,di:60e3,do:16e3,s:30},openai:{qi:900e3,qo:140e3,di:60e3,do:30e3,s:90},gemini:{qi:900e3,qo:120e3,di:60e3,do:28e3,s:30}}[pid];
+  const a=callCost(q,prof.qi/40,prof.qo/40),b=callCost(d,prof.di,prof.do);if(a==null||b==null)return null;
+  const mid=a*40+b+prof.s*(SEARCH_PRICE[pid]||0);return{lo:mid*.6,hi:mid*1.8}}
+function costLine(){if(!getKey())return '';const e=estRun(),last=(store.settings?.lastCost||{})[provId()],L=LLM().label;
+  const parts=[];if(e)parts.push(`A full run with ${L} usually costs about ${usd(e.lo)} to ${usd(e.hi)} in API fees (rough estimate)`);
+  if(last)parts.push(`your last run cost about ${usd(last)}`);if(provId()==='gemini')parts.push('billed Google projects get a monthly allowance of free searches, which lowers this');
+  return parts.length?parts.join('; ')+'.':''}
 /* ================= OpenAI adapter (Responses API + hosted web_search) ================= */
 const OAI='https://api.openai.com/v1/responses';
 async function callOpenAI(body,{signal,onText}={}){
@@ -889,7 +961,8 @@ async function callOpenAI(body,{signal,onText}={}){
         if(!changed&&/filters|allowed_domains/.test(m)&&body.tools){body.tools=body.tools.map(t=>{const{filters,...x}=t;return x});changed=true}
         if(changed)continue}
       throw e}
-    if(!onText)return await res.json();
+    const oaMeter=j=>meter(body.model,j?.usage?.input_tokens,j?.usage?.output_tokens,(j?.output||[]).filter(o=>o.type==='web_search_call').length);
+    if(!onText){const j=await res.json();oaMeter(j);return j}
     const rd=res.body.getReader(),dec=new TextDecoder();let buf='',text='',fin=null;
     for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
       while((i=buf.indexOf('\n\n'))>=0){const chunk=buf.slice(0,i);buf=buf.slice(i+2);const line=chunk.split('\n').find(l=>l.startsWith('data:'));if(!line)continue;
@@ -897,7 +970,7 @@ async function callOpenAI(body,{signal,onText}={}){
         if(ev.type==='response.output_text.delta'&&typeof ev.delta==='string'){text+=ev.delta;onText({text,delta:ev.delta})}
         else if(ev.type==='response.completed'||ev.type==='response.incomplete')fin=ev.response;
         else if(ev.type==='response.failed'||ev.type==='error')throw apiErr(500,{error:ev.response?.error||ev.error||{message:ev.message}})}}
-    return{...(fin||{}),output_text:text};
+    oaMeter(fin);return{...(fin||{}),output_text:text};
   }
 }
 const oaText=j=>(typeof j?.output_text==='string'&&j.output_text)?j.output_text:(j?.output||[]).filter(o=>o.type==='message').flatMap(o=>o.content||[]).filter(c=>c.type==='output_text').map(c=>c.text).join('');
@@ -954,26 +1027,31 @@ function makeMcpOAI(){
 /* ================= Gemini adapter (generateContent + Google Search grounding + URL context) ================= */
 const GEM='https://generativelanguage.googleapis.com/v1beta/models/';
 const gemText=j=>((j?.candidates||[])[0]?.content?.parts||[]).filter(p=>typeof p.text==='string'&&!p.thought).map(p=>p.text).join('');
-async function callGemini(model,body,{signal,onText}={}){
+async function callGemini(model,body,{signal,onText,noRetry,onRetry}={}){
   const key=getKey();if(!key)throw{code:'no_key',message:'Add your API key in Settings.'};
   const headers={'x-goog-api-key':key,'content-type':'application/json'};
   const url=GEM+encodeURIComponent(model)+(onText?':streamGenerateContent?alt=sse':':generateContent');
-  const res=await apiFetch(url,{method:'POST',headers,body:JSON.stringify(body),signal});
-  if(!res.ok){const j=await res.json().catch(()=>null);const e=apiErr(res.status===400&&/key/i.test(j?.error?.message||'')?401:res.status,j);
-    if(res.status===429&&!/quota/i.test(e.message||''))e.code='rate_limited';throw e}
-  if(!onText){const j=await res.json();if(j?.promptFeedback?.blockReason)throw{code:'refused',message:j.promptFeedback.blockReason};return j}
-  const rd=res.body.getReader(),dec=new TextDecoder();let buf='',text='',fin='';
+  const res=await apiFetch(url,{method:'POST',headers,body:JSON.stringify(body),signal},{noRetry,onRetry});
+  if(!res.ok){const j=await res.json().catch(()=>null);const e=apiErr(res.status===400&&/key/i.test(j?.error?.message||'')?401:res.status,j);throw e}
+  const gMeter=j=>{const u=j?.usageMetadata||{};meter(model,u.promptTokenCount,(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0),(j?.candidates?.[0]?.groundingMetadata?.webSearchQueries||[]).length)};
+  if(!onText){const j=await res.json();gMeter(j);if(j?.promptFeedback?.blockReason)throw{code:'refused',message:j.promptFeedback.blockReason};return j}
+  const rd=res.body.getReader(),dec=new TextDecoder();let buf='',text='',fin='',lastU=null;
   for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
     while((i=buf.search(/\r?\n\r?\n/))>=0){const chunk=buf.slice(0,i);buf=buf.slice(i).replace(/^\r?\n\r?\n/,'');const line=chunk.split(/\r?\n/).find(l=>l.startsWith('data:'));if(!line)continue;
       let ev;try{ev=JSON.parse(line.slice(5))}catch(e){continue}
-      const d=gemText(ev);if(d){text+=d;onText({text,delta:d})}const fr=ev?.candidates?.[0]?.finishReason;if(fr)fin=fr}}
+      const d=gemText(ev);if(d){text+=d;onText({text,delta:d})}const fr=ev?.candidates?.[0]?.finishReason;if(fr)fin=fr;if(ev?.usageMetadata)lastU=ev}}
+  if(lastU)gMeter(lastU);
   return{candidates:[{content:{parts:[{text}]},finishReason:fin}]};
 }
 const gemContents=input=>typeof input==='string'?[{role:'user',parts:[{text:input}]}]:input.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:typeof m.content==='string'?m.content:(m.content||[]).map(b=>b.text||'').join('\n')}]}));
 function makeSampleGEM(){
   const model=t=>curModels()[t]||MODELS[t]||MODELS.default;
   const s=async(input,opts={})=>{const tier=opts.modelTier==='inherit'||!opts.modelTier?'default':opts.modelTier;
-    const j=await callGemini(model(tier),{contents:gemContents(input),generationConfig:{maxOutputTokens:tier==='quick'?16000:32000}},{signal:opts.signal,onText:opts.onText});
+    const body={contents:gemContents(input),generationConfig:{maxOutputTokens:tier==='quick'?16000:32000}};let j;
+    try{j=await callGemini(model(tier),body,{signal:opts.signal,onText:opts.onText})}
+    catch(e){if(tier!=='quick'&&['quota','model_not_found'].includes(e?.code)&&model('quick')!==model(tier)){
+        if(typeof rlog==='function'&&C()?.run)rlog(`${model(tier)} isn't available on this key (${e.code==='quota'?'no quota':'unknown model'}); writing with ${model('quick')} instead`,'warn');
+        j=await callGemini(model('quick'),body,{signal:opts.signal,onText:opts.onText})}else throw e}
     const text=gemText(j);if(!text.trim())throw{code:'empty_completion',message:'No answer came back.'};
     return{text,truncated:j?.candidates?.[0]?.finishReason==='MAX_TOKENS'}};
   s.json=async(input,opts={})=>{const r=await s(typeof input==='string'?input+'\n\nReply with only the JSON value, no other text.':input,{...opts,onText:undefined});return parseJSON(r.text)};
@@ -1072,8 +1150,12 @@ function makeMcp(){
 }
 function getMcp(){return getKey()?(provId()==='openai'?makeMcpOAI():provId()==='gemini'?makeMcpGEM():makeMcp()):null}
 function getSample(){return Promise.resolve(getKey()?(provId()==='openai'?makeSampleOAI():provId()==='gemini'?makeSampleGEM():makeSample()):null)}
-const ERR={no_key:'Add your Claude, OpenAI or Gemini API key in Settings to run this.',invalid_key:'Your API key was rejected. Check it in Settings.',no_credit:'Your API account is out of credit. Add credit in your provider’s billing settings, then run again.',not_granted:'Claude access was not allowed for this page.',sampling_disabled:'Claude is not available for this account.',rate_limited:'Too many requests right now. Wait a moment and try again.',refused:'The model declined that request. Adjust the input and try again.',invalid_json:'The model replied in an unexpected format. Try again.',prompt_too_large:'Too much text at once. Trim the pasted material.',session_expired:'Please sign in again.',empty_completion:'No answer came back. Try again with less text.'};
-const errMsg=e=>ERR[e?.code]||'Something went wrong reaching Claude. Try again.';
+const ERR={no_key:'Add your Claude, OpenAI or Gemini API key in Settings to run this.',invalid_key:'Your API key was rejected. Check it in Settings.',busy:'The AI service is overloaded right now. Try again in a minute.',quota:'Your API key has no quota for this model or tool.',model_not_found:'The AI service doesn’t recognize that model name. Check the model names in Settings.',no_credit:'Your API account is out of credit. Add credit in your provider’s billing settings, then run again.',not_granted:'Claude access was not allowed for this page.',sampling_disabled:'Claude is not available for this account.',rate_limited:'Too many requests right now. Wait a moment and try again.',refused:'The model declined that request. Adjust the input and try again.',invalid_json:'The model replied in an unexpected format. Try again.',prompt_too_large:'Too much text at once. Trim the pasted material.',session_expired:'Please sign in again.',empty_completion:'No answer came back. Try again with less text.'};
+const KEY_ADVICE={
+  openai:{no_credit:'Add credit in OpenAI Billing (platform.openai.com, Settings, Billing). New accounts need a payment before the API works.',quota:'Your OpenAI usage tier doesn’t allow this yet. Add credit in Billing; limits rise after your first payment.',rate_limited:'OpenAI limits new accounts to very few requests per minute. Adding credit in Billing raises the limit.'},
+  gemini:{quota:'Free-tier Gemini keys can’t use Google Search with current models and have low daily limits. Turn on billing for the project in AI Studio, or remove the key to use free sources and the research prompt.',rate_limited:'Gemini’s free tier allows only a few requests per minute. Turning on billing raises the limit.'},
+  anthropic:{no_credit:'Add credits in the Claude Console under Settings, Billing.',quota:'Your Claude Console plan limits were reached. Check Settings, Limits.',rate_limited:'Your Claude Console rate limit was reached. Limits rise as your usage tier goes up.'}};
+const errMsg=e=>{const base=ERR[e?.code]||'Something went wrong reaching the AI service. Try again.';const adv=(KEY_ADVICE[provId()]||{})[e?.code];return adv?base+' '+adv:base};
 
 /* ---------------- render ---------------- */
 function render(){
@@ -1519,8 +1601,23 @@ async function webFetch(mcp,urls,objective,queries){
   }catch(e){if(CONNECT_CODES.includes(e.code)||e.code==='cancelled')throw e;rlog(`Page reading failed: ${errMsg(e)}${e.message&&!ERR[e.code]?' ('+String(e.message).slice(0,120)+')':''}`,'warn');return[]}
 }
 async function pool(items,n,fn){const out=[];let i=0;const work=async()=>{while(i<items.length){const k=i++;if(runCtl?.signal.aborted)throw{code:'cancelled'};out[k]=await fn(items[k],k)}};await Promise.all(Array.from({length:Math.min(n,items.length)},work));return out}
+
+const STEP_INFO={
+  find:['Step 1 of 7: Finding the person','Searching the name with your detail to see who comes up. Takes about 20 seconds.'],
+  resolve:['Step 2 of 7: Confirming who it is','Sorting results into distinct people and checking them against your detail. If several people share the name, you’ll be asked to pick one.'],
+  sweep:['Step 3 of 7: Sweeping public sources','Running searches across talks, writing, podcasts, projects, press and community. Results land on the scope as dots, by category. Takes 1 to 2 minutes.'],
+  read:['Step 4 of 7: Reading every page','Opening each matching page in full, a few at a time. This is the longest step, usually 1 to 3 minutes. Pages that can’t be opened fall back to their search excerpt.'],
+  extract:['Step 5 of 7: Extracting evidence','Pulling cited facts, quotes and human details from the pages in parallel batches. About a minute.'],
+  leads:['Step 6 of 7: Deep dive','Following the best leads: their own sites, accounts they link to themselves, and talks or projects mentioned elsewhere.'],
+  write:['Step 7 of 7: Writing the briefing','Writing from the evidence. The text streams in on the Dossier tab, then the character card is drawn. About a minute.']};
+const FREE_STEP={find:['Step 1 of 3: Searching free sources','Checking GitHub, research papers, Hacker News, Stack Overflow, Bluesky, Mastodon, Wikipedia, news and podcasts. Under a minute.'],
+  resolve:['Step 2 of 3: Matching results','Keeping results that match the name and your detail; name-only matches go to a list for you to check.'],
+  write:['Step 3 of 3: Building the source digest','Grouping what was found, with links to search further.']};
+function announce(k){const r=C().run;if(!r)return;const info=(r.free?FREE_STEP:STEP_INFO)[k];if(!info)return;r.now={k,title:info[0],detail:info[1],at:Date.now()};r.log.push({msg:`${info[0]}. ${info[1]}`,kind:'step',t:Date.now()});if(r.log.length>80)r.log.shift()}
+const mmss=ms=>{const s=Math.max(0,Math.round(ms/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+let runTick=null;function tickRun(){clearInterval(runTick);runTick=setInterval(()=>{const r=C()?.run;const el=document.getElementById('nowTime');if(!r?.running){clearInterval(runTick);runTick=null;return}if(el)el.textContent=`${mmss(Date.now()-r.started)} elapsed`+(r.now?` · this step ${mmss(Date.now()-r.now.at)}`:'')},1000)}
 function rlog(msg,kind){const r=C().run;r.log.push({msg,kind:kind||'',t:Date.now()});if(r.log.length>60)r.log.shift();paintRun()}
-function setPhase(k,state){const r=C().run;r.phases[k]=state;paintRun()}
+function setPhase(k,state){const r=C().run;const was=r.phases[k];r.phases[k]=state;if(state==='active'&&was!=='active'){announce(k);if(r.running)tickRun()}paintRun()}
 const hitList=(hits,n,len)=>hits.slice(0,n).map((x,i)=>`[${i+1}] ${x.title} | ${x.url} | ${x.date}\n    ${x.text.slice(0,len)}`).join('\n');
 const canon=u=>{try{const x=new URL(u);x.hash='';[...x.searchParams.keys()].forEach(k=>{if(/^(utm_|fbclid|gclid|mc_|ref$|trk)/i.test(k))x.searchParams.delete(k)});return (x.host.replace(/^www\./,'').toLowerCase()+x.pathname.replace(/\/+$/,'')+(x.search||'')).toLowerCase()}catch(e){return String(u||'')}};
 const dedupe=hits=>{const s=new Set();return hits.filter(x=>{const k=x.url?canon(x.url):x.text.slice(0,80);if(s.has(k))return false;s.add(k);return true})};
@@ -1680,7 +1777,7 @@ async function runFree(){
   if((c.evidence.length||c.dossier||c.portrait)&&c.runName&&nm(c.runName)!==nm(s.name)){const n=blankCase();n.id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);n.subject=JSON.parse(JSON.stringify(s));
     c.subject=c.runSubject?JSON.parse(JSON.stringify(c.runSubject)):{...s,name:c.runName};store.cases[n.id]=n;store.current=n.id;c=n;s=c.subject;renderCases()}
   c.evidence=[];c.ledger=[];c.dossier='';c.portrait=null;c.qstatus={};c.freeDigest=true;c.runName=s.name;c.runSubject=JSON.parse(JSON.stringify(s));
-  c.run={phases:{},log:[],hits:[],pages:[],started:Date.now(),done:false,running:true,free:true};c.autoLog=[];save();render();
+  c.run={phases:{},log:[{msg:`Starting a free search for ${s.name.trim()}. No API key, so this uses free public sources only and costs nothing. It takes under a minute.`,kind:'step',t:Date.now()}],hits:[],pages:[],started:Date.now(),done:false,running:true,free:true};c.autoLog=[];save();render();
   const N=s.name.trim(),co=(list(s.orgs)[0]||s.detail||'').trim();const ctx={co:isInt()||co?co:'',linked:[]};
   try{
     setPhase('find','active');rlog('No API key: searching free public sources');
@@ -1743,7 +1840,8 @@ async function startRun(){
     toast('Started a new case. Your earlier research is still in the case menu.')}
   c.evidence=[];c.ledger=[];c.dossier='';c.portrait=null;c.qstatus={};
   c.runName=s.name;c.runSubject=JSON.parse(JSON.stringify(s));
-  c.run={phases:{},log:[],hits:[],candidates:null,started:Date.now(),done:false,running:true,session:newSession()};c.autoLog=[];save();render();
+  c.run={phases:{},log:[],hits:[],candidates:null,started:Date.now(),done:false,running:true,session:newSession()};
+  c.run.log.push({msg:`Starting research on ${s.name.trim()} with ${LLM().label}. A full run usually takes 3 to 6 minutes and goes through 7 steps; each one is described here as it starts. You can stop at any time and resume later.${costLine()?' '+costLine():''}`,kind:'step',t:Date.now()});c.autoLog=[];save();render();
   try{await runFrom('find',mcp,sample)}catch(e){runFail(e)}
 }
 function runFail(e){
@@ -1918,14 +2016,21 @@ ${b.map((x,i)=>`[${i+1}] ${x.title} | ${x.url}\n    ${x.text.slice(0,240)}`).joi
     }else rlog('No follow-up leads');
     setPhase('leads','done');
   }
-  r.running=false;r.done=true;save();
+  r.running=false;r.done=true;
+  save();
   if(runCtl?.signal.aborted)throw{code:'cancelled'};
   setPhase('write','active');tab='dossier';render();
   await generate();
   if(dossierCtl?.signal.aborted){C().run.phases.write='stopped';save();renderNav();return}
   C().run.phases.write=C().dossier?'done':'stopped';save();renderNav();
-  if(C().dossier&&!C().portrait)drawPortrait();
+  if(C().dossier&&!C().portrait)await drawPortrait();
+  runSummary();
 }
+function runSummary(){const r=C().run;if(!r)return;
+  try{const mins=mmss(Date.now()-r.started);const cst=r.cost?` API cost about ${usd(r.cost.usd)}${r.cost.unpriced?' or more (some models have no price on file)':''}, from ${r.cost.searches} web searches and ${Math.round((r.cost.in+r.cost.out)/1000)}k tokens.`:'';
+    r.log.push({msg:`Done in ${mins}. ${(r.pages||[]).length} pages read, ${C().evidence.length} evidence items.${cst} Open the Dossier tab for the briefing.`,kind:'ok',t:Date.now()});
+    if(r.cost&&!r.cost.unpriced){const s=store.settings||(store.settings={});s.lastCost=s.lastCost||{};s.lastCost[provId()]=r.cost.usd}}catch(e){}
+  save();paintRun()}
 async function extractFrom(sample,N,ctx,pages,hits,snippetsOnly,perPage,tier){
   const c=C(),r=c.run;
   let budget=70000;const pageTxt=pages.map((p,i)=>{const t=p.text.slice(0,Math.min(perPage||12000,budget));budget-=t.length;return `### PAGE P${i+1}: ${p.title} | ${p.url}\n${t}`}).join('\n\n');
@@ -2001,6 +2106,7 @@ function viewRun(m){
       ${running?`<button class="btn big" id="stopRun">Stop</button>`:`<button class="btn pri big" id="go" ${s.name.trim()?'':'disabled'}>${NEEDKEY()?(r?.done?'Run free search again':'Run free search'):(r?.done?'Run again':'Run')}</button>`}
       <button class="btn ghost" id="more">${c._more?'Hide extra details':'Add extra details'}</button>
     </div>
+    ${!running&&getKey()&&costLine()?`<div class="tip costline">${esc(costLine())}</div>`:''}
     ${!r&&!running?`<div class="tip">${s.mode==='interview'?'Press Enter to run. Rapport Card researches your interviewer and their company, then writes your interview prep.':'Press Enter to run. Rapport Card searches public talks, writing, projects and interviews, then writes your dossier.'}</div>`:''}
     <div id="moreBox" class="${c._more?'':'hidden'}">${subjectGrid(s)}</div>
   </div></div></section>
@@ -2084,7 +2190,7 @@ function paintScope(){
     if(evU.has(x.url))bl+=`<g class="bk"><circle cx="${f(bx)}" cy="${f(by)}" r="3.6"/><path d="M${f(bx-8)} ${f(by-4)} v-4 h4 M${f(bx+4)} ${f(by-8)} h4 v4 M${f(bx-8)} ${f(by+4)} v4 h4 M${f(bx+4)} ${f(by+8)} h4 v-4"/></g>`;
     else bl+=`<circle cx="${f(bx)}" cy="${f(by)}" r="${read.has(x.url)?3.2:2.2}" class="${read.has(x.url)?'br':'bd'}"/>`}
   const s1=el.querySelector('#dsect'),s2=el.querySelector('#dblips');if(s1)s1.innerHTML=sect;if(s2)s2.innerHTML=bl;
-  const st=el.querySelector('#dstat');if(st){const hits=(r?.hits||[]).length;st.innerHTML=`<div><b>${hits}</b><span>Contacts</span></div><div><b>${read.size}</b><span>Pages read</span></div><div><b>${c.evidence.length}</b><span>Evidence</span></div>`}
+  const st=el.querySelector('#dstat');if(st){const hits=(r?.hits||[]).length;st.innerHTML=`<div><b>${hits}</b><span>Contacts</span></div><div><b>${read.size}</b><span>Pages read</span></div><div><b>${c.evidence.length}</b><span>Evidence</span></div><div><b id="dcost">${r?.free?'$0':r?.cost?(r.cost.unpriced?'≥ ':'≈ ')+usd(r.cost.usd):'—'}</b><span>API cost</span></div>`}
 }
 function paintRun(){
   paintScope();
@@ -2104,13 +2210,15 @@ function paintRun(){
       <ol class="phases">${PHASES.map(([k,l])=>`<li class="ph-${r.phases[k]||'todo'}"><span>${l}</span><em>${({active:'working',done:'done',waiting:'needs you',stopped:'stopped'})[r.phases[k]]||''}</em></li>`).join('')}</ol>
     </div>
     <div><div class="colh">Live feed</div>
-      <div class="feed" aria-live="polite">${r.log.slice(-9).map(l=>`<div class="${l.kind}">${esc(l.msg)}</div>`).join('')}</div>
+      ${r.running&&r.now?`<div class="nowbox" role="status"><b>${esc(r.now.title)}</b><span>${esc(r.now.detail)}</span><em id="nowTime">${mmss(Date.now()-r.started)} elapsed · this step ${mmss(Date.now()-r.now.at)}</em></div>`:''}
+      <div class="feed" aria-live="polite" id="feedBox">${r.log.slice(-16).map(l=>`<div class="${l.kind}">${esc(l.msg)}</div>`).join('')}</div>
       ${r.done&&r.free?`<div class="keyreq" role="status" style="margin-top:12px"><span class="kdot"></span><div><b>Free sources found ${(r.hits||[]).length} results.</b> Add a Claude, OpenAI or Gemini API key for the full briefing: whole-web search, page reading, identity checks and analysis.</div><div class="row"><button class="btn sm teal" id="kreqAdd2">Add my key</button><button class="btn sm ghost" id="handoff">Get full research prompt</button></div></div>`:''}
       ${r.done?`<div class="done-actions"><button class="btn pri" data-goto="dossier">${r.free?'Open source digest':'Open dossier'}</button><button class="btn teal" data-goto="evidence">${c.evidence.length} evidence items</button><button class="btn teal" data-goto="identity">Sources</button></div>`:''}
       ${r.error==='other'||(r.stopped&&!r.running&&!r.done)?`<div class="done-actions"><button class="btn pri" id="resume">${r.stopped?'Resume from here':'Try again from here'}</button></div>`:''}
     </div></div>`;
   const stg=document.getElementById('stage');if(stg){stg.classList.toggle('locking',!!r.running);stg.classList.toggle('locked',!!r.done&&!r.running)}
   box.querySelector('#kreqAdd2')?.addEventListener('click',()=>openSettings(true));box.querySelector('#handoff')?.addEventListener('click',handoffToClaude);
+  const fb=box.querySelector('#feedBox');if(fb)fb.scrollTop=fb.scrollHeight;if(r.running&&!runTick)tickRun();
   box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>choose(+b.dataset.c,true));
   box.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>{tab=b.dataset.goto;render();window.scrollTo(0,0)});
   const rs=box.querySelector('#resume');if(rs)rs.onclick=async()=>{r.stopped=false;const k=PHASES.find(([k])=>r.phases[k]==='stopped'||r.phases[k]==='active')?.[0]||'find';const mcp=getMcp(),sample=await getSample();runCtl=new AbortController();try{await runFrom(k,mcp,sample)}catch(e){runFail(e)}};
@@ -2270,7 +2378,18 @@ ${ev}`,{modelTier:'default',cache:false,signal:portraitCtl.signal});
 }
 
 /* ================= Settings, purpose screen, footer (public build) ================= */
-function paintKeyBadge(){const b=document.getElementById('setBtn');if(!b)return;const ok=!!getKey();b.textContent=ok?LLM().label+' key: set':'API key: not set';b.classList.toggle('keyset',ok);b.classList.toggle('keymissing',!ok)}
+function keyState(pid){return ((typeof store!=='undefined'&&store?.settings?.keyStatus)||{})[pid||provId()]||null}
+function markKey(state,msg,pid){try{pid=pid||provId();const s=store.settings||(store.settings={});s.keyStatus=s.keyStatus||{};const prev=s.keyStatus[pid];
+  if(prev&&prev.state===state&&Date.now()-prev.at<30000)return;s.keyStatus[pid]={state,msg:String(msg||'').slice(0,240),at:Date.now()};try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}paintKeyBadge()}catch(e){}}
+function paintKeyBadge(){const b=document.getElementById('setBtn');if(!b)return;const k=!!getKey(),L=LLM().label,ks=keyState(),st=k?(ks?.state||'set'):'none';
+  const T={none:['API key: not set','No key yet. Free sources only. Click to add a Claude, OpenAI or Gemini key.'],set:[`${L} key: set`,'Saved but not checked yet. Click, then Test key.'],checking:[`${L} key: checking`,'Checking the key with the provider…'],
+    active:[`${L} key: active`,'The provider accepted this key.'],rejected:[`${L} key: rejected`,'The provider rejected this key. Click to replace it.'],quota:[`${L} key: no quota`,'The key works but has no quota for the chosen model. Click to change models or turn on billing.'],
+    credit:[`${L} key: no credit`,'The key works but the account is out of credit.'],unreachable:[`${L} key: no answer`,'The provider did not answer the last check. It may be busy.']};
+  const [t,tip]=T[st]||T.set;b.innerHTML=`<i class="kdot" aria-hidden="true"></i>${t}`;b.title=tip+(ks?.msg&&st!=='active'?`\n${ks.msg}`:'')+(ks?.at?`\nLast checked ${new Date(ks.at).toLocaleString()}`:'');
+  b.setAttribute('aria-label',`${t}. ${tip}`);b.className=b.className.replace(/\bks-\S+/g,'').trim()+' ks-'+st;b.classList.toggle('keyset',k);b.classList.toggle('keymissing',!k)}
+let keyChecked=false;
+function checkKeySoon(force){if(!getKey()||(typeof IN_CLAUDE!=='undefined'&&IN_CLAUDE))return;const ks=keyState();if(!force&&(keyChecked||(ks?.state==='active'&&Date.now()-ks.at<6*3600e3)))return;keyChecked=true;
+  markKey('checking');setTimeout(async()=>{try{await testKey()}catch(e){if(e?.code==='timeout')markKey('unreachable',e.message);else if(!['invalid_key','quota','no_credit','model_not_found'].includes(e?.code))markKey('unreachable',e?.message||'')}},1200)}
 function ackOk(){try{return localStorage.getItem('rapport-card-ack')==='1'}catch(e){return !!window.__ack}}
 function openPurpose(then){
   modal(`<h3>Before you run</h3><p class="lede" style="margin-bottom:14px">Rapport Card prepares you to meet or interview with someone who has a public professional presence. It reads only public information, and it won't look for family, home, contact details, photos or private accounts.</p>
@@ -2290,7 +2409,7 @@ const KEY_GUIDE={
   gemini:`<ol class="steps">
   <li><b>Open Google AI Studio</b> at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> and sign in with a Google account.</li>
   <li><b>Create a key.</b> Click Create API key, pick or create a Google Cloud project, and copy the key. It starts with AIza.</li>
-  <li><b>Turn on billing if runs stall.</b> A run makes many requests, including Google Search grounding, so free-tier limits can slow it down or stop it. Billing is set up for the project in AI Studio.</li>
+  <li><b>Turn on billing for the project.</b> Gemini’s free tier doesn’t include Google Search for current Gemini models, and Rapport Card needs it to find pages. With billing on, Google includes a monthly allowance of free searches, and a run uses a few dozen. Set it up for the project in AI Studio.</li>
   <li><b>Paste it here</b> in the API key field below, then press Test key and Save.</li>
 </ol>`,
   openai:`<ol class="steps">
@@ -2301,13 +2420,17 @@ const KEY_GUIDE={
 </ol>`};
 function keySteps(pid){return KEY_GUIDE[pid||provId()]}
 const KEY_STEPS=KEY_GUIDE.anthropic;
-const KEY_HINT={gemini:'It stays in this browser and is sent only to Google’s Gemini API. Runs are billed to your Google Cloud project, mostly for Google Search grounding. Gemini reads pages through its URL context tool, so page text comes back close to the original rather than word for word.',
+const KEY_HINT={gemini:'It stays in this browser and is sent only to Google’s Gemini API. Needs billing turned on: the free tier has no Google Search for current models, and Google may use free-tier prompts to improve its products. Runs are billed to your Google Cloud project. Gemini reads pages through its URL context tool, so page text comes back close to the original rather than word for word.',
   anthropic:'It stays in this browser and is sent only to Anthropic’s API. Runs are billed to your Anthropic account, mostly for web searches and page reads. Web search must be enabled for your organization in the Claude Console.',
   openai:'It stays in this browser and is sent only to OpenAI’s API. Runs are billed to your OpenAI account, mostly for web searches. OpenAI reads pages through its search tool, so page text comes back close to the original rather than word for word, and quotes are a little less exact than with Claude.'};
 async function testKey(){const pid=provId();
-  if(pid==='gemini')return callGemini(curModels().quick||MODELS.quick,{contents:[{role:'user',parts:[{text:'Reply with OK.'}]}],generationConfig:{maxOutputTokens:200}});
-  if(pid==='openai')return callOpenAI({model:curModels().quick||MODELS.quick,input:'Reply with OK.',max_output_tokens:200,reasoning:{effort:'low'}});
-  return callClaude({model:curModels().quick||MODELS.quick,max_tokens:5,messages:[{role:'user',content:'Reply with OK.'}]})}
+  if(pid==='gemini'){const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),20000);
+    try{return await callGemini(curModels().quick||MODELS.quick,{contents:[{role:'user',parts:[{text:'Reply with OK.'}]}],generationConfig:{maxOutputTokens:200}},{signal:ctl.signal,noRetry:true})}
+    catch(e){if(e?.code==='cancelled')throw{code:'timeout',message:'No answer from Gemini after 20 seconds. The model may be busy, or the model name in Settings may be wrong. Try again in a minute.'};throw e}finally{clearTimeout(t)}}
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),20000);apiNoRetry=true;
+  try{if(pid==='openai')return await callOpenAI({model:curModels().quick||MODELS.quick,input:'Reply with OK.',max_output_tokens:200,reasoning:{effort:'low'}},{signal:ctl.signal});
+    return await callClaude({model:curModels().quick||MODELS.quick,max_tokens:5,messages:[{role:'user',content:'Reply with OK.'}]},{signal:ctl.signal})}
+  catch(e){if(e?.code==='cancelled')throw{code:'timeout',message:`No answer from ${LLM(pid).label} after 20 seconds. Try again in a minute.`};throw e}finally{clearTimeout(t);apiNoRetry=false}}
 function openSettings(needKey){
   const s=store.settings||(store.settings={});curModels();
   let pid=provId();
@@ -2338,13 +2461,14 @@ function openSettings(needKey){
     k.addEventListener('input',()=>{const g=guessProv(k.value);if(g&&g!==pid){pid=g;paint(true)}});
     const saveIt=()=>{s.provider=pid;setKey(k.value.trim(),rem.checked,pid);const m=curModels(pid),P=LLM(pid);
       m.default=md.value.trim()&&md.value.trim()!==P.models.default?md.value.trim():undefined;m.quick=mq.value.trim()&&mq.value.trim()!==P.models.quick?mq.value.trim():undefined;save()};
-    r.querySelector('#sv').onclick=()=>{saveIt();closeModal();toast(getKey()?`${LLM().label} API key saved`:'Settings saved');paintKeyBadge();render()};
+    r.querySelector('#sv').onclick=()=>{saveIt();closeModal();checkKeySoon(true);toast(getKey()?`${LLM().label} API key saved`:'Settings saved');paintKeyBadge();render()};
     r.querySelector('#clr').onclick=()=>{setKey('',false,pid);k.value='';ts.textContent='Key removed from this browser.';paintKeyBadge();render()};
-    r.querySelector('#tst').onclick=async()=>{saveIt();ts.textContent='Testing…';try{await testKey();ts.textContent='Key works.'}catch(e){ts.textContent=errMsg(e)+(e.message&&!ERR[e.code]?' ('+e.message+')':'')}};
+    r.querySelector('#tst').onclick=async()=>{saveIt();const tb=r.querySelector('#tst');tb.disabled=true;ts.textContent=`Testing with ${curModels(pid).quick||PROVIDERS[pid].models.quick}…`;
+      try{markKey('checking');await testKey();markKey('active');ts.textContent='Key works.'}catch(e){if(e?.code==='timeout'||e?.code==='busy'||e?.code==='upstream_error')markKey('unreachable',e.message);if(e?.code==='rate_limited')markKey('unreachable',e.message);ts.textContent=(e.code==='timeout'?e.message:errMsg(e))+(e.message&&e.code!=='timeout'&&e.code!=='invalid_key'?` ${LLM(pid).label} said: “${String(e.message).slice(0,220)}”`:'')}finally{tb.disabled=false}};
     paint();
   });
 }
-(()=>{const ms=document.getElementById('menuSet');if(ms)ms.onclick=()=>openSettings();const cb=document.querySelector('.casebox');if(cb){const b=document.createElement('button');b.className='btn sm teal';b.id='setBtn';b.onclick=()=>openSettings();cb.prepend(b);paintKeyBadge()}
+(()=>{const ms=document.getElementById('menuSet');if(ms)ms.onclick=()=>openSettings();const cb=document.querySelector('.casebox');if(cb){const b=document.createElement('button');b.className='btn sm teal';b.id='setBtn';b.onclick=()=>openSettings();cb.prepend(b);paintKeyBadge();checkKeySoon()}
   const f=document.createElement('footer');f.className='foot';f.innerHTML='Built from public information. Treat it as a starting point for real conversation, not a verdict about a person. Runs in your browser with your own Claude, OpenAI or Gemini API key.';document.body.appendChild(f)})();
 
 /* ================= PDF export ================= */
@@ -2369,6 +2493,8 @@ async function downloadPdf(btn){
 }
 
 render();
+
+(()=>{const hb=document.getElementById('homeBtn');if(!hb)return;hb.onclick=()=>{hb.classList.remove('spin');void hb.offsetWidth;hb.classList.add('spin');try{document.querySelector('.modal-bg,.modal')&&closeModal()}catch(e){}tab='run';render();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});setTimeout(()=>document.getElementById('nm')?.focus({preventScroll:true}),350)}})();
 </script>
 </body>
 </html>
