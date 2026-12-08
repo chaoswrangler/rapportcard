@@ -13,18 +13,18 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rapport Card">
 <meta property="og:url" content="https://chaoswrangler.github.io/rapportcard/">
-<meta property="og:title" content="Rapport Card | Know who you're meeting, before you meet">
-<meta property="og:description" content="Interview and meeting briefings built from public sources only. Every claim cited, nothing private, runs in your browser with your own Claude or OpenAI key.">
-<meta property="og:image" content="https://chaoswrangler.github.io/rapportcard/assets/og-image.png?v=3">
-<meta property="og:image:secure_url" content="https://chaoswrangler.github.io/rapportcard/assets/og-image.png?v=3">
+<meta property="og:title" content="Rapport Card">
+<meta property="og:description" content="Research the people you’re about to meet or interview with, from what they’ve shared publicly. Runs in your browser with your own Claude or OpenAI key.">
+<meta property="og:image" content="https://chaoswrangler.github.io/rapportcard/assets/og-image.png?v=9">
+<meta property="og:image:secure_url" content="https://chaoswrangler.github.io/rapportcard/assets/og-image.png?v=9">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Rapport Card: navy HUD card with a line-drawn lock-on reticle around a visored head and the tagline Know who you're meeting, before you meet.">
+<meta property="og:image:alt" content="Rapport Card: a faceted lightning wolf head inside a radar scope, beside the line Research the people you’re about to meet or interview with.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Rapport Card | Know who you're meeting, before you meet">
-<meta name="twitter:description" content="Interview and meeting briefings from public sources only. Every claim cited.">
-<meta name="twitter:image" content="https://chaoswrangler.github.io/rapportcard/assets/og-image.png?v=3">
+<meta name="twitter:title" content="Rapport Card">
+<meta name="twitter:description" content="Research the people you’re about to meet or interview with, from what they’ve shared publicly.">
+<meta name="twitter:image" content="https://chaoswrangler.github.io/rapportcard/assets/og-image.png?v=9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
@@ -511,6 +511,38 @@ input[type=password]:focus{border-bottom-color:var(--amber)}
 @media (max-width:760px){.welcome{grid-template-columns:1fr;padding:16px}}
 .welcome.welcome{display:block;grid-template-columns:none}
 .welcome.welcome .wsteps .wn{display:grid;place-items:center;margin:0;color:#02101E;font-family:var(--sans);font-weight:700;font-size:14px;line-height:1}
+
+/* ---- console + contact scope ---- */
+.console{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:40px;align-items:center;text-align:center}
+.sform{min-width:0}
+.stage .sform input.big{font-size:clamp(38px,4.4vw,70px)}
+.dradis{position:relative;padding:14px 14px 10px;background:linear-gradient(180deg,rgba(9,22,46,.85),rgba(4,11,26,.85));box-shadow:inset 0 0 0 1px rgba(95,208,255,.22),0 0 40px rgba(31,95,209,.12);clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}
+.dradis::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+.dscope{display:block;width:100%;height:auto;overflow:visible}
+.dedge{stroke:#2F5C9C;stroke-width:1.6}
+.dring{fill:none;stroke:#1C3A69;stroke-width:1}
+.dsl{stroke:#1C3A69;stroke-width:1}
+.dtk{stroke:#2A4F86;stroke-width:1}.dtk.b{stroke:#5FD0FF;stroke-width:1.6}
+.dlab{font:600 10.5px Inter,system-ui,sans-serif;fill:#7FA3D6;letter-spacing:.3px}
+.dbeam{stroke:#9BE6FF;stroke-width:2}
+.sweep{transform-origin:200px 200px;animation:dsweep 9s linear infinite}
+.dradis.live .sweep{animation-duration:2.4s}
+@keyframes dsweep{to{transform:rotate(360deg)}}
+.bd{fill:#4FA8E8;opacity:.75}.br{fill:#BFEFFF;filter:drop-shadow(0 0 3px #5FD0FF)}
+.bk circle{fill:#EAF6FF;filter:drop-shadow(0 0 4px #5FD0FF)}.bk path{fill:none;stroke:#5FD0FF;stroke-width:1.4}
+.wolf .visor{transition:opacity .3s}
+.dradis.live .wolf .visor{animation:dvisor 1.4s ease-in-out infinite}
+.dradis.live .wolf .arcs{animation:darc .5s steps(2,end) infinite}
+.dradis:not(.live) .wolf .arcs{opacity:.35}
+@keyframes dvisor{50%{opacity:.45}}
+@keyframes darc{50%{opacity:.15}}
+.dstat{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;border-top:1px solid rgba(95,208,255,.18);padding-top:10px}
+.dstat b{display:block;font:600 24px Antonio,Inter,sans-serif;color:var(--hi,#EDF4FF);letter-spacing:.5px}
+.dstat span{display:block;font-size:12px;color:#7FA3D6}
+.hud3{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)!important}
+@media (max-width:1000px){.console{grid-template-columns:1fr;gap:22px}.dradis{max-width:340px;margin:0 auto;width:100%}}
+@media (max-width:760px){.dradis{max-width:280px}.hud3{grid-template-columns:1fr!important}.dlab{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.sweep{animation:none!important;transform:rotate(-40deg)}}
 </style>
 </head>
 <body>
@@ -579,6 +611,7 @@ SELF-PROTECTION SECTION: subject-owned reflection questions and general protecti
 
 QUIET PERSONAL LIFE ONLINE: if there is little personal material, that is not a personality finding and never a reason to probe. In the reader-facing section, do not list explanations. Give 3 to 4 concrete moves: which shared ground to start from, low-disclosure invitations, letting them lead on personal topics, and what to offer about yourself first. Put any explanations only in Research notes.
 
+GROUNDING: name a product, program, team, initiative, tool, metric, event or company priority only if it appears in the evidence, the job posting or the user's background, and use the name exactly as written there. Never fill gaps from general knowledge about the company or industry, and never assume what a team works on from the employer's name. Anything without a citation is phrased as an open question, not a fact.
 DEPTH: be thorough. Use every relevant evidence item; prefer more specific, cited bullets over fewer general ones. Every section should leave the reader with something to do or say.
 
 STYLE: Never use the punchy staccato convention: no runs of short fragments building to a dramatic closer ("Not a pitch. A story. That's the move."), no one-line zingers, no rhetorical reversals like "It's not X, it's Y." Write plain, complete, conversational sentences.
@@ -607,11 +640,12 @@ INTERVIEW PREP ORDER (use only when Mode is INTERVIEW PREP; same brevity, voice,
 ## Field card (exactly 6 short lines: who they are in one line; what they likely care about in a hire; your one-line positioning; the story of yours to have ready; one thing to avoid; a strong closing question)
 ## Role decoded (from the job description if given, otherwise from the role title and company context: 4–6 bullets covering the real must-haves, the hidden priorities the wording suggests, what success likely looks like at 6 and 12 months, and anything unusual worth asking about)
 ## How to position yourself (**Lead with:** a two-line narrative; **Proof points:** 3 bullets, each mapping a specific part of the user's background to a role requirement or business signal; **Gaps:** 1–2 likely gaps with an honest way to frame each; **Why this role:** a 30-second answer in natural spoken language. If the user gave no background, describe the kind of examples to prepare instead.)
-## Business signals (5–7 bold parent bullets naming a signal such as an earnings theme, launch, deal, reorg, leadership move or competitive pressure, each with the citation, **What it means for the role:** and **Use it:** how to reference it naturally in the interview)
+## Business signals (up to 7 bold parent bullets naming a signal such as an earnings theme, launch, deal, reorg, leadership move or competitive pressure, each with the citation; fewer bullets are better than any signal without a source; **What it means for the role:** and **Use it:** how to reference it naturally in the interview)
+## How they're seen (3–5 bold parent bullets: how the company, product or team is seen from outside and how peers or press describe the person. Each names whose view it is (press, analysts, customers, employees, peers) with the citation, then **Inside vs outside:** where that view matches or differs from how they describe themselves, and **Use it:** how to bring it up respectfully in the interview. Report opinions as opinions. If no outside views were found, one line saying so.)
 ## What they care about at work (4–6 bullets: priorities, hiring philosophy, team values and standards they've stated publicly, each cited, each with **So:** what it means for how you show up)
 ## How they come across (3–5 bullets: tone, pace, what they reward in conversation, how they seem to decide (Chase Hughes Decision Map style, labeled), and what that suggests about their style for this interview type)
 ## Likely themes they'll probe (5–7 bold parent bullets naming a theme, each with **Why they'd ask:** (cited) and **Your angle:** a concrete way to answer, mapped to the user's background if given)
-## Questions to ask (three groups as bold parent bullets: **For them:** 3 questions tied to their own work or priorities; **About the business:** 3 questions built on the business signals; **About success in the role:** 2 questions. Each question has a short note on what the answer will tell you.)
+## Questions to ask (three groups as bold parent bullets: **For them:** 3 questions tied to their own work or priorities; **About the business:** 3 questions, each built on a business signal or a perception from this briefing and carrying its citation (e.g. "Coverage describes the team as X; how does that match what it's like inside?"); **About success in the role:** 2 questions. Each question has a short note saying concretely what the answer will tell you about the role or team, never a general remark about industry trends. When the evidence is thin, ask an open question that names nothing, e.g. "Which tools or programs are changing the team's work most right now?")
 ## Who they are beyond the job title (3–4 bullets on interests, humor, values or causes, each with a light, appropriate way it could come up; skip anything too personal for an interview)
 ## Where it could go wrong (3 bold parent bullets naming the misstep, each with **Looks like:**, **Why it lands badly:** (cited), **Do instead:**)
 ## Research notes (method, sources, executed searches, open questions, as in REQUIRED ORDER)
@@ -741,6 +775,10 @@ function genQueries(){
       add('company',`"${co}" product launch ${new Date().getFullYear()}`,'Recent launches');
       add('company',`"${co}" (acquisition OR partnership)`,'Deals and partnerships');
       add('company',`"${co}" (restructuring OR reorg OR hiring)`,'Org changes and hiring trends');
+      add('company',`"${co}" (analyst OR "customers say" OR review) ${new Date().getFullYear()}`,'How analysts and customers see the company');
+      add('company',`"${co}" employees culture ("what it's like" OR interview OR reviews)`,'How employees describe working there');
+      add('company',`"${co}" (criticism OR concerns OR pressure OR skepticism)`,'Public criticism and pressure on the company');
+      add('press',`${N} (award OR recognized OR keynote OR profile OR "introduced by")`,'How peers and press describe them');
       add('company',`"${co}" (new CEO OR appoints OR leadership)`,'Leadership changes');
       add('company',`"${co}" competitors market share`,'Competitive pressure');
     }
@@ -775,14 +813,31 @@ function setKey(k,remember,pid){const ks=LLM(pid).ks;try{sessionStorage.removeIt
 function apiErr(status,body){const msg=body?.error?.message||('HTTP '+status);
   if(body?.error?.code==='insufficient_quota'||/credit balance|insufficient_quota|exceeded your current quota/i.test(msg))return{code:'no_credit',message:msg};
   const code=status===401||status===403?'invalid_key':status===429?'rate_limited':status===400?'invalid_request':status===529||status>=500?'upstream_error':'upstream_error';return{code,message:msg}}
+/* one shared lane for API calls: at most 5 in flight, and back off on rate limits */
+const apiLane={n:0,q:[]};
+function laneTake(signal){return new Promise((res,rej)=>{if(signal?.aborted)return rej({code:'cancelled'});
+  const go=()=>{apiLane.n++;res()};if(apiLane.n<5)return go();
+  const w={go,rej};apiLane.q.push(w);signal?.addEventListener('abort',()=>{const i=apiLane.q.indexOf(w);if(i>=0){apiLane.q.splice(i,1);rej({code:'cancelled'})}},{once:true})})}
+function laneGive(){apiLane.n--;const w=apiLane.q.shift();if(w)w.go()}
+const nap=(ms,signal)=>new Promise((res,rej)=>{const t=setTimeout(res,ms);signal?.addEventListener('abort',()=>{clearTimeout(t);rej({code:'cancelled'})},{once:true})});
+async function apiFetch(url,init){
+  for(let a=0;;a++){
+    await laneTake(init.signal);let res;
+    try{res=await fetch(url,init)}catch(e){throw{code:e?.name==='AbortError'?'cancelled':'upstream_error',message:String(e)}}finally{laneGive()}
+    if((res.status===429||res.status===529||res.status===503)&&a<4){
+      let body=null;try{body=await res.clone().json()}catch(e){}
+      if(body?.error?.code==='insufficient_quota'||/credit balance|exceeded your current quota/i.test(body?.error?.message||''))return res;
+      const ra=parseFloat(res.headers.get('retry-after'))||0;await nap(Math.min(30000,ra?ra*1000:1500*2**a)+Math.random()*700,init.signal);continue}
+    return res}
+}
 async function callClaude(body,{signal,beta,onText}={}){
   const key=getKey();if(!key)throw{code:'no_key',message:'Add your API key in Settings.'};
   const headers={'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'};
   if(beta)headers['anthropic-beta']=beta;
   if(!onText){
     let msgs=body.messages,content=[],stop;
-    for(let round=0;round<4;round++){
-      const res=await fetch(API,{method:'POST',headers,body:JSON.stringify({...body,messages:msgs}),signal}).catch(e=>{throw{code:e?.name==='AbortError'?'cancelled':'upstream_error',message:String(e)}});
+    for(let round=0;round<6;round++){
+      const res=await apiFetch(API,{method:'POST',headers,body:JSON.stringify({...body,messages:msgs}),signal});
       const j=await res.json().catch(()=>null);if(!res.ok)throw apiErr(res.status,j);
       content=content.concat(j.content||[]);stop=j.stop_reason;
       if(stop!=='pause_turn')break;
@@ -790,7 +845,7 @@ async function callClaude(body,{signal,beta,onText}={}){
     }
     return{content,stop_reason:stop};
   }
-  const res=await fetch(API,{method:'POST',headers,body:JSON.stringify({...body,stream:true}),signal}).catch(e=>{throw{code:e?.name==='AbortError'?'cancelled':'upstream_error',message:String(e)}});
+  const res=await apiFetch(API,{method:'POST',headers,body:JSON.stringify({...body,stream:true}),signal});
   if(!res.ok){const j=await res.json().catch(()=>null);throw apiErr(res.status,j)}
   const rd=res.body.getReader(),dec=new TextDecoder();let buf='',text='',stop='';
   for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
@@ -819,7 +874,7 @@ const OAI='https://api.openai.com/v1/responses';
 async function callOpenAI(body,{signal,onText}={}){
   const key=getKey();if(!key)throw{code:'no_key',message:'Add your API key in Settings.'};
   const headers={'Authorization':'Bearer '+key,'content-type':'application/json'};
-  const go=b=>fetch(OAI,{method:'POST',headers,body:JSON.stringify(b),signal}).catch(e=>{throw{code:e?.name==='AbortError'?'cancelled':'upstream_error',message:String(e)}});
+  const go=b=>apiFetch(OAI,{method:'POST',headers,body:JSON.stringify(b),signal});
   body={...body};
   for(let tries=0;;tries++){
     const res=await go(onText?{...body,stream:true}:body);
@@ -923,9 +978,25 @@ function makeMcp(){
               return{url:u,error:src.type==='base64'?'pdf_not_read':'empty_page'}}}
           return{url:u,error:'not_fetched'};
         };
+        const norm=x=>String(x||'').replace(/^https?:\/\/(www\.)?/,'').replace(/[#?].*$/,'').replace(/\/$/,'').toLowerCase();
+        const group=async us=>{
+          const body={model:tierModel(),max_tokens:1500,tools:[{type:'web_fetch_20250910',name:'web_fetch',max_uses:us.length+1,max_content_tokens:5000}],tool_choice:{type:'any'},
+            messages:[{role:'user',content:`Use the web_fetch tool to read each of these ${us.length} URLs, one fetch per URL, exactly as written. Fetch all of them before replying, then reply "done".\n${us.join('\n')}`}]};
+          let r;
+          try{r=await callClaude(body,{signal:opts.signal,beta:'web-fetch-2025-09-10'})}
+          catch(e){if(e.code==='invalid_request'){delete body.tool_choice;r=await callClaude(body,{signal:opts.signal,beta:'web-fetch-2025-09-10'})}else throw e}
+          const asked={};for(const b of r.content||[])if(b.type==='server_tool_use'&&b.name==='web_fetch')asked[b.id]=b.input?.url;
+          const got={};
+          for(const b of (r.content||[]).filter(b=>b.type==='web_fetch_tool_result')){
+            const want=asked[b.tool_use_id]||b.content?.url;const u=us.find(x=>norm(x)===norm(want))||us.find(x=>norm(x)===norm(b.content?.url));if(!u||got[u]?.excerpts)continue;
+            if(b.content?.type==='web_fetch_tool_error'){got[u]={url:u,error:b.content.error_code||'fetch_error'};continue}
+            if(b.content?.type==='web_fetch_result'){const d=b.content.content||{};const src=d.source||{};
+              got[u]=src.type==='text'&&typeof src.data==='string'&&src.data.trim()?{url:u,finalUrl:b.content.url||u,title:d.title||'',excerpts:[src.data.slice(0,9000)]}:{url:u,error:src.type==='base64'?'pdf_not_read':'empty_page'}}}
+          return us.map(u=>got[u]||{url:u,error:'not_fetched'});
+        };
         const RETRY=['not_fetched','error','upstream_error','overloaded','rate_limited','fetch_error','unavailable','too_many_requests'];
-        const tryOne=u=>one(u).catch(e=>{if(e?.code==='cancelled')throw e;return{url:u,error:e.code||'error'}});
-        let outs=await Promise.all(urls.map(u=>tryOne(u)));
+        const gs=[];for(let i=0;i<urls.length;i+=4)gs.push(urls.slice(i,i+4));
+        let outs=(await Promise.all(gs.map(g=>group(g).catch(e=>{if(e?.code==='cancelled')throw e;return g.map(u=>({url:u,error:e.code||'error'}))})))).flat();
         outs=await Promise.all(outs.map(o=>o.error&&RETRY.includes(o.error)?one(o.url,true).catch(e=>{if(e?.code==='cancelled')throw e;return{url:o.url,error:e.code||'error'}}):o));
         return{payload:{results:outs.filter(x=>x.excerpts),errors:outs.filter(x=>x.error).map(x=>({u:x.url,code:x.error}))}};
       }
@@ -1112,7 +1183,7 @@ Reply with only a JSON array: [{"query":"...","category":"identity|events|writin
 /* ---------- Evidence ---------- */
 const PROV={first:'Subject, first-person',observed:'Observed public behavior',third:'Third-party report',user:'User-supplied'};
 const LABELS=['Stated','Observed','Inference','Unknown'];
-const TYPES=['Business signal','Talk / event','Writing','Podcast / video','Code / project','Interview / press','Social post','Profile / bio','Community / hobby','Other'];
+const TYPES=['Business signal','Perception','Talk / event','Writing','Podcast / video','Code / project','Interview / press','Social post','Profile / bio','Community / hobby','Other'];
 function viewEvidence(m){
   const c=C();
   const addBox=`<div class="card">
@@ -1215,8 +1286,8 @@ function viewDossier(m){
   const conf=c.ledger.filter(l=>l.status==='confirmed').length;
   const ready=hasId(c.subject)||(isInt()&&!!(c.subject.jobDesc||'').trim());
   const coverage=c.evidence.length>=12?'rich':c.evidence.length>=5?'mixed':'limited';
-  m.innerHTML=`<div class="dbar"><h2>${isInt()?'Interview briefing':'Dossier'}</h2>
-    <div class="row">${c.dossier?`<div class="seg" role="tablist"><button class="${(c._view||'brief')==='brief'?'on':''}" data-view="brief">Brief</button><button class="${c._view==='full'?'on':''}" data-view="full">Full</button></div>`:''}<button class="btn pri" id="gen" ${ready?'':'disabled'}>${c.dossier?'Rewrite':'Write dossier'}</button><button class="btn hidden" id="stop">Stop</button>${c.dossier?'<button class="btn teal" id="cpd">Copy Markdown</button><button class="btn teal" id="dlm">Download .md</button><button class="btn teal" id="pdf">Download PDF</button>':''}</div></div>
+  m.innerHTML=`<div class="dbar"><h2>${c.freeDigest&&NEEDKEY()?'Source digest':isInt()?'Interview briefing':'Dossier'}</h2>
+    <div class="row">${c.dossier?`<div class="seg" role="tablist"><button class="${(c._view||'brief')==='brief'?'on':''}" data-view="brief">Brief</button><button class="${c._view==='full'?'on':''}" data-view="full">Full</button></div>`:''}<button class="btn pri" id="gen" ${ready?'':'disabled'}>${NEEDKEY()?'Add API key for full briefing':c.dossier&&!c.freeDigest?'Rewrite':'Write dossier'}</button><button class="btn hidden" id="stop">Stop</button>${c.dossier?'<button class="btn teal" id="cpd">Copy Markdown</button><button class="btn teal" id="dlm">Download .md</button><button class="btn teal" id="pdf">Download PDF</button>':''}</div></div>
   <div class="row" style="margin-bottom:18px"><span class="pill">${c.evidence.length} evidence items</span><span class="pill">${ran.length} queries logged</span><span class="pill">${conf} confirmed identities</span><span class="pill ${coverage==='rich'?'ok':coverage==='mixed'?'acc':'warn'}">coverage: ${coverage}</span></div>
   ${coverage==='limited'?`<div class="note">With fewer than 5 evidence items the dossier will lean on discovery questions and include a limited-footprint section. That's expected, not a failure.</div>`:''}
   <div class="status" id="ds"></div>
@@ -1251,7 +1322,7 @@ function badgeText(t){
 function boldLeads(html){return html.replace(/(<li>|<p>|<br\s*\/?>)(\s*)([A-Z](?:[\w'’]|&#39;|&#x27;|&rsquo;)*(?:[ \-](?:[\w'’]|&#39;|&#x27;|&rsquo;)+){0,4}):(?=\s)/g,(m,tag,sp,lbl)=>lbl.replace(/&[^;]+;/g,"'").length>34?m:`${tag}${sp}<strong>${lbl}:</strong>`)}
 function badgeify(html){return boldLeads(html).replace(/>([^<]+)</g,(all,t)=>'>'+badgeText(t)+'<')}
 const BRIEF_CONNECT=/field card|who they are|five ways|could go wrong/i,BRIEF_INT=/field card|position yourself|likely themes|questions to ask/i;
-const TOC_SHORT=[[/role decoded/i,'Role decoded'],[/position yourself/i,'Positioning'],[/business signals/i,'Business signals'],[/what they care about/i,'What they care about'],[/company and team/i,'Company context'],[/likely themes/i,'Likely themes'],[/questions to ask/i,'Questions to ask'],[/openers and common/i,'Openers'],[/^who they are$|who they are/i,'Who they are'],[/in the conversation/i,'In the conversation'],[/first three/i,'First 3 meetings'],[/could go wrong/i,'Could go wrong'],[/field card/i,'Field card'],[/whole-person/i,'Whole person'],[/seem to decide/i,'How they decide'],[/toolkit/i,'Toolkit'],[/beyond the job/i,'Beyond the job'],[/glance/i,'At a glance'],[/come across/i,'How they come across'],[/persona/i,'Persona'],[/five ways|ways to connect/i,'5 ways in'],[/first three/i,'First 3 meetings'],[/listen for/i,'Listen for'],[/lead with/i,'Lead with'],[/tick/i,'What makes them tick'],[/how they communicate/i,'Language'],[/interests|communit/i,'Interests'],[/reading the quiet|footprint/i,'Reading the quiet'],[/go wrong/i,'Friction'],[/protection/i,'Self-protection'],[/next step/i,'Next step'],[/research notes|search log/i,'Research notes'],[/sources|open questions/i,'Sources']];
+const TOC_SHORT=[[/role decoded/i,'Role decoded'],[/position yourself/i,'Positioning'],[/business signals/i,'Business signals'],[/how they.re seen/i,'Perception'],[/what they care about/i,'What they care about'],[/company and team/i,'Company context'],[/likely themes/i,'Likely themes'],[/questions to ask/i,'Questions to ask'],[/openers and common/i,'Openers'],[/^who they are$|who they are/i,'Who they are'],[/in the conversation/i,'In the conversation'],[/first three/i,'First 3 meetings'],[/could go wrong/i,'Could go wrong'],[/field card/i,'Field card'],[/whole-person/i,'Whole person'],[/seem to decide/i,'How they decide'],[/toolkit/i,'Toolkit'],[/beyond the job/i,'Beyond the job'],[/glance/i,'At a glance'],[/come across/i,'How they come across'],[/persona/i,'Persona'],[/five ways|ways to connect/i,'5 ways in'],[/first three/i,'First 3 meetings'],[/listen for/i,'Listen for'],[/lead with/i,'Lead with'],[/tick/i,'What makes them tick'],[/how they communicate/i,'Language'],[/interests|communit/i,'Interests'],[/reading the quiet|footprint/i,'Reading the quiet'],[/go wrong/i,'Friction'],[/protection/i,'Self-protection'],[/next step/i,'Next step'],[/research notes|search log/i,'Research notes'],[/sources|open questions/i,'Sources']];
 const BEHIND=/research notes|search log|sources and open/i;
 let spy=null;
 function layoutDossier(streaming){
@@ -1262,7 +1333,7 @@ function layoutDossier(streaming){
   const secs=[...out.querySelectorAll('section.dsec:not(.dsec-head)')];
   const view=C()._view||'brief';
   secs.forEach(s=>{const t=s.querySelector('h2')?.textContent||'';if(/field card/i.test(t))s.classList.add('dsec-card');if(BEHIND.test(t))s.classList.add('behind');
-    const BRIEF=isInt()?BRIEF_INT:BRIEF_CONNECT;if(!BRIEF.test(t))s.classList.add('nonbrief');if(view==='brief'&&!BRIEF.test(t))s.classList.add('hidden');
+    const BRIEF=C().freeDigest?/./:(isInt()?BRIEF_INT:BRIEF_CONNECT);if(!BRIEF.test(t))s.classList.add('nonbrief');if(view==='brief'&&!BRIEF.test(t))s.classList.add('hidden');
     const h2=s.querySelector('h2');if(h2&&!streaming){h2.tabIndex=0;h2.setAttribute('role','button');h2.onclick=h2.onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault?.();s.classList.toggle('collapsed')}}});
   out.querySelector('#ds-top')?.classList.toggle('hidden',false);
   const behind=secs.filter(s=>s.classList.contains('behind'));
@@ -1281,7 +1352,7 @@ function md(t){t=noDash(t);let out;try{if(window.marked&&window.DOMPurify)out=DO
 async function generate(){
   if(tab!=='dossier'){tab='dossier';render()}
   const c=C(),ds=document.getElementById('ds'),out=document.getElementById('dout'),gen=document.getElementById('gen'),stop=document.getElementById('stop');
-  const sample=await getSample();if(!sample){ds.textContent='Claude is not available in this view.';return}
+  const sample=await getSample();if(!sample){if(NEEDKEY()){openSettings(true);return}ds.textContent='Claude is not available in this view.';return}
   const {s,ev}=caseDigest(80);
   const log=[...c.autoLog.map(a=>`- ${a.queries.map(maskEmail).join(' ; ')} | ${CATS.find(x=>x[0]===a.cat)?.[1]||a.cat} | web_search via Parallel Search, ${a.count} results${a.error?' (error: '+a.error+')':''}`),...c.autoLog.flatMap(a=>a.fetched||[]).map(u=>`- fetched ${u}`),...allQueries().filter(q=>!q.blocked&&(c.qstatus[q.id]?.s||'todo')!=='todo'&&!q.auto).map(q=>`- ${maskEmail(q.text)} | ${CATS.find(x=>x[0]===q.cat)?.[1]} | ${STAT[c.qstatus[q.id].s]} (manual)`)].join('\n');
   const notRun=CATS.filter(([k])=>!allQueries().some(q=>q.cat===k&&!q.blocked&&(c.qstatus[q.id]?.s||'todo')!=='todo')).map(x=>x[1]).join(', ');
@@ -1389,14 +1460,142 @@ const canon=u=>{try{const x=new URL(u);x.hash='';[...x.searchParams.keys()].forE
 const dedupe=hits=>{const s=new Set();return hits.filter(x=>{const k=x.url?canon(x.url):x.text.slice(0,80);if(s.has(k))return false;s.add(k);return true})};
 function ctxLine(s){return [s.detail,s.orgs,s.pastOrgs,s.region,s.handles,s.anchor,s.setting].filter(Boolean).join('; ')||'no extra context'}
 
+
+/* ================= Free public sources (no API key) ================= */
+async function jget(url,ms=14000){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms),on=()=>ctl.abort();runCtl?.signal.addEventListener('abort',on,{once:true});
+  try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)return null;return await r.json()}
+  catch(e){if(runCtl?.signal.aborted)throw{code:'cancelled'};return null}finally{clearTimeout(t)}}
+function jsonp(url,ms=14000){return new Promise(res=>{const cb='rcj'+Math.random().toString(36).slice(2);const s=document.createElement('script');let ok=false;
+  const done=v=>{if(ok)return;ok=true;try{delete window[cb]}catch(e){}s.remove();res(v)};window[cb]=done;s.src=url+'&callback='+cb;s.onerror=()=>done(null);setTimeout(()=>done(null),ms);document.head.appendChild(s)})}
+const strip=x=>String(x||'').replace(/<[^>]+>/g,' ').replace(/&[a-z#0-9]+;/gi,' ').replace(/\s+/g,' ').trim();
+function freeAnchors(s){return [s.detail,s.orgs,s.role,s.pastOrgs,s.handles,s.interests].flatMap(x=>list(x)).map(x=>x.toLowerCase()).filter(x=>x.length>2)}
+const freeTH=s=>freeAnchors(s).length?5:3;
+function freeScore(text,s){const t=String(text||'').toLowerCase();const N=s.name.trim().toLowerCase().replace(/\s+/g,' ');const parts=N.split(' ');const first=parts[0],last=parts[parts.length-1];
+  let sc=0;if(t.includes(N)||list(s.variants).some(v=>v&&t.includes(v.toLowerCase())))sc+=3;else if(parts.length>1&&t.includes(last)&&t.includes(first))sc+=2;
+  for(const a of freeAnchors(s))if(t.includes(a)){sc+=2}
+  return sc}
+const FREE_SOURCES=[
+ ['GitHub',async(s,N,ctx)=>{const out=[];const r=await jget(`https://api.github.com/search/users?q=${encodeURIComponent(N+' in:name')}&per_page=5`);
+   for(const u of (r?.items||[]).slice(0,3)){const d=await jget(`https://api.github.com/users/${u.login}`);if(!d)continue;
+     const txt=[d.name,d.bio,d.company,d.blog].filter(Boolean).join(' | ');const sc=freeScore(txt+' '+d.login,s);
+     out.push({cat:'identity',type:'Profile / bio',url:d.html_url,title:`GitHub: ${d.name||d.login}`,text:txt||'GitHub profile',sc,profile:true,links:[d.blog,d.twitter_username?'https://x.com/'+d.twitter_username:''].filter(Boolean)});
+     if(sc>=freeTH(s)){const repos=await jget(`https://api.github.com/users/${u.login}/repos?sort=updated&per_page=10`);
+       for(const x of (Array.isArray(repos)?repos:[]).filter(x=>!x.fork).slice(0,8))out.push({cat:'code',type:'Code / project',url:x.html_url,title:`${x.name}${x.stargazers_count?` (${x.stargazers_count} stars)`:''}`,text:x.description||'Repository',date:(x.pushed_at||'').slice(0,10),sc,owner:d.html_url})}}
+   return out}],
+ ['Stack Overflow',async(s,N)=>{const r=await jget(`https://api.stackexchange.com/2.3/users?inname=${encodeURIComponent(N)}&site=stackoverflow&pagesize=5&order=desc&sort=reputation`);
+   return (r?.items||[]).map(u=>({cat:'code',type:'Profile / bio',url:u.link,title:`Stack Overflow: ${strip(u.display_name)}`,text:`${strip(u.display_name)}, reputation ${u.reputation}${u.website_url?', site '+u.website_url:''}`,sc:freeScore(strip(u.display_name)+' '+(u.website_url||''),s),profile:true}))}],
+ ['Hacker News',async(s,N)=>{const r=await jget(`https://hn.algolia.com/api/v1/search?query=${encodeURIComponent('"'+N+'"')}&tags=story&hitsPerPage=15`);
+   return (r?.hits||[]).map(x=>({cat:'writing',type:'Writing',url:x.url||`https://news.ycombinator.com/item?id=${x.objectID}`,title:x.title,text:`${x.title} (${x.points||0} points on Hacker News)`,date:(x.created_at||'').slice(0,10),sc:freeScore(x.title+' '+(x.url||''),s)}))}],
+ ['Research papers',async(s,N)=>{const out=[];const r=await jget(`https://api.openalex.org/authors?search=${encodeURIComponent(N)}&per-page=5`);
+   const cands=(r?.results||[]).map(a=>({a,sc:freeScore(a.display_name+' '+(a.last_known_institutions||[]).map(i=>i.display_name).join(' ')+' '+(a.topics||[]).slice(0,5).map(t=>t.display_name).join(' '),s)})).sort((x,y)=>y.sc-x.sc);
+   for(const {a,sc} of cands.slice(0,2)){out.push({cat:'code',type:'Profile / bio',url:a.id,title:`OpenAlex: ${a.display_name}`,text:`${a.works_count} works, ${a.cited_by_count} citations${(a.last_known_institutions||[])[0]?', '+a.last_known_institutions[0].display_name:''}${(a.topics||[]).length?'. Topics: '+a.topics.slice(0,4).map(t=>t.display_name).join(', '):''}`,sc,profile:true});
+     if(sc>=freeTH(s)){const w=await jget(`https://api.openalex.org/works?filter=author.id:${a.id.split('/').pop()}&sort=cited_by_count:desc&per-page=8`);
+       for(const x of w?.results||[])out.push({cat:'writing',type:'Writing',url:x.doi||x.id,title:x.display_name,text:`${x.display_name} (${x.publication_year||''}, cited ${x.cited_by_count||0} times)`,date:String(x.publication_year||''),sc})}}
+   return out}],
+ ['Bluesky',async(s,N,ctx)=>{const out=[];const r=await jget(`https://public.api.bsky.app/xrpc/app.bsky.actor.searchActors?q=${encodeURIComponent(N)}&limit=8`);
+   for(const a of r?.actors||[]){const txt=`${a.displayName||''} @${a.handle} ${a.description||''}`;const linked=ctx.linked.some(l=>l.includes(a.handle));const sc=freeScore(txt,s)+(linked?4:0);
+     out.push({cat:'identity',type:'Profile / bio',url:`https://bsky.app/profile/${a.handle}`,title:`Bluesky: ${a.displayName||a.handle} (@${a.handle})`,text:strip(a.description)||'Bluesky profile',sc,profile:true});
+     if(sc>=freeTH(s)){const f=await jget(`https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=${encodeURIComponent(a.did)}&limit=30&filter=posts_no_replies`);
+       for(const it of (f?.feed||[]).filter(it=>!it.reason&&it.post?.author?.did===a.did).slice(0,12)){const t=strip(it.post.record?.text);if(t.length<30)continue;
+         out.push({cat:'community',type:'Social post',url:`https://bsky.app/profile/${a.handle}/post/${it.post.uri.split('/').pop()}`,title:`Bluesky post`,text:t.slice(0,400),date:(it.post.record?.createdAt||'').slice(0,10),sc,owner:a.handle})}}}
+   return out}],
+ ['Mastodon',async(s,N,ctx)=>{const out=[];const r=await jget(`https://mastodon.social/api/v2/search?q=${encodeURIComponent(N)}&type=accounts&limit=6`);
+   for(const a of r?.accounts||[]){const txt=`${a.display_name} @${a.acct} ${strip(a.note)} ${(a.fields||[]).map(f=>strip(f.value)).join(' ')}`;const linked=ctx.linked.some(l=>a.url&&l.includes(a.url.replace(/^https?:\/\//,'')));const sc=freeScore(txt,s)+(linked?4:0);
+     out.push({cat:'identity',type:'Profile / bio',url:a.url,title:`Mastodon: ${a.display_name||a.acct}`,text:strip(a.note)||'Mastodon profile',sc,profile:true});
+     if(sc>=freeTH(s)){const st=await jget(`https://mastodon.social/api/v1/accounts/${a.id}/statuses?limit=20&exclude_replies=true&exclude_reblogs=true`);
+       for(const p of (Array.isArray(st)?st:[]).slice(0,10)){const t=strip(p.content);if(t.length<30)continue;out.push({cat:'community',type:'Social post',url:p.url,title:'Mastodon post',text:t.slice(0,400),date:(p.created_at||'').slice(0,10),sc,owner:a.acct})}}}
+   return out}],
+ ['Wikipedia',async(s,N)=>{const r=await jget(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent('"'+N+'"')}&srlimit=6&format=json&origin=*`);
+   return (r?.query?.search||[]).map(x=>({cat:'press',type:'Interview / press',url:`https://en.wikipedia.org/wiki/${encodeURIComponent(x.title.replace(/ /g,'_'))}`,title:`Wikipedia: ${x.title}`,text:strip(x.snippet),sc:freeScore(x.title+' '+strip(x.snippet),s)}))}],
+ ['News',async(s,N)=>{const r=await jget(`https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent('"'+N+'"')}&mode=artlist&maxrecords=25&format=json&sort=datedesc`,18000);
+   return (r?.articles||[]).map(x=>({cat:'press',type:'Interview / press',url:x.url,title:x.title,text:`${x.title} (${x.domain})`,date:(x.seendate||'').slice(0,8).replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3'),sc:freeScore(x.title,s)+2}))}],
+ ['Podcasts',async(s,N)=>{const r=await jsonp(`https://itunes.apple.com/search?term=${encodeURIComponent(N)}&media=podcast&entity=podcastEpisode&limit=15`);
+   return (r?.results||[]).map(x=>({cat:'media',type:'Podcast / video',url:x.trackViewUrl,title:`${x.trackName} (${x.collectionName})`,text:strip(x.description||x.shortDescription||x.trackName).slice(0,400),date:(x.releaseDate||'').slice(0,10),sc:freeScore(x.trackName+' '+(x.description||''),s)}))}],
+ ['Company',async(s,N,ctx)=>{const co=ctx.co;if(!co)return[];const out=[];
+   const w=await jget(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(co.replace(/ /g,'_'))}`);
+   if(w?.extract)out.push({cat:'company',type:'Business signal',url:w.content_urls?.desktop?.page||'',title:`About ${co}`,text:w.extract,sc:9,company:true});
+   const n=await jget(`https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent('"'+co+'"')}&mode=artlist&maxrecords=15&format=json&sort=datedesc`,18000);
+   for(const x of n?.articles||[])out.push({cat:'company',type:'Business signal',url:x.url,title:x.title,text:`${x.title} (${x.domain})`,date:(x.seendate||'').slice(0,8).replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3'),sc:9,company:true});
+   return out}]
+];
+async function runFree(){
+  let c=C(),s=c.subject;runCtl=new AbortController();
+  const nm=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,' ');
+  if((c.evidence.length||c.dossier||c.portrait)&&c.runName&&nm(c.runName)!==nm(s.name)){const n=blankCase();n.id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);n.subject=JSON.parse(JSON.stringify(s));
+    c.subject=c.runSubject?JSON.parse(JSON.stringify(c.runSubject)):{...s,name:c.runName};store.cases[n.id]=n;store.current=n.id;c=n;s=c.subject;renderCases()}
+  c.evidence=[];c.ledger=[];c.dossier='';c.portrait=null;c.qstatus={};c.freeDigest=true;c.runName=s.name;c.runSubject=JSON.parse(JSON.stringify(s));
+  c.run={phases:{},log:[],hits:[],pages:[],started:Date.now(),done:false,running:true,free:true};c.autoLog=[];save();render();
+  const N=s.name.trim(),co=(list(s.orgs)[0]||s.detail||'').trim();const ctx={co:isInt()||co?co:'',linked:[]};
+  try{
+    setPhase('find','active');rlog('No API key: searching free public sources');
+    const all=[];const firsts=FREE_SOURCES.filter(([n])=>n==='GitHub'),rest=FREE_SOURCES.filter(([n])=>n!=='GitHub');
+    const runSrc=async([name,fn])=>{try{const items=(await fn(s,N,ctx))||[];all.push(...items.map(x=>({...x,src:name})));
+        const rel=items.filter(x=>x.sc>=freeTH(s)).length;if(name==='Company'){rlog(`Company: ${items.length} results about ${ctx.co}`,items.length?'ok':'')}else rlog(`${name}: ${items.length} results${items.length?`, ${rel} match${freeAnchors(s).length?' the name and your detail':' the name'}`:''}`,rel?'ok':'');
+        c.run.hits=dedupe(all.filter(x=>x.sc>=2).map(x=>({url:x.url,title:x.title,text:x.text,cat:x.cat})));save();paintScope()}
+      catch(e){if(e?.code==='cancelled')throw e;rlog(`${name}: not reachable right now`,'warn')}};
+    for(const x of firsts)await runSrc(x);
+    ctx.linked=all.filter(x=>x.src==='GitHub'&&x.sc>=freeTH(s)).flatMap(x=>x.links||[]).map(l=>l.toLowerCase());
+    await Promise.all(rest.map(runSrc));
+    setPhase('find','done');setPhase('resolve','active');
+    const TH=freeTH(s),likely=all.filter(x=>x.sc>=TH),possible=all.filter(x=>x.sc>=2&&x.sc<TH&&!x.company);
+    rlog(TH>3?`${likely.length} results match the name and your detail, ${possible.length} match the name only`:`${likely.length} results match the name. Add a detail like their company to tell namesakes apart.`,likely.length?'ok':'warn');
+    for(const x of likely.filter(x=>x.profile))c.ledger.push({id:'L'+Math.random().toString(36).slice(2,8),account:x.url,evidence:`${x.src} profile matches ${TH>3?'the name and your detail':'the name only'}`,status:'provisional',conflict:''});
+    for(const x of likely.filter(x=>!x.profile||x.text.length>40))c.evidence.push({retrieved:new Date().toISOString(),id:nextEv(),url:x.url,title:x.title,date:x.date||'',type:TYPES.includes(x.type)?x.type:'Other',prov:x.type==='Social post'||x.profile?'first':(x.company?'third':'observed'),label:'Observed',excerpt:x.text,supports:`${x.src}${x.company?'':TH>3?', matches name and detail':', matches name only'}`,auto:true,free:true});
+    setPhase('resolve','done');setPhase('write','active');
+    c.dossier=freeDigest(s,likely,possible,all.filter(x=>x.company));c._view='full';
+    setPhase('write','done');c.run.done=true;c.run.running=false;rlog('Source digest ready. Add an API key for the full briefing.','ok');save();render();
+  }catch(e){runFail(e)}
+}
+function freeDigest(s,likely,possible,company){
+  const N=s.name.trim(),g={};const ev=C().evidence;const cite=u=>{const e=ev.find(x=>x.url===u);return e?` [${e.id}](${u})`:''};
+  for(const x of likely)(g[x.cat]=g[x.cat]||[]).push(x);
+  const CL={identity:'Profiles',code:'Code, research and projects',writing:'Writing and discussion',media:'Podcasts',press:'News and reference',community:'Posts they shared'};
+  const line=x=>`- **${x.title.replace(/[\[\]*]/g,'')}**${x.date?` (${x.date})`:''}: ${x.text.replace(/\n/g,' ').slice(0,260)}${cite(x.url)||` [link](${x.url})`}`;
+  const q=t=>encodeURIComponent(t).replace(/\(/g,'%28').replace(/\)/g,'%29'),anchor=list(s.orgs)[0]||s.detail||'';const gq=t=>`https://www.google.com/search?q=${q(t)}`;
+  let o=`# ${N}: source digest\n\n**What this is:** results from free public sources that match ${N}${anchor?` and "${anchor}"`:''}, collected without an API key. Nothing here has been read in full or analysed. **Add a Claude or OpenAI API key in Settings for the full briefing:** search across the whole web, reading every page, identity checks, and the written analysis with how to connect and questions to ask.\n\n`;
+  if(!likely.length)o+=`## What was found\n\nNo free source had a result that matched both the name and your detail. Add a detail such as their company or role, check the possible matches below, or add an API key for a wider search.\n\n`;
+  for(const k of ['identity','code','writing','media','press','community'])if(g[k]?.length)o+=`## ${CL[k]}\n\n${g[k].slice(0,14).map(line).join('\n')}\n\n`;
+  if(company.length)o+=`## Company context\n\n${company.slice(0,10).map(line).join('\n')}\n\n`;
+  if(possible.length)o+=`## Possible matches to check\n\nThese match the name but not your detail, so they may be someone else.\n\n${possible.slice(0,12).map(x=>`- ${x.src}: [${x.title.replace(/[\[\]*]/g,'')}](${x.url})`).join('\n')}\n\n`;
+  o+=`## Search further yourself\n\nThese open in a new tab. Free sources can't cover talks, blogs, company pages or most social media.\n\n`+[
+    ['Talks and slides',gq(`"${N}" ${anchor?`"${anchor}" `:''}(talk OR keynote OR panel OR slides)`)],
+    ['Writing and interviews',gq(`"${N}" ${anchor?`"${anchor}" `:''}(blog OR article OR interview OR podcast)`)],
+    ['LinkedIn',`https://www.linkedin.com/search/results/all/?keywords=${q(N+(anchor?' '+anchor:''))}`],
+    ['YouTube',`https://www.youtube.com/results?search_query=${q('"'+N+'"'+(anchor?' '+anchor:''))}`],
+    ['Speaker profiles',gq(`"${N}" site:sessionize.com OR site:speakerdeck.com OR site:slideshare.net`)],
+    ...(anchor?[['Company news',`https://news.google.com/search?q=${q('"'+anchor+'"')}`]]:[])
+  ].map(([l,u])=>`- [${l}](${u})`).join('\n')+'\n\n';
+  o+=`## Next step\n\n- **Add an API key** in Settings and run again for the full briefing.\n- **Or continue in Claude chat:** on the Run tab, choose Continue in Claude chat to copy these results with instructions, then paste them into a Claude chat to search further and write the briefing.\n`;
+  return o;
+}
+function handoffToClaude(){
+  const c=C(),s=c.subject;const ev=c.evidence.map(e=>`${e.id} | ${e.type} | ${e.title} | ${e.url} | ${e.excerpt}`).join('\n');
+  const txt=`I'm preparing to ${isInt()?`interview with ${s.name}${s.role?` for a ${s.role} role`:''}`:`meet ${s.name}`}${s.detail?` (${s.detail})`:''}. Please research them using public sources only and write a ${isInt()?'interview briefing: who they are, what they care about at work, business signals, how I should position myself, and questions to ask':'briefing on who they are as a person, how to connect, and what to avoid'}.
+Rules: public professional information only; no home address, family, health, finances or private life; only social accounts they link to themselves; cite a source link for every claim; name products, programs or initiatives only if a source mentions them.${s.mine?`\nMy background: ${s.mine}`:''}${s.jobDesc?`\nJob description: ${s.jobDesc}`:''}
+
+Here is what free sources already found (ID | type | title | link | note):
+${ev||'Nothing matched yet.'}`;
+  copy(txt);toast('Copied. Paste it into a new Claude chat.');try{window.open('https://claude.ai/new','_blank','noopener')}catch(e){}
+}
 async function startRun(){
-  const c=C(),s=c.subject;if(!s.name.trim())return;
-  if(!getKey()){openSettings(true);return}
+  let c=C(),s=c.subject;if(!s.name.trim())return;
   if(!ackOk()){openPurpose(()=>startRun());return}
+  if(!getKey())return runFree();
   const mcp=getMcp();
   const sample=await getSample();
   if(!mcp||!sample){c.run={phases:{},log:[],error:'unavailable'};save();render();return}
   runCtl=new AbortController();
+  // a run is about one person: never carry evidence, sources or a card over from someone else
+  const nm=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,' ');
+  const had=c.evidence.length||c.dossier||c.portrait||c.ledger.length;
+  if(had&&c.runName&&nm(c.runName)!==nm(s.name)){
+    const n=blankCase();n.id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);n.subject=JSON.parse(JSON.stringify(s));
+    c.subject=c.runSubject?JSON.parse(JSON.stringify(c.runSubject)):{...s,name:c.runName};
+    store.cases[n.id]=n;store.current=n.id;c=n;s=c.subject;renderCases();
+    toast('Started a new case. Your earlier research is still in the case menu.')}
+  c.evidence=[];c.ledger=[];c.dossier='';c.portrait=null;c.qstatus={};
+  c.runName=s.name;c.runSubject=JSON.parse(JSON.stringify(s));
   c.run={phases:{},log:[],hits:[],candidates:null,started:Date.now(),done:false,running:true,session:newSession()};c.autoLog=[];save();render();
   try{await runFrom('find',mcp,sample)}catch(e){runFail(e)}
 }
@@ -1588,7 +1787,7 @@ async function extractFrom(sample,N,ctx,pages,hits,snippetsOnly,perPage,tier){
 1b. For social media posts: use only what they broadcast publicly about their work, creative pursuits and interests. Skip anything showing or naming family, children, partners, homes, places they are or go regularly, and other people tagged in posts.
 2. Extract up to ${pages.length?16:(snippetsOnly?10:20)} evidence items from this batch. At least half should be about them as a person (interests, humor, values, causes, curiosities, how they spend time, stories about themselves) rather than job duties; mine work material for the human signals inside it. Favor passages they authored or spoke (these feed language analysis) and covering at least two different contexts, about what they enjoy, how they explain things, metaphors they reach for, humor, craft, stated values, frustrations with systems or practices, collaboration, preferred formats. Skip family members, minors, home or precise locations, health, finances, religion, politics, sexuality, private relationships. Never use items from sources judged "different". Each item: url, short title, date if shown, a quote of 15 words or fewer OR a paraphrase (isQuote), provenance ("first" if they wrote/said it, "observed" if it documents their public action, "third" otherwise), label ("Stated" for first-person, "Observed" for documented behavior), type (${TYPES.join(', ')}), and what it supports in under 15 words.
 3. ${snippetsOnly?'Return an empty leads array.':'Up to 6 follow-up leads the pages explicitly tie to this person: talk titles, project names, events, publications, handles. Give a short Google-style query for each, without private-information terms.'}
-${isInt()?'3b. Business signals: also log items of type "Business signal" for company priorities, earnings themes, launches, deals, org changes, leadership moves and competitive pressure relevant to the role; label them Observed and say what each means for someone interviewing there.\n':''}4. Human signals: also log items for personal clues hidden in work material: pop-culture, sports, music or film references, jokes, analogies, side projects, causes, places they love, how they talk about colleagues. Label these Observed and say what they suggest about the person.
+${isInt()?'3b. Business signals: also log items of type "Business signal" for company priorities, earnings themes, launches, deals, org changes, leadership moves and competitive pressure relevant to the role; label them Observed and say what each means for someone interviewing there.\n3c. Perception: also log items of type "Perception" for what press, analysts, customers or employees publicly say about the company, product or team, and how peers or press publicly describe the person (introductions, awards, profiles). Say whose view it is, label it Third-party report, and keep opinions as opinions.\n':''}4. Human signals: also log items for personal clues hidden in work material: pop-culture, sports, music or film references, jokes, analogies, side projects, causes, places they love, how they talk about colleagues. Label these Observed and say what they suggest about the person.
 5b. linked_handles: social or creator accounts that a page judged "match" EXPLICITLY links to this person (a profile link or "follow me @..." on their own site, speaker bio, author page or official profile). Give platform, handle, and the page URL that links it. Never infer a handle from a name, avatar or writing style.
 5. personal_leads: up to 5 short terms naming non-work interests, teams, artists, hobbies or causes the pages tie to this person (e.g. "Allen Iverson", "trail running"), for follow-up searches.
 Reply with only JSON: {"linked_handles":[{"platform":"instagram|tiktok|facebook|x|bluesky|threads|youtube|github|linkedin|mastodon|other","handle":"...","linked_from":"url"}],"personal_leads":["..."],"sources":[{"url":"...","verdict":"...","reason":"..."}],"items":[{"url":"...","title":"...","date":"","excerpt":"...","isQuote":false,"prov":"first","label":"Stated","type":"...","supports":"..."}],"leads":[{"lead":"...","query":"...","why":"..."}]}
@@ -1627,16 +1826,17 @@ function viewRun(m){
   const lockState=running?'locking':r?.done?'locked':'';
   let seen=false;try{seen=localStorage.getItem('rapport-card-welcome')==='1'}catch(e){}
   const welcome=seen?'':`<div class="welcome" role="region" aria-label="How Rapport Card works"><button class="x" id="wx" aria-label="Dismiss">×</button>
-    <h3>Know who you're meeting, before you meet</h3>
-    <p class="wlede">Rapport Card researches a person's public professional footprint and turns it into a cited briefing you can act on.</p>
+    <h3>Research the people you’re about to meet</h3>
+    <p class="wlede">Enter a name and one detail. Rapport Card reads what the person has shared publicly and writes a briefing for your conversation, with links to the pages it used.</p>
     <ol class="wsteps">
       <li><span class="wn">1</span><div><b>Who you're meeting</b><span>Their name and one detail, like their company.</span></div></li>
       <li><span class="wn">2</span><div><b>What it's for</b><span>Getting to know them, or interviewing with them.</span></div></li>
-      <li><span class="wn">3</span><div><b>Your briefing</b><span>Who they are, how to connect, what to ask and what to avoid, every claim cited.</span></div></li>
+      <li><span class="wn">3</span><div><b>Your briefing</b><span>Who they are, how to connect, what to ask and what to avoid.</span></div></li>
     </ol>
-    <div class="wneed">${(typeof IN_CLAUDE!=='undefined'&&IN_CLAUDE)?'<b>What you need:</b> nothing to set up. Writing and analysis run on your Claude account. Inside Claude this page can’t search the web, so research comes in through a Claude chat or by hand.':(getKey()?'<b>You’re set up.</b> Your '+LLM().label+' API key is saved in this browser.':'<b>What you need:</b> an API key from Claude or OpenAI. Searches can’t run without one. Setup takes about five minutes.')}</div>
+    <div class="wneed">${(typeof IN_CLAUDE!=='undefined'&&IN_CLAUDE)?'<b>What you need:</b> nothing to set up. Writing and analysis run on your Claude account. Inside Claude this page can’t search the web, so research comes in through a Claude chat or by hand.':(getKey()?'<b>You’re set up.</b> Your '+LLM().label+' API key is saved in this browser.':'<b>No key needed to start.</b> Without one, Rapport Card searches free public sources. Add a Claude or OpenAI API key for the full briefing; setup takes about five minutes.')}</div>
     <div class="acts">${!(typeof IN_CLAUDE!=='undefined'&&IN_CLAUDE)&&!getKey()?'<button class="btn pri" id="wkey">Set up my key</button>':''}<button class="btn teal" id="wok">Got it</button></div></div>`;
   m.innerHTML=welcome+`<section class="stage ${lockState}" id="stage"><div class="lock"><i></i><i></i><i></i><i></i></div>
+  <div class="console"><div class="dradis ${running?'live':''}" id="dradis">${scopeFrame()}<div class="dstat" id="dstat"></div></div><div class="sform">
     <label class="hl" for="nm">Who are you meeting?</label>
     <input id="nm" class="big" type="text" value="${esc(s.name)}" placeholder="Full name" autocomplete="off" spellcheck="false" ${running?'disabled':''}>
     <input id="dt" class="mid" type="text" value="${esc(s.detail)}" placeholder="${s.mode==='interview'?'Their company':'One detail, like their company, role or where you met'}" autocomplete="off" ${running?'disabled':''}>
@@ -1649,14 +1849,14 @@ function viewRun(m){
       <input id="ju" class="mid full" type="url" value="${esc(s.jobUrl)}" placeholder="Link to the job posting (optional)" autocomplete="off" ${running?'disabled':''}>
       <textarea id="jd" placeholder="Or paste or type the job description (optional)" ${running?'disabled':''}>${esc(s.jobDesc)}</textarea>
       <textarea id="mn" placeholder="Your background in a few lines (optional). Used to map your experience to the role." ${running?'disabled':''}>${esc(s.mine)}</textarea></div>`:''}
-    ${NEEDKEY()&&!running?`<div class="keyreq" role="status"><span class="kdot"></span><div><b>To run searches, you need an API key from Claude or OpenAI.</b> It takes about five minutes to set up and stays in your browser.</div><div class="row"><button class="btn sm teal" id="kreqAdd">Add my key</button><button class="btn sm ghost" id="kreqHow">How to get one</button></div></div>`:''}
+    ${NEEDKEY()&&!running?`<div class="keyreq" role="status"><span class="kdot"></span><div><b>No API key: free sources only.</b> Without a key, Rapport Card searches free public sources: GitHub, research papers, Hacker News, Stack Overflow, Bluesky, Mastodon, Wikipedia, news and podcasts. <b>Add a Claude or OpenAI key for the full briefing:</b> search across the whole web, reading every page, identity checks, and the written analysis with questions to ask.</div><div class="row"><button class="btn sm teal" id="kreqAdd">Add my key</button><button class="btn sm ghost" id="kreqHow">How to get one</button></div></div>`:''}
     <div class="row">
-      ${running?`<button class="btn big" id="stopRun">Stop</button>`:(NEEDKEY()?`<button class="btn pri big" id="goKey">Add API key to run</button>`:`<button class="btn pri big" id="go" ${s.name.trim()?'':'disabled'}>${r?.done?'Run again':'Run'}</button>`)}
+      ${running?`<button class="btn big" id="stopRun">Stop</button>`:`<button class="btn pri big" id="go" ${s.name.trim()?'':'disabled'}>${NEEDKEY()?(r?.done?'Run free search again':'Run free search'):(r?.done?'Run again':'Run')}</button>`}
       <button class="btn ghost" id="more">${c._more?'Hide extra details':'Add extra details'}</button>
     </div>
     ${!r&&!running?`<div class="tip">${s.mode==='interview'?'Press Enter to run. Rapport Card researches your interviewer and their company, then writes your interview prep.':'Press Enter to run. Rapport Card searches public talks, writing, projects and interviews, then writes your dossier.'}</div>`:''}
     <div id="moreBox" class="${c._more?'':'hidden'}">${subjectGrid(s)}</div>
-  </section>
+  </div></div></section>
   <section id="runPanel"></section>`;
   const dismissW=()=>{try{localStorage.setItem('rapport-card-welcome','1')}catch(e){}m.querySelector('.welcome')?.remove()};
   m.querySelector('#wx')?.addEventListener('click',dismissW);m.querySelector('#wok')?.addEventListener('click',dismissW);
@@ -1664,7 +1864,7 @@ function viewRun(m){
   const nm=m.querySelector('#nm'),dt=m.querySelector('#dt');
   const sync=()=>{s.name=nm.value;s.detail=dt.value;save();renderCases();const g=m.querySelector('#go');if(g)g.disabled=!s.name.trim()};
   nm.oninput=dt.oninput=sync;
-  [nm,dt].forEach(el=>el.onkeydown=e=>{if(e.key==='Enter'&&s.name.trim()&&!running){NEEDKEY()?openSettings(true):startRun()}});
+  [nm,dt].forEach(el=>el.onkeydown=e=>{if(e.key==='Enter'&&s.name.trim()&&!running)startRun()});
   m.querySelector('#more').onclick=()=>{c._more=!c._more;save();render()};
   m.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{s.mode=b.dataset.mode;c.dossier&&(c._modeChanged=true);save();render()});
   [['#rl','role'],['#it','itype'],['#mn','mine'],['#ju','jobUrl'],['#jd','jobDesc']].forEach(([sel,k])=>{const el=m.querySelector(sel);if(el)el.oninput=el.onchange=()=>{s[k]=el.value;save()}});
@@ -1677,7 +1877,69 @@ function viewRun(m){
   const st=m.querySelector('#stopRun');if(st)st.onclick=()=>{st.disabled=true;st.textContent='Stopping…';stopAll()};
   paintRun();
 }
+// Wolf mark from Cache Flow (Raae's own design): faceted wolf head outline, eyes, nose and fangs, with lightning bolts.
+// Drawn in a 500x520 space and scaled to a 240x250 box.
+function wolfHead(o){o=Object.assign({c:'#9ED2FF',glow:'#5FD0FF',dim:'#2F5C9C',dark:'#071530',arcs:true},o||{});
+const OUT='M250 150 L200 140 L118 18 L98 172 L38 160 L74 214 L12 242 L70 272 L24 326 L92 322 L64 392 L142 372 L150 436 L206 448 L250 505 L294 448 L350 436 L358 372 L436 392 L408 322 L476 326 L430 272 L488 242 L426 214 L462 160 L402 172 L382 18 L300 140 L250 150 Z';
+const FAC='M130 62 L172 150 M370 62 L328 150 M200 140 L214 248 M300 140 L286 248 M250 150 L250 226 M104 212 L214 248 L250 226 M396 212 L286 248 L250 226 M98 172 L140 238 M402 172 L360 238 M70 272 L168 272 M430 272 L332 272 M92 322 L220 334 M408 322 L280 334 M142 372 L222 402 M358 372 L278 402 M214 248 L222 402 M286 248 L278 402 M222 402 L206 448 M278 402 L294 448';
+return `<g class="wolf" transform="scale(.48)" fill="none" stroke-linejoin="miter" stroke-linecap="round">
+
+ <path d="${OUT}" fill="${o.dark}" stroke="${o.c}" stroke-width="4.5"/>
+ <polygon points="200,140 250,92 300,140 250,154" fill="${o.dim}" opacity=".55"/>
+ <path d="${FAC}" stroke="${o.dim}" stroke-width="3"/>
+ <g class="visor" fill="${o.glow}"><path d="M140 240 L214 262 L170 272 Z"/><path d="M360 240 L286 262 L330 272 Z"/></g>
+ <g fill="#EAF6FF"><path d="M226 392 L274 392 L250 420 Z"/><path d="M214 418 L224 456 L232 424 Z"/><path d="M286 418 L276 456 L268 424 Z"/></g>
+ ${o.arcs?`<g class="arcs" stroke="${o.glow}" stroke-width="9" stroke-linejoin="round">
+  <polyline points="140,248 102,266 124,276 72,304 94,310 34,352"/><polyline points="360,248 398,266 376,276 428,304 406,310 466,352"/>
+  <polyline points="146,236 116,198 138,192 102,146 124,140 94,84"/><polyline points="354,236 384,198 362,192 398,146 376,140 406,84"/><g stroke="#FFFFFF" stroke-width="3"><polyline points="140,248 102,266 124,276 72,304 94,310 34,352"/><polyline points="360,248 398,266 376,276 428,304 406,310 466,352"/><polyline points="146,236 116,198 138,192 102,146 124,140 94,84"/><polyline points="354,236 384,198 362,192 398,146 376,140 406,84"/></g></g>`:''}
+</g>`}
+function wolfBust(o){return wolfHead(o)}
+/* contact scope: every search result is a contact in its category's sector; pages read glow, sources behind evidence get a lock */
+const SCOPE={cx:200,cy:200,R:150};
+const SHORTCAT={identity:'Identity',events:'Talks',writing:'Writing',media:'Media',code:'Projects',press:'Press',community:'Community',history:'History',company:'Company',social:'Social',role:'Role',business:'Business'};
+const hsh=s=>{let x=2166136261;for(const ch of String(s))x=Math.imul(x^ch.charCodeAt(0),16777619)>>>0;return x};
+const polar=(a,r)=>[SCOPE.cx+r*Math.cos(a),SCOPE.cy+r*Math.sin(a)];
+function scopeFrame(){
+  const {cx,cy,R}=SCOPE,n=CATS.length,span=2*Math.PI/n,f=v=>v.toFixed(1);
+  let t='';
+  for(let i=0;i<n;i++){const a=-Math.PI/2+i*span,[x,y]=polar(a,R);t+=`<line x1="${cx}" y1="${cy}" x2="${f(x)}" y2="${f(y)}" class="dsl"/>`;
+    const am=a+span/2,[lx,ly]=polar(am,R+24);t+=`<text x="${f(lx)}" y="${f(ly)}" class="dlab" text-anchor="middle" dominant-baseline="middle">${SHORTCAT[CATS[i][0]]||CATS[i][1].split(/[ ,&]/)[0]}</text>`}
+  for(let d=0;d<360;d+=6){const a=d*Math.PI/180,big=d%30===0,[x1,y1]=polar(a,R+2),[x2,y2]=polar(a,R+(big?11:6));t+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" class="${big?'dtk b':'dtk'}"/>`}
+  const sw=0.9,[wx,wy]=polar(-sw,R),[ex,ey]=polar(0,R);
+  return `<svg viewBox="0 0 400 400" class="dscope" role="img" aria-label="Contact scope: search results by category">
+  <defs><radialGradient id="dbg"><stop offset="0" stop-color="#0F2C5A"/><stop offset="1" stop-color="#050F24"/></radialGradient>
+  <linearGradient id="dsw" gradientUnits="userSpaceOnUse" x1="${f(wx)}" y1="${f(wy)}" x2="${f(ex)}" y2="${f(ey)}"><stop offset="0" stop-color="#5FD0FF" stop-opacity="0"/><stop offset="1" stop-color="#5FD0FF" stop-opacity=".34"/></linearGradient>
+  <filter id="dgl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <clipPath id="dcl"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath></defs>
+  <circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#dbg)" class="dedge"/>
+  <g clip-path="url(#dcl)"><g id="dsect"></g>
+    ${[.25,.5,.75].map(k=>`<circle cx="${cx}" cy="${cy}" r="${R*k}" class="dring"/>`).join('')}${t.split('<text')[0].includes('dsl')?'':''}
+    <g class="sweep"><path d="M${cx} ${cy} L${f(wx)} ${f(wy)} A${R} ${R} 0 0 1 ${f(ex)} ${f(ey)} Z" fill="url(#dsw)"/><line x1="${cx}" y1="${cy}" x2="${f(ex)}" y2="${f(ey)}" class="dbeam" filter="url(#dgl)"/></g>
+    <g id="dblips"></g></g>
+  ${t}
+  <circle cx="${cx}" cy="${cy}" r="${R*.3}" fill="#06122A" opacity=".55"/><g transform="translate(${cx-74} ${cy-82}) scale(.62)" filter="url(#dgl)">${wolfBust({fill:'#081733'})}</g>
+  </svg>`;
+}
+function paintScope(){
+  const el=document.getElementById('dradis');if(!el)return;
+  const c=C(),r=c.run,{R}=SCOPE,n=CATS.length,span=2*Math.PI/n,f=v=>v.toFixed(1);
+  el.classList.toggle('live',!!r?.running);
+  const qs=allQueries();let sect='';
+  CATS.forEach(([k],i)=>{const inCat=qs.filter(q=>q.cat===k&&!q.blocked);const d=inCat.filter(q=>(c.qstatus[q.id]?.s||'todo')!=='todo').length;
+    const hitsIn=(r?.hits||[]).filter(x=>x.cat===k).length;const lvl=Math.min(1,(inCat.length?d/inCat.length:0)*.6+Math.min(hitsIn,12)/30);if(!lvl)return;
+    const a0=-Math.PI/2+i*span,a1=a0+span,[x0,y0]=polar(a0,R),[x1,y1]=polar(a1,R);
+    sect+=`<path d="M${SCOPE.cx} ${SCOPE.cy} L${f(x0)} ${f(y0)} A${R} ${R} 0 0 1 ${f(x1)} ${f(y1)} Z" fill="rgba(95,208,255,${(.03+lvl*.11).toFixed(3)})"/>`});
+  const read=new Set((r?.pages||[]).filter(p=>!p.fromSnippet).map(p=>p.url)),evU=new Set(c.evidence.map(e=>e.url).filter(Boolean));
+  const ci=Object.fromEntries(CATS.map(([k],i)=>[k,i]));
+  let bl='';for(const x of (r?.hits||[]).slice(0,160)){if(!x.url)continue;const hv=hsh(x.url);const i=ci[x.cat]??(hv%n);
+    const a=-Math.PI/2+i*span+span*(.12+.76*((hv&1023)/1023)),rad=R*(.34+.62*(((hv>>>10)&1023)/1023)),[bx,by]=polar(a,rad);
+    if(evU.has(x.url))bl+=`<g class="bk"><circle cx="${f(bx)}" cy="${f(by)}" r="3.6"/><path d="M${f(bx-8)} ${f(by-4)} v-4 h4 M${f(bx+4)} ${f(by-8)} h4 v4 M${f(bx-8)} ${f(by+4)} v4 h4 M${f(bx+4)} ${f(by+8)} h4 v-4"/></g>`;
+    else bl+=`<circle cx="${f(bx)}" cy="${f(by)}" r="${read.has(x.url)?3.2:2.2}" class="${read.has(x.url)?'br':'bd'}"/>`}
+  const s1=el.querySelector('#dsect'),s2=el.querySelector('#dblips');if(s1)s1.innerHTML=sect;if(s2)s2.innerHTML=bl;
+  const st=el.querySelector('#dstat');if(st){const hits=(r?.hits||[]).length;st.innerHTML=`<div><b>${hits}</b><span>Contacts</span></div><div><b>${read.size}</b><span>Pages read</span></div><div><b>${c.evidence.length}</b><span>Evidence</span></div>`}
+}
 function paintRun(){
+  paintScope();
   const box=document.getElementById('runPanel');if(!box||tab!=='run')return;
   const c=C(),r=c.run;
   if(!r){box.innerHTML='';return}
@@ -1693,13 +1955,14 @@ function paintRun(){
     <div><div class="colh">Pipeline</div>
       <ol class="phases">${PHASES.map(([k,l])=>`<li class="ph-${r.phases[k]||'todo'}"><span>${l}</span><em>${({active:'working',done:'done',waiting:'needs you',stopped:'stopped'})[r.phases[k]]||''}</em></li>`).join('')}</ol>
     </div>
-    <div><div class="colh" style="text-align:center">Source coverage</div><div class="scope-run">${reticle(cov,{catFilter:'none'})}</div></div>
     <div><div class="colh">Live feed</div>
       <div class="feed" aria-live="polite">${r.log.slice(-9).map(l=>`<div class="${l.kind}">${esc(l.msg)}</div>`).join('')}</div>
-      ${r.done?`<div class="done-actions"><button class="btn pri" data-goto="dossier">Open dossier</button><button class="btn teal" data-goto="evidence">${c.evidence.length} evidence items</button><button class="btn teal" data-goto="identity">Sources</button></div>`:''}
+      ${r.done&&r.free?`<div class="keyreq" role="status" style="margin-top:12px"><span class="kdot"></span><div><b>Free sources found ${(r.hits||[]).length} results.</b> Add a Claude or OpenAI API key for the full briefing: whole-web search, page reading, identity checks and analysis.</div><div class="row"><button class="btn sm teal" id="kreqAdd2">Add my key</button><button class="btn sm ghost" id="handoff">Continue in Claude chat</button></div></div>`:''}
+      ${r.done?`<div class="done-actions"><button class="btn pri" data-goto="dossier">${r.free?'Open source digest':'Open dossier'}</button><button class="btn teal" data-goto="evidence">${c.evidence.length} evidence items</button><button class="btn teal" data-goto="identity">Sources</button></div>`:''}
       ${r.error==='other'||(r.stopped&&!r.running&&!r.done)?`<div class="done-actions"><button class="btn pri" id="resume">${r.stopped?'Resume from here':'Try again from here'}</button></div>`:''}
     </div></div>`;
   const stg=document.getElementById('stage');if(stg){stg.classList.toggle('locking',!!r.running);stg.classList.toggle('locked',!!r.done&&!r.running)}
+  box.querySelector('#kreqAdd2')?.addEventListener('click',()=>openSettings(true));box.querySelector('#handoff')?.addEventListener('click',handoffToClaude);
   box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>choose(+b.dataset.c,true));
   box.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>{tab=b.dataset.goto;render();window.scrollTo(0,0)});
   const rs=box.querySelector('#resume');if(rs)rs.onclick=async()=>{r.stopped=false;const k=PHASES.find(([k])=>r.phases[k]==='stopped'||r.phases[k]==='active')?.[0]||'find';const mcp=getMcp(),sample=await getSample();runCtl=new AbortController();try{await runFrom(k,mcp,sample)}catch(e){runFail(e)}};
@@ -1748,25 +2011,43 @@ function portraitSVG(p){
   const limb=(pts,col,w=13)=>{const d='M'+pts.map(q=>q.join(' ')).join(' L');return `<path d="${d}" fill="none" stroke="${K}" stroke-width="${w+5}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`};
   const joint=(x,y)=>`<circle cx="${x}" cy="${y}" r="4.2" fill="${K}" opacity=".55"/>`;
   const emblem=props[0]?ic(props[0].icon,94,165,.42,K):'';
+  // each card gets its own stance, helmet and build: from the model when given, otherwise from a hash of the card
+  let hs=0;for(const ch of String(p.archetype||'')+String(p.tagline||''))hs=(hs*31+ch.charCodeAt(0))>>>0;
+  const pick=(v,list,salt)=>list.includes(v)?v:list[(hs>>>salt)%list.length];
+  const pose=pick(p.pose,['wave','think','power','point','cheer','build'],0),helm=pick(p.helmet,['visor','crest','ears','antenna','halo','goggles'],3),bld=pick(p.build,['lean','sturdy','compact'],6);
+  const ARMS={wave:[[[72,158],[58,192],[52,226]],[51,231],[[136,158],[154,182],[160,148]],[161,142]],
+    think:[[[72,158],[58,192],[52,226]],[51,231],[[136,158],[152,192],[120,146]],[116,144]],
+    power:[[[72,158],[54,186],[80,206]],[82,208],[[136,158],[154,186],[128,206]],[126,208]],
+    point:[[[72,158],[58,192],[52,226]],[51,231],[[136,158],[164,162],[178,138]],[180,134]],
+    cheer:[[[72,158],[54,128],[50,98]],[49,94],[[136,158],[154,128],[158,98]],[159,94]],
+    build:[[[72,158],[58,192],[52,226]],[51,231],[[136,158],[152,196],[130,206]],[128,207]]}[pose];
+  const tool=pose==='build'&&props[1]?ic(props[1].icon,118,190,.5,Cc):'';
+  const sx={lean:.88,sturdy:1.14,compact:1}[bld],sy=bld==='compact'?.92:1;
+  const visorEl=helm==='goggles'?`<circle cx="95" cy="120" r="8.5" fill="${K}" stroke="${Cc}" stroke-width="2.5"/><circle cx="113" cy="120" r="8.5" fill="${K}" stroke="${Cc}" stroke-width="2.5"/><path d="M103.5 120 h1" stroke="${Cc}" stroke-width="3"/>`
+    :`<path d="M85 114 Q104 106 123 114 L123 126 Q104 132 85 126 Z" fill="${K}"/><path d="M89 116 Q100 112 108 113" fill="none" stroke="${B}" stroke-width="3" stroke-linecap="round"/>`;
+  const topEl={visor:`<path d="M104 92 L104 84" stroke="${K}" stroke-width="3"/><circle cx="104" cy="82" r="3.5" fill="${Cc}" stroke="${K}" stroke-width="2"/>`,
+    crest:`<path d="M94 96 Q104 62 116 96 Z" fill="${Cc}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>`,
+    ears:`<path d="M82 108 L83 76 L100 93 Z" fill="${D}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M126 108 L125 76 L108 93 Z" fill="${D}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M86 98 L86 84 L94 92" fill="none" stroke="${Cc}" stroke-width="2"/><path d="M122 98 L122 84 L114 92" fill="none" stroke="${Cc}" stroke-width="2"/>`,
+    antenna:`<path d="M94 94 L88 72 M114 94 L120 72" stroke="${K}" stroke-width="3"/><circle cx="88" cy="70" r="4" fill="${Cc}" stroke="${K}" stroke-width="2"/><circle cx="120" cy="70" r="4" fill="${Cc}" stroke="${K}" stroke-width="2"/>`,
+    halo:`<ellipse cx="104" cy="80" rx="20" ry="5.5" fill="none" stroke="${Cc}" stroke-width="3.5"/>`,
+    goggles:`<path d="M80 112 Q104 104 128 112" fill="none" stroke="${K}" stroke-width="4"/>`}[helm];
   const figure=`<g>
     <ellipse cx="104" cy="312" rx="46" ry="8" fill="${K}" opacity=".35"/>
     <rect x="62" y="300" width="84" height="10" rx="5" fill="${D}" stroke="${K}" stroke-width="3"/>
     ${limb([[95,222],[90,260],[86,294]],D,15)}${limb([[113,222],[121,260],[126,294]],D,15)}
     <rect x="72" y="286" width="26" height="13" rx="5" fill="${K}"/><rect x="114" y="286" width="26" height="13" rx="5" fill="${K}"/>
     ${joint(90,260)}${joint(121,260)}
-    ${limb([[72,158],[58,192],[52,226]],A,13)}${limb([[136,158],[154,182],[160,148]],A,13)}
-    <circle cx="51" cy="231" r="7.5" fill="${Cc}" stroke="${K}" stroke-width="3"/><circle cx="161" cy="142" r="8" fill="${Cc}" stroke="${K}" stroke-width="3"/>
-    ${joint(58,192)}${joint(154,182)}
-    <path d="M70 152 Q104 140 138 152 L128 214 Q104 222 80 214 Z" fill="${A}" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/>
+    ${limb(ARMS[0],A,13)}${limb(ARMS[2],A,13)}
+    <circle cx="${ARMS[1][0]}" cy="${ARMS[1][1]}" r="7.5" fill="${Cc}" stroke="${K}" stroke-width="3"/><circle cx="${ARMS[3][0]}" cy="${ARMS[3][1]}" r="8" fill="${Cc}" stroke="${K}" stroke-width="3"/>
+    ${joint(...ARMS[0][1])}${joint(...ARMS[2][1])}${tool}
+    <g transform="translate(104 150) scale(${sx} ${sy}) translate(-104 -150)"><path d="M70 152 Q104 140 138 152 L128 214 Q104 222 80 214 Z" fill="${A}" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/>
     <path d="M84 160 Q104 152 124 160 L118 198 Q104 204 90 198 Z" fill="${B}" stroke="${K}" stroke-width="2.5" opacity=".95"/>
     ${emblem}
-    <rect x="78" y="210" width="52" height="13" rx="3" fill="${K}"/><rect x="97" y="211" width="14" height="11" rx="2" fill="${Cc}"/>
+    <rect x="78" y="210" width="52" height="13" rx="3" fill="${K}"/><rect x="97" y="211" width="14" height="11" rx="2" fill="${Cc}"/></g>
     <ellipse cx="66" cy="156" rx="13" ry="10" fill="${D}" stroke="${K}" stroke-width="3"/><ellipse cx="142" cy="156" rx="13" ry="10" fill="${D}" stroke="${K}" stroke-width="3"/>
     <rect x="97" y="138" width="14" height="12" fill="${Cc}" stroke="${K}" stroke-width="3"/>
-    <path d="M80 118 Q80 92 104 92 Q128 92 128 118 L128 128 Q128 142 104 142 Q80 142 80 128 Z" fill="${D}" stroke="${K}" stroke-width="3.5"/>
-    <path d="M85 114 Q104 106 123 114 L123 126 Q104 132 85 126 Z" fill="${K}"/>
-    <path d="M89 116 Q100 112 108 113" fill="none" stroke="${B}" stroke-width="3" stroke-linecap="round"/>
-    <path d="M104 92 L104 84" stroke="${K}" stroke-width="3"/><circle cx="104" cy="82" r="3.5" fill="${Cc}" stroke="${K}" stroke-width="2"/>
+    ${helm==='ears'?topEl:''}<path d="M80 118 Q80 92 104 92 Q128 92 128 118 L128 128 Q128 142 104 142 Q80 142 80 128 Z" fill="${D}" stroke="${K}" stroke-width="3.5"/>
+    ${visorEl}${helm==='ears'?'':topEl}
   </g>`;
   const slots=props.map((x,i)=>{const y=96+i*58;return `<g><rect x="188" y="${y}" width="80" height="50" rx="10" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>${ic(x.icon,208,y+5,1,[A,B,Cc][(i+1)%3])}</g>`}).join('');
   return `<svg viewBox="0 0 300 450" class="p90" role="img" aria-label="Action figure card: ${esc(arche)}">
@@ -1812,7 +2093,7 @@ function portraitHtml(c){
 }
 async function drawPortrait(){
   const c=C(),st=document.getElementById('pstat');const sample=await getSample();
-  if(!sample){if(st)st.textContent='Claude is not available in this view.';return}
+  if(!sample){if(NEEDKEY()){openSettings(true);return}if(st)st.textContent='Claude is not available in this view.';return}
   if(!c.evidence.length){if(st)st.textContent='Run first so there is evidence to draw from.';return}
   if(st)st.textContent='Sketching…';document.getElementById('pbox')?.classList.add('busy');
   const {ev}=caseDigest(60);
@@ -1825,10 +2106,13 @@ Return only JSON:
  "tagline":"catchphrase in their spirit, 9 words max; if it quotes them it must be 9 words or fewer",
  "self_line":"one sentence: how they'd introduce themselves at a backyard party, leading with life not job",
  "self_line_cite":"E#",
- "props (describe the PERSON, never a job title or team name: use non-work interests first, then human signals like humor or pop-culture references; at most one craft item, phrased as a personal trait e.g. \"tinkers with hardware for fun\")":[{"icon":"one of ${Object.keys(ICONS).join('|')}","label":"2-4 words","cite":"E#"}],  (3 or 4, from their real interests or craft)
+ "props":[{"icon":"one of ${Object.keys(ICONS).join('|')}","label":"2-4 words","cite":"E#"}],  (3 or 4. Describe the PERSON, never a job title or team name: non-work interests first, then human signals like humor or pop-culture references; at most one craft item, phrased as a personal trait such as "tinkers with hardware for fun")
  "powers":[{"name":"2-3 words","detail":"under 12 words","cite":"E#"}],  (exactly 3 personal strengths of character, humor or care, shown in how they treat people or play, not job skills)
  "kryptonite":[{"text":"an evidenced pet peeve, frustration or conversational style that turns them off, under 14 words","why":"what they've said or shown that explains it, under 22 words","sign":"how you'd notice in conversation that you've hit it, under 16 words","instead":"the better move, under 14 words, optionally with a short example line","cite":"E#"}],  (2 or 3; only what the evidence supports; this teaches the reader what to avoid, never how to get around the person's guard)
  "palette":"arcade|grunge|mall|skate",
+ "pose":"wave|think|power|point|cheer|build (the stance that best fits how they show up)",
+ "helmet":"visor|crest|ears|antenna|halo|goggles (a fun read on their style)",
+ "build":"lean|sturdy|compact",
  "use":"one sentence: how knowing their self-image helps you connect, concrete"}
 
 EVIDENCE:

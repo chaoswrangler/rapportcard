@@ -13,7 +13,11 @@ Both include a character card: a collectible action figure of how the person see
 
 ## How it works
 
-Everything runs in the visitor's browser. Each visitor picks a provider in **Settings** and adds their own API key:
+Everything runs in the visitor's browser.
+
+**No key:** Rapport Card searches free public sources straight from the browser (GitHub, OpenAlex research papers, Hacker News, Stack Overflow, Bluesky, Mastodon, Wikipedia, GDELT news and Apple Podcasts), keeps results that match the name and the detail given, and writes a source digest with links for searching further. It can copy everything into a Claude chat to finish the research there.
+
+**With a key**, for the full briefing, each visitor picks a provider in **Settings** and adds their own API key:
 
 - **Claude** (Anthropic): key sent only to `api.anthropic.com`. Uses Claude's built-in web search and web fetch tools. Web search must be enabled for the organization in the Claude Console.
 - **OpenAI**: key sent only to `api.openai.com`. Uses the Responses API with OpenAI's hosted web search, which also opens pages. Page text comes back close to the original rather than word for word.
