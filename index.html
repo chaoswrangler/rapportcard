@@ -572,7 +572,7 @@ input[type=password]:focus{border-bottom-color:var(--amber)}
 .brandrow{display:flex;align-items:center;min-width:0}
 .dstat b#dcost{font-size:20px;white-space:nowrap}
 @media (max-width:560px){.brandrow .brand{display:none}.brandrow{margin-right:0}.cmd{grid-template-columns:44px minmax(0,1fr)!important}.homewolf{width:36px;height:36px;min-width:36px;margin:0}.casebox{justify-self:end;min-width:0}}
-@media (max-width:760px){.casebox{min-width:0;width:100%;justify-self:stretch!important;justify-content:flex-end;overflow:hidden}.casebox select{flex:1 1 70px;min-width:0;width:auto!important;max-width:170px}#setBtn{flex:none;font-size:11px;padding:4px 8px}}
+@media (max-width:760px){.casebox{min-width:0;width:100%;justify-self:stretch!important;justify-content:flex-end;overflow:visible}.casebox select{flex:1 1 70px;min-width:0;width:auto!important;max-width:170px}#setBtn{flex:none;font-size:11px;padding:4px 8px}}
 @media (max-width:680px){.brandrow .brand{display:none}.cmd{grid-template-columns:44px minmax(0,1fr)!important}.homewolf{width:36px;height:36px;min-width:36px;margin:0}}
 @media (max-width:420px){#setBtn{font-size:10px;letter-spacing:.3px}}
 .plats{display:flex;flex-wrap:wrap;gap:8px}
@@ -598,6 +598,7 @@ input[type=password]:focus{border-bottom-color:var(--amber)}
 .sform .keyreq{display:grid!important;grid-template-columns:14px minmax(0,1fr);gap:8px 12px;align-items:start;text-align:left}
 .sform .keyreq .kdot{margin-top:7px}
 .sform .keyreq .row{grid-column:2;justify-content:flex-start;flex-wrap:wrap}
+@media (max-width:760px){.casebox .menu{position:fixed;right:10px;left:auto;top:58px;z-index:80;width:min(300px,calc(100vw - 20px));background:#081530;box-shadow:0 12px 40px rgba(0,0,0,.6)}}
 </style>
 </head>
 <body>
@@ -1640,7 +1641,7 @@ const STEP_INFO={
   extract:['Step 5 of 7: Extracting evidence','Pulling cited facts, quotes and human details from the pages in parallel batches. About a minute.'],
   leads:['Step 6 of 7: Deep dive','Following the best leads: their own sites, accounts they link to themselves, and talks or projects mentioned elsewhere.'],
   write:['Step 7 of 7: Writing the briefing','Writing from the evidence. The text streams in on the Dossier tab, then the character card is drawn. About a minute.']};
-const FREE_STEP={find:['Step 1 of 3: Searching free sources','About 30 free sources in three rounds: by name (Wikidata, GitHub, research and book databases, talks, podcasts, Bluesky, Mastodon, news), then accounts they link to themselves, then their company. Usually 1 to 2 minutes.'],
+const FREE_STEP={find:['Step 1 of 3: Searching free sources','About 50 free sources in three rounds: by name (Wikidata, GitHub, research and book databases, talks, podcasts, Bluesky, Mastodon, news), then accounts they link to themselves, then their company. Usually 1 to 2 minutes.'],
   resolve:['Step 2 of 3: Matching results','Keeping results that match the name and your detail; name-only matches go to a list for you to check.'],
   write:['Step 3 of 3: Building the source digest','Grouping what was found, with links to search further.']};
 function announce(k){const r=C().run;if(!r)return;const info=(r.free?FREE_STEP:STEP_INFO)[k];if(!info)return;r.now={k,title:info[0],detail:info[1],at:Date.now()};r.log.push({msg:`${info[0]}. ${info[1]}`,kind:'step',t:Date.now()});if(r.log.length>80)r.log.shift()}
@@ -1760,7 +1761,8 @@ async function jget(url,ms=14000){
 function jsonp(url,ms=14000){return new Promise(res=>{const cb='rcj'+Math.random().toString(36).slice(2);const s=document.createElement('script');let ok=false;
   const done=v=>{if(ok)return;ok=true;try{delete window[cb]}catch(e){}s.remove();res(v)};window[cb]=done;s.src=url+'&callback='+cb;s.onerror=()=>done(null);setTimeout(()=>done(null),ms);document.head.appendChild(s)})}
 const strip=x=>String(x||'').replace(/<[^>]+>/g,' ').replace(/&[a-z#0-9]+;/gi,' ').replace(/\s+/g,' ').trim();
-function freeAnchors(s){return [s.detail,s.orgs,s.role,s.pastOrgs,s.handles,s.interests].flatMap(x=>list(x)).map(x=>x.toLowerCase()).filter(x=>x.length>2)}
+let freeAliases=[];
+function freeAnchors(s){return [...[s.detail,s.orgs,s.role,s.pastOrgs,s.handles,s.interests].flatMap(x=>list(x)).map(x=>x.toLowerCase()).filter(x=>x.length>2),...freeAliases]}
 const freeTH=s=>freeAnchors(s).length?5:3;
 function freeScore(text,s){const t=String(text||'').toLowerCase();const N=s.name.trim().toLowerCase().replace(/\s+/g,' ');const parts=N.split(' ');const first=parts[0],last=parts[parts.length-1];
   let sc=0;if(t.includes(N)||list(s.variants).some(v=>v&&t.includes(v.toLowerCase())))sc+=3;else if(parts.length>1&&t.includes(last)&&t.includes(first))sc+=2;
@@ -1999,12 +2001,39 @@ const COMPANY_SOURCES_3=[
 ];
 // optional general web search through the user's own SearXNG instance (JSON output enabled)
 async function searxRound(s,N,ctx,runSrc){const base=String(store.settings?.searx||'').trim().replace(/\/+$/,'');if(!base)return;
-  const qs=allQueries().filter(q=>!q.blocked&&!/site:/.test(q.text)).slice(0,14);rlog(`Web search through your SearXNG: ${qs.length} searches`,'step');
+  const an=list(s.orgs)[0]||s.detail||'';const extra=[`"${N}" site:linkedin.com/in`,an&&`"${N}" "${an}" (team OR about OR bio OR staff)`,an&&`"${N}" "${an}" filetype:pdf`,`"${N}" (volunteer OR organizer OR mentor OR coach OR board)${an?` "${an}"`:''}`,...list(s.interests).slice(0,2).map(i=>`"${N}" "${i}"`)].filter(Boolean).filter(q=>!lint(q)).map(t=>({text:t,cat:'community'}));
+  const qs=[...allQueries().filter(q=>!q.blocked&&!/site:/.test(q.text)).slice(0,14),...extra];rlog(`Web search through your SearXNG: ${qs.length} searches`,'step');
   let got=0,okQ=0;const before=ctx.quiet;ctx.quiet=true;
   await pool(qs,3,q=>runSrc([`Web: ${CATS.find(c=>c[0]===q.cat)?.[1]||q.cat}`,async()=>{const r=await jget(`${base}/search?q=${E(q.text)}&format=json`,18000);if(r)okQ++;got+=(r?.results||[]).length;
     return (r?.results||[]).slice(0,8).filter(x=>!blockedUrl(x.url)).map(x=>({cat:q.cat==='company'?'company':q.cat==='identity'?'identity':q.cat,type:'Other',url:x.url,title:x.title,text:strip(x.content||x.title).slice(0,300),date:String(x.publishedDate||'').slice(0,10),sc:freeScore(`${x.title} ${x.content||''} ${x.url}`,s),company:q.cat==='company'}))}]));ctx.quiet=before;rlog(okQ?`Web search: ${got} results from ${okQ} of ${qs.length} searches`:'Web search: your SearXNG address didn’t answer. Check that JSON output and browser access are turned on.',okQ?'ok':'warn')}
 // which anchor tied a result to the person, for the evidence ledger
 function freeWhy(x,s){const t=`${x.title} ${x.text} ${x.why||''}`.toLowerCase();const hit=freeAnchors(s).filter(a=>t.includes(a));if(x.linked)return x.why||'an account or site they link to themselves';if(hit.length)return `name and "${hit.slice(0,2).join('", "')}"`;if(freeAnchors(s).length&&x.sc>=freeTH(s))return `their ${x.src} profile, which matches your detail`;return 'name only'}
+
+/* ---------- free sources, part 4 ---------- */
+const FREE_SOURCES_4=[
+ ['DataCite',async(s,N)=>{const r=await jget(`https://api.datacite.org/dois?query=${E(`creators.name:"${N.split(' ').slice(-1)[0]}, ${N.split(' ').slice(0,-1).join(' ')}" OR creators.name:"${N}"`)}&page[size]=10`);
+   return (r?.data||[]).map(d=>{const a=d.attributes||{};const aff=(a.creators||[]).flatMap(c=>(c.affiliation||[]).map(x=>x.name||x)).join(' ');const t=(a.titles||[{}])[0].title||'';
+     return{cat:'code',type:'Code / project',url:a.url||`https://doi.org/${a.doi}`,title:`${t} (${a.types?.resourceTypeGeneral||'record'})`,text:`${t}. ${a.publisher||''} ${a.publicationYear||''}`,date:String(a.publicationYear||''),sc:freeScore(`${(a.creators||[]).map(c=>c.name).join(' ')} ${aff} ${t}`,s),why:aff}})}],
+ ['Figshare',async(s,N)=>{const r=await jpost('https://api.figshare.com/v2/articles/search',{search_for:`:author: "${N}"`,page_size:10});
+   return (Array.isArray(r)?r:[]).map(x=>({cat:'code',type:'Code / project',url:x.url_public_html||x.url,title:`${x.title} (Figshare)`,text:x.title,date:String(x.published_date||'').slice(0,10),sc:freeScore(`${N} ${x.title}`,s)-1}))}],
+ ['OpenReview',async(s,N)=>{const r=await jget(`https://api2.openreview.net/profiles/search?fullname=${E(N)}&limit=5`);
+   return (r?.profiles||[]).map(p=>{const hist=(p.content?.history||[]).map(h=>`${h.position||''} ${h.institution?.name||''}`).join('; ');return{cat:'code',type:'Profile / bio',url:`https://openreview.net/profile?id=${E(p.id)}`,title:`OpenReview: ${(p.content?.names||[{}])[0].fullname||N}`,text:hist||'Research profile',sc:freeScore(`${(p.content?.names||[]).map(n=>n.fullname).join(' ')} ${hist}`,s),profile:true,why:hist}})}],
+ ['UKRI research',async(s,N)=>{const t=await tget(`https://gtr.ukri.org/gtr/api/persons.json?q=${E(N)}&s=5`);let j=null;try{j=JSON.parse(t)}catch(e){}
+   return (j?.person||[]).map(p=>({cat:'code',type:'Profile / bio',url:`https://gtr.ukri.org/person/${p.id}`,title:`UKRI researcher: ${p.firstName} ${p.surname}`,text:`UK-funded research profile${p.orcidId?`, ORCID ${p.orcidId}`:''}`,sc:freeScore(`${p.firstName} ${p.surname}`,s),profile:true}))}],
+ ['ClinicalTrials.gov',async(s,N)=>{const r=await jget(`https://clinicaltrials.gov/api/v2/studies?query.term=${E(`"${N}"`)}&pageSize=8&fields=NCTId,BriefTitle,OverallOfficial,LeadSponsorName,StartDate`);
+   return (r?.studies||[]).map(x=>{const p=x.protocolSection||{};const off=(p.contactsLocationsModule?.overallOfficials||[]).map(o=>`${o.name} ${o.affiliation||''}`).join('; ');const id=p.identificationModule?.nctId;
+     return{cat:'code',type:'Code / project',url:`https://clinicaltrials.gov/study/${id}`,title:`Study: ${p.identificationModule?.briefTitle||id}`,text:`${p.identificationModule?.briefTitle||''}. Sponsor: ${p.sponsorCollaboratorsModule?.leadSponsor?.name||''}`,date:p.statusModule?.startDateStruct?.date||'',sc:freeScore(`${off} ${p.sponsorCollaboratorsModule?.leadSponsor?.name||''}`,s),why:off}})}],
+ ['Library of Congress',async(s,N)=>{const r=await jget(`https://www.loc.gov/search/?q=${E(`"${N}"`)}&fo=json&c=8`);
+   return (r?.results||[]).filter(x=>x.title).map(x=>({cat:'writing',type:'Writing',url:x.url||x.id,title:`${x.title} (Library of Congress)`,text:`${x.title}${x.date?` (${x.date})`:''}. ${[].concat(x.description||'').join(' ').slice(0,200)}`,date:String(x.date||''),sc:freeScore(`${[].concat(x.contributor||[]).join(' ')} ${x.title} ${[].concat(x.description||'').join(' ')}`,s)}))}],
+];
+const COMPANY_SOURCES_4=[
+ ['Nonprofit filings (ProPublica)',async(s,N,ctx)=>{const r=await jget(`https://projects.propublica.org/nonprofits/api/v2/search.json?q=${E(ctx.co)}`);const o=(r?.organizations||[])[0];if(!o)return[];
+   return [{cat:'company',type:'Business signal',url:`https://projects.propublica.org/nonprofits/organizations/${o.ein}`,title:`${o.name}: nonprofit profile`,text:`${o.name}${o.ntee_code?`, category ${o.ntee_code}`:''}${o.state?`, ${o.state}`:''}. Public tax filings show revenue, programs and leadership for the organization.`,sc:9,company:true}]}],
+];
+// ROR: add an institution's known aliases and acronyms to the detail, so "MIT" also matches "Massachusetts Institute of Technology"
+async function rorAliases(s){const a=freeAnchors(s)[0];if(!a||!/univ|college|institut|lab|school|hospital|center|centre|academy|\b[A-Z]{2,6}\b/i.test(s.detail||s.orgs||''))return[];
+  const r=await jget(`https://api.ror.org/v2/organizations?query=${E(s.detail||s.orgs)}`);const o=(r?.items||[])[0];if(!o)return[];
+  return [...new Set((o.names||[]).map(n=>n.value.toLowerCase()).filter(x=>x.length>2&&x!==a))].slice(0,6)}
 
 async function runFree(){
   let c=C(),s=c.subject;runCtl=new AbortController();
@@ -2016,11 +2045,12 @@ async function runFree(){
   const N=s.name.trim(),co=(list(s.orgs)[0]||s.detail||'').trim();const ctx={co:isInt()||co?co:'',linked:[],handles:{},seAccounts:[]};
   try{
     setPhase('find','active');rlog('No API key: searching free public sources');
-    const all=[];const firsts=FREE_SOURCES.filter(([n])=>n==='GitHub'),rest=[...FREE_SOURCES.filter(([n])=>n!=='GitHub'&&n!=='Company'),...FREE_SOURCES_2,...FREE_SOURCES_3],companyOld=FREE_SOURCES.filter(([n])=>n==='Company');
+    const all=[];const firsts=FREE_SOURCES.filter(([n])=>n==='GitHub'),rest=[...FREE_SOURCES.filter(([n])=>n!=='GitHub'&&n!=='Company'),...FREE_SOURCES_2,...FREE_SOURCES_3,...FREE_SOURCES_4],companyOld=FREE_SOURCES.filter(([n])=>n==='Company');
     const runSrc=async([name,fn])=>{try{const items=(await fn(s,N,ctx))||[];all.push(...items.map(x=>({...x,src:name})));if(ctx.quiet){c.run.hits=dedupe(all.filter(x=>x.sc>=2).map(x=>({url:x.url,title:x.title,text:x.text,cat:x.cat})));save();paintScope();return}
-        const rel=items.filter(x=>x.sc>=freeTH(s)).length;if(name==='Company'||[...COMPANY_SOURCES,...COMPANY_SOURCES_3].some(([n])=>n===name)){rlog(`${name}: ${items.length?`${items.length} result${items.length>1?'s':''} about ${ctx.co}`:'nothing found'}`,items.length?'ok':'')}else rlog(`${name}: ${items.length?`${items.length} result${items.length>1?'s':''}`:'nothing found'}${items.length?`, ${rel} match${freeAnchors(s).length?' the name and your detail':' the name'}`:''}`,rel?'ok':'');
+        const rel=items.filter(x=>x.sc>=freeTH(s)).length;if(name==='Company'||[...COMPANY_SOURCES,...COMPANY_SOURCES_3,...COMPANY_SOURCES_4].some(([n])=>n===name)){rlog(`${name}: ${items.length?`${items.length} result${items.length>1?'s':''} about ${ctx.co}`:'nothing found'}`,items.length?'ok':'')}else rlog(`${name}: ${items.length?`${items.length} result${items.length>1?'s':''}`:'nothing found'}${items.length?`, ${rel} match${freeAnchors(s).length?' the name and your detail':' the name'}`:''}`,rel?'ok':'');
         c.run.hits=dedupe(all.filter(x=>x.sc>=2).map(x=>({url:x.url,title:x.title,text:x.text,cat:x.cat})));save();paintScope()}
       catch(e){if(e?.code==='cancelled')throw e;rlog(`${name}: not reachable right now`,'warn')}};
+    freeAliases=[];try{freeAliases=await rorAliases(s);if(freeAliases.length)rlog(`Also matching ${freeAliases.length} other names for ${s.detail||s.orgs} (from the Research Organization Registry)`)}catch(e){if(e?.code==='cancelled')throw e}
     for(const x of firsts)await runSrc(x);
     ctx.linked=all.filter(x=>x.src==='GitHub'&&x.sc>=freeTH(s)).flatMap(x=>x.links||[]).map(l=>l.toLowerCase());
     rlog(`Round 1: checking ${rest.length+1} sources by name`,'step');
@@ -2029,7 +2059,7 @@ async function runFree(){
     const hk=Object.keys(ctx.handles).filter(k=>ctx.handles[k].length);
     if(hk.length||ctx.seAccounts.length){rlog(`Round 2: following accounts they link to themselves (${hk.map(k=>`${k} ${ctx.handles[k].slice(0,2).join(', ')}`).join('; ')||'Stack Exchange'})`,'step');await pool(HANDLE_SOURCES.filter(([n])=>n==='Keybase'),1,runSrc);await pool([...HANDLE_SOURCES.filter(([n])=>n!=='Keybase'),...HANDLE_SOURCES_3],4,runSrc)}
     else rlog('Round 2 skipped: no account they link to themselves was found in round 1.');
-    if(ctx.co){rlog(`Company round: ${ctx.co}`,'step');await pool([...COMPANY_SOURCES,...COMPANY_SOURCES_3,...companyOld],4,runSrc)}
+    if(ctx.co){rlog(`Company round: ${ctx.co}`,'step');await pool([...COMPANY_SOURCES,...COMPANY_SOURCES_3,...(isInt()||/foundation|association|society|nonprofit|charity|institute/i.test(ctx.co)?COMPANY_SOURCES_4:[]),...companyOld],4,runSrc)}
     c.run.handles=ctx.handles;
     setPhase('find','done');setPhase('resolve','active');
     {const best=new Map();for(const x of all){const k=(x.url||'')+'|'+(x.company?'c':'p');const o=best.get(k);if(!o||(x.sc>o.sc))best.set(k,x)}all.length=0;all.push(...best.values())}
@@ -2070,6 +2100,15 @@ function freeDigest(s,likely,possible,company){
     ['Black Hat and DEF CON talks',gq(`"${N}" site:blackhat.com OR site:defcon.org OR site:media.defcon.org`)],
     ['BSides and pretalx schedules',gq(`"${N}" (bsides OR pretalx OR "call for papers")`)],
     ['Security advisory credits',`https://github.com/advisories?query=${q('"'+N+'"')}`],
+    ['Security conference programs (FIRST, USENIX, NDSS, OWASP, APWG)',gq(`"${N}" site:first.org OR site:usenix.org OR site:ndss-symposium.org OR site:owasp.org OR site:apwg.org`)],
+    ['SANS papers and talks',gq(`"${N}" site:sans.org`)],
+    ['Community recognition (CNCF Ambassadors, Google Developer Experts, AWS Heroes, Microsoft MVP)',gq(`"${N}" site:cncf.io OR site:developers.google.com/community OR site:aws.amazon.com/developer/community OR site:mvp.microsoft.com`)],
+    ['Patents',`https://patents.google.com/?inventor=${q(N)}${anchor?`&assignee=${q(anchor)}`:''}`],
+    ['Staff bio on their employer’s site',gq(`"${N}"${anchor?` "${anchor}"`:''} (team OR about OR bio OR leadership)`)],
+    ['Personal publishing (Substack, Medium, Behance, Bandcamp, SoundCloud, Vimeo)',gq(`"${N}" site:substack.com OR site:medium.com OR site:behance.net OR site:bandcamp.com OR site:soundcloud.com OR site:vimeo.com`)],
+    ['Events they organize or teach (Meetup, Eventbrite)',gq(`"${N}" site:meetup.com OR site:eventbrite.com`)],
+    ['Volunteer and board roles',gq(`"${N}"${anchor?` "${anchor}"`:''} (volunteer OR "board member" OR mentor OR organizer)`)],
+    ['Linux kernel and open-source mailing lists',`https://lore.kernel.org/all/?q=${q('f:"'+N+'"')}`],
     ['Google Scholar',`https://scholar.google.com/scholar?q=${q('author:"'+N+'"')}`],
     ...(anchor?[['Company news',`https://news.google.com/search?q=${q('"'+anchor+'"')}`]]:[])
   ].map(([l,u])=>`- [${l}](${u})`).join('\n')+'\n\n';
@@ -2377,7 +2416,7 @@ function viewRun(m){
       <input id="ju" class="mid full" type="url" value="${esc(s.jobUrl)}" placeholder="Link to the job posting (optional)" autocomplete="off" ${running?'disabled':''}>
       <textarea id="jd" placeholder="Or paste or type the job description (optional)" ${running?'disabled':''}>${esc(s.jobDesc)}</textarea>
       <textarea id="mn" placeholder="Your background in a few lines (optional). Used to map your experience to the role." ${running?'disabled':''}>${esc(s.mine)}</textarea></div>`:''}
-    ${NEEDKEY()&&!running?`<div class="keyreq" role="status"><span class="kdot"></span><div><b>No API key: free sources, or run it in your own chat.</b> Without a key, Rapport Card searches about 30 free public sources: Wikidata, GitHub, research and book databases, recorded talks, podcasts, Bluesky, Mastodon, news, and for interviews the company’s open jobs and filings. <b>Add a Claude, OpenAI or Gemini key for the full briefing:</b> search across the whole web, reading every page, identity checks, and the written analysis with questions to ask. <b>Or get the full research prompt</b> to run the same steps in Claude or ChatGPT, then paste the answer back.</div><div class="row"><button class="btn sm teal" id="kreqAdd">Add my key</button><button class="btn sm ghost" id="kreqPrompt">Get full research prompt</button><button class="btn sm ghost" id="kreqHow">How to get one</button></div></div>`:''}
+    ${NEEDKEY()&&!running?`<div class="keyreq" role="status"><span class="kdot"></span><div><b>No API key: free sources, or run it in your own chat.</b> Without a key, Rapport Card searches about 50 free public sources: Wikidata, GitHub, research, grant and book databases, recorded talks, podcasts, Bluesky, Mastodon, news, the accounts and sites they link to themselves, and for interviews the company’s open jobs, filings and contracts. <b>Add a Claude, OpenAI or Gemini key for the full briefing:</b> search across the whole web, reading every page, identity checks, and the written analysis with questions to ask. <b>Or get the full research prompt</b> to run the same steps in Claude or ChatGPT, then paste the answer back.</div><div class="row"><button class="btn sm teal" id="kreqAdd">Add my key</button><button class="btn sm ghost" id="kreqPrompt">Get full research prompt</button><button class="btn sm ghost" id="kreqHow">How to get one</button></div></div>`:''}
     <div class="row">
       ${running?`<button class="btn big" id="stopRun">Stop</button>`:`<button class="btn pri big" id="go" ${s.name.trim()?'':'disabled'}>${NEEDKEY()?(r?.done?'Run free search again':'Run free search'):(r?.done?'Run again':'Run')}</button>`}
       <button class="btn ghost" id="more">${c._more?'Hide extra details':'Add extra details'}</button>
