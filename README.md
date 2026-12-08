@@ -13,7 +13,12 @@ Both include a character card: a collectible action figure of how the person see
 
 ## How it works
 
-Everything runs in the visitor's browser. Each visitor adds their own Claude API key in **Settings**. The key stays in their browser and is sent only to Anthropic's API (`api.anthropic.com`). Searching and page reading use Claude's built-in web search and web fetch tools, so there's no third-party search service and no server.
+Everything runs in the visitor's browser. Each visitor picks a provider in **Settings** and adds their own API key:
+
+- **Claude** (Anthropic): key sent only to `api.anthropic.com`. Uses Claude's built-in web search and web fetch tools. Web search must be enabled for the organization in the Claude Console.
+- **OpenAI**: key sent only to `api.openai.com`. Uses the Responses API with OpenAI's hosted web search, which also opens pages. Page text comes back close to the original rather than word for word.
+
+There's no third-party search service and no server. Model names for each provider can be changed in Settings.
 
 - Get a key at console.anthropic.com. Web search must be enabled for your organization in the Claude Console.
 - Runs are billed to the visitor's own Anthropic account. Most of the cost is web searches and page reads.
