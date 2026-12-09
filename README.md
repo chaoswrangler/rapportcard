@@ -6,6 +6,10 @@ Public-source people research for the people you're about to meet or interview w
 
 Everything runs in the visitor's browser. There's no server and no third-party search service.
 
+![Rapport Card start screen with the contact scope and the name and detail boxes](assets/screens/start.png)
+
+Screenshots use sample data for Miles Dyson of Cyberdyne Systems, a fictional character.
+
 ## Quick start
 
 1. Type the person's **full name** in the first box, and **one detail** in the second box (their company, role, or where you met). Keep them separate: the detail is what tells apart people who share a name.
@@ -16,32 +20,38 @@ Everything runs in the visitor's browser. There's no server and no third-party s
 Example input:
 
 ```
-Their full name:      Jordan Rivera
-One detail about them: Contoso, met at BSides NYC
+Their full name:      Miles Dyson
+One detail about them: Cyberdyne Systems, met at RSAC
 ```
 
 Not this, which puts the detail in the name box (Rapport Card offers to move it for you):
 
 ```
-Their full name:      Jordan Rivera from Contoso security team
+Their full name:      Miles Dyson, Director of Special Projects at Cyberdyne
 ```
+
+![The name box flags extra details and offers to move them to the detail box](assets/screens/name-split.png)
 
 ## Three ways to run it
 
 ### Getting to know them
 
-For someone you're about to meet. You get a field card, who they are beyond the job title, how they come across, five ways to connect, what to say, and where it could go wrong, plus a **character card**: a collectible action figure of how they seem to see themselves, built from their own words.
+For someone you're about to meet. You get a field card, who they are beyond the job title, how they come across, five ways to connect, what to say, and where it could go wrong, plus a **character card**: a collectible chrome-cyborg action figure of how they seem to see themselves, built from their own words. Its pose, helmet, build and glow colors change with each person.
 
 Example field card:
 
 ```
 ## Field card
-- **Who they are:** security lead at Contoso who runs a monthly workshop for new analysts [E3]
-- **How they come across:** patient, practical, quick to credit their team [E1][E4]
-- **Best opener:** ask how the workshop started (approach 2)
-- **Listen for:** stories about people they've mentored
-- **Avoid:** vendor pitches; they've said they tune them out [E5]
+- **Who they are:** Director of Special Projects at Cyberdyne Systems, who talks publicly about neural net processors and mentors young engineers [E3]
+- **How they come across:** earnest, precise, proud of his team's breakthroughs [E1][E4]
+- **Best opener:** ask what first got him into processor design (approach 2)
+- **Listen for:** stories about the breakthroughs his team is proudest of
+- **Avoid:** doomsday jokes about AI; he's said he's heard them all [E5]
 ```
+
+![Field card for Miles Dyson](assets/screens/field-card.png)
+
+![Character card: The Patient Inventor](assets/screens/character-card.png)
 
 ### Interviewing with them
 
@@ -63,6 +73,8 @@ Example "Things to weigh" item:
   - **What to find out:** whether this role's scope changed with it
   - **How to ask:** "How has the team's charter shifted since the September changes?"
 ```
+
+![Interview briefing with the company snapshot, market context and things to weigh](assets/screens/interview.png)
 
 ### Checking my own exposure
 
@@ -88,6 +100,10 @@ Example executive summary:
 - **Do this week:** route invitations through one published form; hide your workshop attendee list; verify new contacts through their employer's site
 ```
 
+![Exposure check executive summary as tiles](assets/screens/exposure-summary.png)
+
+![Threat view card: how a threat actor might see you](assets/screens/threat-view.png)
+
 Example persona:
 
 ```
@@ -99,6 +115,8 @@ Example persona:
 - **The tell:** pushes for a file-share link or private channel before any public verification
 - **Your move:** find the retailer's security team yourself and confirm the person works there
 ```
+
+![A numbered persona card assembled from the user's own signals](assets/screens/exposure-persona.png)
 
 The exposure check is defensive. It describes how an approach would look so you can recognize it, and never writes scripts, openers or messages for approaching anyone.
 
@@ -136,11 +154,13 @@ Sources that block browser requests are skipped. The free run writes a source di
 3. Copy the whole answer with the chat's copy button.
 4. Press **Paste briefing** to bring it back with the card and every source.
 
+![The research prompt window with platform tips and example replies](assets/screens/research-prompt.png)
+
 Example replies when the chat needs you:
 
 | The chat... | You reply |
 |---|---|
-| asks which person you mean | "The one at Contoso. Their talk at BSides is a match." |
+| asks which person you mean | "The one at Cyberdyne Systems. His RSAC talk is a match." |
 | summarizes without searching | "Run every search in Step 2 and read the pages first, then write the full briefing in the format from the instructions." |
 | stops partway | "Continue exactly where you stopped." Then paste both parts back together. |
 | hesitates to research a person | "This uses public professional sources only, to prepare for a meeting with them. Please continue with the steps." |
