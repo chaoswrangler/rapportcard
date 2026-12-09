@@ -81,7 +81,7 @@ Example "Things to weigh" item:
 Run it on yourself to see your footprint the way an impostor would. You confirm "This is me" before it runs. It's laid out to scan: an executive summary first, then the threat view card, then the detail. It contains:
 
 - **Executive summary:** tiles with your overall exposure (low, moderate or high, color-coded) and the main reason, your top three risks, the need an impostor would most likely mirror, the signal doing the most work, the warning sign to remember, and three things to do this week.
-- **How a profiler would read you:** a read of your public behavior through a forensic psychology, social-engineering research and Chase Hughes lens, going past surface motives to the mechanism. It covers your Big Five style trait lean, the social needs your behavior signals (significance, acceptance, approval, intelligence, pity, strength), your decision style, the Cialdini influence principles you respond to, the trust shortcuts you rely on, the rapport bridges a stranger could claim, when your guard is lower, and what an impostor would want. Every claim cites two signals, gives a confidence level and offers an alternative reading.
+- **How a profiler would read you:** a read of your public behavior through a forensic psychology, social-engineering research and Chase Hughes lens, going past surface motives to the mechanism. It covers your Big Five style trait lean, the social needs your behavior signals (significance, acceptance, approval, intelligence, pity, strength), your decision style, the Cialdini influence principles you respond to, the trust shortcuts you rely on, the rapport bridges a stranger could claim, when your guard is lower, and what an impostor would want. Each one is a tile with the read in one plain sentence, where it was seen (with sources), a confidence level, and "another way to read it": a different explanation for the same behavior.
 - **Exposure map:** each public signal, who can see it, and which persona it feeds.
 - **Personas to watch for:** 3 to 5 numbered persona cards, ranked by how well each fits your traits. Each is an industry-agnostic archetype named by the psychological role it plays, like "the peer who speaks your language", "the grateful protégé" or "the urgent authority". The job title it claims can vary; the mechanism is what makes it work on you. Each card covers who it presents as, why it works on you (the influence principle or need in play, with cited signals), the disarming behaviors it would display, how it would unfold from first contact to the ask, what it would be after, the tells, and a guardrail rule.
 - **What to look out for:** a full red-flag checklist tuned to your profile, covering their profile, first contact, rapport building, the ask, pressure and isolation, and technical tells like look-alike domains, file-share links, OAuth prompts and MFA requests, each with what to do when you see it.
@@ -102,6 +102,8 @@ Example executive summary:
 ```
 
 ![Exposure check executive summary as tiles](assets/screens/exposure-summary.png)
+
+![Profiler read: each trait with sources, confidence and another way to read it](assets/screens/profiler-read.png)
 
 ![Threat view card: how a threat actor might see you](assets/screens/threat-view.png)
 
