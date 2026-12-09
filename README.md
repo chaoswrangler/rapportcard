@@ -81,9 +81,10 @@ Example "Things to weigh" item:
 Run it on yourself to see your footprint the way an impostor would. You confirm "This is me" before it runs. It's laid out to scan: an executive summary first, then the threat view card, then the detail. It contains:
 
 - **Executive summary:** tiles with your overall exposure (low, moderate or high, color-coded) and the main reason, your top three risks, the need an impostor would most likely mirror, the signal doing the most work, the warning sign to remember, and three things to do this week.
-- **How a profiler would read you:** a forensic, Chase Hughes style read of your public behavior. It covers the social needs your behavior signals (significance, acceptance, approval, intelligence, pity, strength), your decision style, the rapport bridges a stranger could claim, pressure windows when a fast yes is likelier, and what an impostor would want from you. Every claim cites two signals and offers an alternative reading.
+- **How a profiler would read you:** a read of your public behavior through a forensic psychology, social-engineering research and Chase Hughes lens, going past surface motives to the mechanism. It covers your Big Five style trait lean, the social needs your behavior signals (significance, acceptance, approval, intelligence, pity, strength), your decision style, the Cialdini influence principles you respond to, the trust shortcuts you rely on, the rapport bridges a stranger could claim, when your guard is lower, and what an impostor would want. Every claim cites two signals, gives a confidence level and offers an alternative reading.
 - **Exposure map:** each public signal, who can see it, and which persona it feeds.
-- **Personas assembled from your signals:** 3 to 5 numbered persona cards, ranked by believability and built specifically from your evidence, never generic. Each is named by the role it would claim plus at least two specifics from your footprint. Each one lists the signals it's built from, the need it mirrors, how it would present, what it would be after, the tell, and your move.
+- **Personas to watch for:** 3 to 5 numbered persona cards, ranked by how well each fits your traits. Each is an industry-agnostic archetype named by the psychological role it plays, like "the peer who speaks your language", "the grateful protégé" or "the urgent authority". The job title it claims can vary; the mechanism is what makes it work on you. Each card covers who it presents as, why it works on you (the influence principle or need in play, with cited signals), the disarming behaviors it would display, how it would unfold from first contact to the ask, what it would be after, the tells, and a guardrail rule.
+- **What to look out for:** a full red-flag checklist tuned to your profile, covering their profile, first contact, rapport building, the ask, pressure and isolation, and technical tells like look-alike domains, file-share links, OAuth prompts and MFA requests, each with what to do when you see it.
 - **Timing risks, verification habits and what to tighten.**
 - **Threat view card:** "How a threat actor might see you", with visible hooks, the needs an impostor would mirror, the personas they'd likely wear, what's already working for you, and the first thing to tighten.
 - **Public photos of you:** the profile photos anyone can see on accounts linked to you.
@@ -93,8 +94,8 @@ Example executive summary:
 ```
 ## Executive summary
 - **Overall exposure:** Moderate. Your talks, projects and mentoring are easy to find and cross-linked [E2]
-- **Top risks:** SOC lead who saw your BSides talk; junior analyst from your workshop; podcast host citing your KQL post
-- **Need most likely mirrored:** helping others, from how often you answer practitioners' questions in public [E4]
+- **Top risks:** the peer who speaks your language; the grateful protégé; the urgent authority
+- **What lowers your guard most:** technical fluency as a trust shortcut, backed by reciprocity; you trust people who credit others' work [E4]
 - **Signal doing the most work:** your BSides NYC session page [E2]
 - **Watch for:** a move to a private channel or shared file before any public verification
 - **Do this week:** route invitations through one published form; hide your workshop attendee list; verify new contacts through their employer's site
@@ -107,18 +108,18 @@ Example executive summary:
 Example persona:
 
 ```
-### A SOC lead at a large retailer who saw your BSides talk on threat hunting and wants to pilot your triage workflow
-- **Assembled from:** BSides NYC session page [E3]; your triage project repository [E7]; mentoring posts [E9]
-- **Need it mirrors:** helping others and intelligence; you publicly answer practitioners' questions in detail [E9]
-- **How they'd present:** a real retailer's name with an off-domain email, a thin LinkedIn profile, contact by DM, moving to a "pilot" call and then a shared document
-- **What they'd be after:** internal tooling details or a foothold through a shared file
-- **The tell:** pushes for a file-share link or private channel before any public verification
-- **Your move:** find the retailer's security team yourself and confirm the person works there
+### The peer who speaks your language
+- **Profile:** presents as a fellow practitioner a level or two senior: a buyer, researcher or program lead who already knows your field's vocabulary.
+- **Why it works on you:** high openness and intelligence as a social need; you reward technical depth with time and candor [E2][E3]. Liking and unity do the work.
+- **Traits they'd display:** mirrors your frameworks and terms; asks smart follow-ups about your talk; credits your team by name; matches your humor; keeps the first ask tiny.
+- **How it would unfold:** a public compliment, then a private thread, then a "quick look" at something unreleased, then a request for a file or an introduction.
+- **What they'd be after:** unreleased work or a foothold through a shared file.
+- **The tells:** fluency drops when you ask about their own work; urgency appears once the ask arrives; resists verification through official channels.
+- **Your guardrail:** never share anything unreleased until you've confirmed the person through their employer yourself.
 ```
 
 ![A numbered persona card assembled from the user's own signals](assets/screens/exposure-persona.png)
 
-The exposure check is defensive. It describes how an approach would look so you can recognize it, and never writes scripts, openers or messages for approaching anyone.
 
 ## With an API key or without
 
