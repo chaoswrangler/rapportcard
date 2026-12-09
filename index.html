@@ -1602,6 +1602,7 @@ function viewDossier(m){
   <div class="status" id="ds"></div>
   ${photosHtml(c)}  <section class="dsec p90sec" id="pbox">${c.portrait?portraitHtml(c):`<div class="p90empty"><div><h3 style="margin-top:0">${isSelf()?'How a threat actor might see you':'Character card'}</h3><p class="lede" style="margin:0">${isSelf()?'Your visible hooks, the motivations an impostor would appeal to, and the personas to watch for, drawn from your public footprint.':'How they seem to see themselves and what to steer clear of, drawn from their own words.'}</p></div><div class="row"><button class="btn teal" id="drawP" ${c.evidence.length?'':'disabled'}>Draw it</button><span class="status" id="pstat"></span></div></div>`}</section>
   <div class="dwrap"><nav class="drail" id="dtoc" aria-label="Dossier sections"></nav><div class="dossier ${c.dossier?'':'hidden'}" id="dout">${c.dossier?md(c.dossier):''}</div></div>`;
+  ensureCard(c);
   if(c.run?.done&&!c.run?.running&&c.photos===undefined){c.photos=[];gatherPhotos(c).then(ph=>{if(ph.length&&tab==='dossier'&&C()===c)render()}).catch(()=>{})}
   const dp=m.querySelector('#drawP');if(dp)dp.onclick=drawPortrait;
   const rp=m.querySelector('#redrawP');if(rp)rp.onclick=()=>{rp.parentElement.insertAdjacentHTML('beforeend','<span class="status" id="pstat" style="margin-left:12px"></span>');drawPortrait()};
@@ -1999,6 +2000,41 @@ async function gatherPhotos(c){c=c||C();const H=photoAccounts(c),out=[];const pu
 function photosHtml(c){const P=c.photos||[];if(!P.length)return '';const me=c.subject.mode==='self';
   return `<section class="dsec photos" id="photos"><div class="phead"><h3>${me?'Public photos of you':'Profile photos'}</h3><p>${me?'These are the photos anyone can see on profiles linked to you. They make it easier for an impostor to recognize you or borrow your likeness, so check you’re comfortable with each.':'From profiles they link to themselves, so you can recognize them when you meet. Check it’s the same person before relying on it.'}</p></div>
   <div class="pgrid">${P.map(p=>`<a class="ph" href="${esc(p.profile)}" target="_blank" rel="noopener"><img src="${esc(p.img)}" alt="${esc(p.src)} profile photo${p.handle?' of '+esc(p.handle):''}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.ph').remove()"><span>${esc(p.src)}${p.handle?' · '+esc(p.handle):''}</span></a>`).join('')}</div></section>`}
+
+/* ================= Card by default: local card when no AI is available ================= */
+const CARD_MAP={
+ 'Talk / event':{noun:'talks',icon:'mic',label:'Takes the stage',arch:'THE SPEAKER',tag:'Turns hard ideas into talks',pw:['Explains in public','Gives talks and sessions'],need:['Significance','Talks and sessions put your name on stages'],ko:['The organizer with an exclusive invite','Your talk history makes a speaking invitation believable.','The invite needs a fee, a file or an off-platform call.','Find the event yourself and reply through its official site.']},
+ 'Writing':{noun:'writing',icon:'pen',label:'Writes to share',arch:'THE EXPLAINER',tag:'Writes it down so others can use it',pw:['Clear writer','Publishes what they learn'],need:['Intelligence','Your writing shows you enjoy explaining how things work'],ko:['The peer who speaks your language','Anyone can quote your own posts back to you.','Fluency drops when you ask about their own work.','Ask about their work and confirm them through their employer.']},
+ 'Podcast / video':{noun:'podcasts and video',icon:'headphones',label:'On podcasts and video',arch:'THE BROADCASTER',tag:'Happy to talk it through on air',pw:['Comfortable on air','Shows up on podcasts and video'],need:['Significance','Podcast and video appearances show you say yes to invitations'],ko:['The host who wants you on the show','Your appearances show you accept invitations.','The booking moves to a file or link before any recording date.','Find the show yourself and contact it through its site.']},
+ 'Code / project':{noun:'projects',icon:'code',label:'Builds in the open',arch:'THE BUILDER',tag:'Ships it, then makes it better',pw:['Hands-on builder','Public projects and code'],need:['Intelligence','Public projects show you engage with technical peers'],ko:['The fellow builder who wants to collaborate','Your public projects make a collaboration pitch believable.','Asks you to run their code or open their repository invite.','Review any code in a sandbox and check their history first.']},
+ 'Interview / press':{noun:'press coverage',icon:'camera',label:'Quoted in the press',arch:'THE VOICE',tag:'The person reporters call',pw:['Trusted voice','Quoted and interviewed'],need:['Significance','Press quotes show you speak for your work'],ko:['The journalist on deadline','Your press history makes an interview request believable.','Urgency plus requests for internal details.','Confirm the reporter through the outlet’s own site.']},
+ 'Social post':{noun:'posts',icon:'globe',label:'Posts publicly',arch:'THE CONNECTOR',tag:'Shares what they find',pw:['Active online','Posts and shares publicly'],need:['Approval','Public posts show you value engagement'],ko:['The admirer who mirrors your interests','Your posts show exactly which interests to mirror.','Moves you off-platform quickly.','Keep it on the public platform until you’ve checked them.']},
+ 'Community / hobby':{noun:'community work',icon:'people',label:'Shows up for community',arch:'THE CONNECTOR',tag:'Shows up and brings people along',pw:['Community builder','Volunteers and joins in'],need:['Acceptance','Community involvement shows belonging matters to you'],ko:['The grateful protégé','Your mentoring and community work make a request for help believable.','Questions drift to internal details or files.','Keep mentoring on public topics.']},
+ 'Profile / bio':{noun:'profiles',icon:'star',label:'Clear public profile',arch:'THE PROFESSIONAL',tag:'Easy to find, easy to place',pw:['Clear public story','Profiles say who they are'],need:['Approval','Your profiles tell a stranger exactly who you are'],ko:['The recruiter with the perfect role','Your profile shows what role would tempt you.','Skips the company’s careers site or asks for documents early.','Find the role on the company’s own careers page.']},
+ 'Business signal':{noun:'business news',icon:'chart',label:'Close to the business',arch:'THE OPERATOR',tag:'Knows how the business runs',pw:['Business minded','Close to company priorities'],need:['Necessity','Your role ties you to deadlines and company priorities'],ko:['The urgent authority','Company news gives an impostor real names and deadlines to cite.','Urgency, secrecy and a request to skip normal process.','Call back through a number you look up yourself.']},
+ 'Perception':{noun:'mentions by others',icon:'shield',label:'Talked about by others',arch:'THE NAME',tag:'Others talk about their work',pw:['Known in their field','Others write about them'],need:['Significance','Others writing about you makes name-dropping easy'],ko:['The insider who knows mutual contacts','Public mentions make shared contacts easy to claim.','The mutual contacts don’t remember them.','Ask one of the contacts directly.']},
+ 'Other':{noun:'other pages',icon:'book',label:'Public footprint',arch:'THE GENERALIST',tag:'A little of everything',pw:['Wide footprint','Shows up in many places'],need:['Curiosity','A varied footprint gives many openings'],ko:['The stranger with common ground','A varied footprint offers many openings.','Rapport builds faster than the relationship would allow.','Verify through a channel you find yourself.']}};
+function localCard(c){c=c||C();const ev=c.evidence||[];if(!ev.length)return null;const SELFC=c.subject.mode==='self';
+  const cnt={};for(const e of ev){const t=CARD_MAP[e.type]?e.type:'Other';(cnt[t]=cnt[t]||[]).push(e)}
+  const top=Object.entries(cnt).sort((a,b)=>b[1].length-a[1].length);const pick=top.map(([t,es])=>({t,m:CARD_MAP[t],id:es[0].id}));
+  const hsh=[...(c.subject.name||'x')].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7);const pk=arr=>arr[hsh%arr.length];
+  const P={local:true,archetype:pick[0].m.arch,tagline:(pick[1]||pick[0]).m.tag,props:pick.slice(0,4).map(x=>({icon:x.m.icon,label:x.m.label,cite:x.id})),
+    pose:pk(['wave','think','power','point','cheer','build']),helmet:pk(['visor','crest','ears','antenna','halo','goggles']),build:pk(['lean','sturdy','compact'])};
+  if(SELFC){Object.assign(P,{kind:'threat',palette:'redline',exposure:ev.length<6?'low':ev.length<15?'moderate':'high',
+      self_line:`Someone skimming your public footprint would find ${ev.length} item${ev.length>1?'s':''}, mostly ${pick.slice(0,2).map(x=>x.m.noun).join(' and ')}.`,
+      powers:pick.slice(0,3).map(x=>({name:x.m.need[0],detail:x.m.need[1],cite:x.id})),
+      kryptonite:pick.slice(0,3).map(x=>({text:x.m.ko[0],why:x.m.ko[1],sign:x.m.ko[2],instead:x.m.ko[3],cite:x.id})),
+      use:'Review which of these visible hooks you want public, starting with the first one.'})}
+  else Object.assign(P,{palette:pk(['arcade','grunge','mall','skate']),self_line:`Drawn from ${ev.length} public source${ev.length>1?'s':''}, mostly ${pick.slice(0,2).map(x=>x.m.noun).join(' and ')}.`,
+      powers:pick.slice(0,3).map(x=>({name:x.m.pw[0],detail:x.m.pw[1],cite:x.id})),
+      use:`Open with their ${pick[0].m.noun}: it’s where most of their public work is.`});
+  return P}
+let autoCardBusy=false;
+function ensureCard(c){c=c||C();if(!c.dossier||c.run?.running||autoCardBusy)return;
+  const canAI=!NEEDKEY()&&!c.freeDigest;
+  if((!c.portrait||(c.portrait.local&&canAI))&&canAI&&!c._autoCardTried){c._autoCardTried=true;autoCardBusy=true;save();
+    setTimeout(()=>drawPortrait().finally(()=>{autoCardBusy=false}),50);return}
+  if(!c.portrait){const p=localCard(c);if(p){c.portrait=p;save();if(tab==='dossier')setTimeout(render,0)}}}
 /* ================= Free public sources (no API key) ================= */
 async function jget(url,ms=14000){
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms),on=()=>ctl.abort();runCtl?.signal.addEventListener('abort',on,{once:true});
@@ -2288,7 +2324,7 @@ async function runFree(){
   const nm=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,' ');
   if((c.evidence.length||c.dossier||c.portrait)&&c.runName&&nm(c.runName)!==nm(s.name)){const n=blankCase();n.id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);n.subject=JSON.parse(JSON.stringify(s));
     c.subject=c.runSubject?JSON.parse(JSON.stringify(c.runSubject)):{...s,name:c.runName};store.cases[n.id]=n;store.current=n.id;c=n;s=c.subject;renderCases()}
-  c.evidence=[];c.ledger=[];c.dossier='';c.portrait=null;c.photos=undefined;c.qstatus={};c.freeDigest=true;c.runName=s.name;c.runSubject=JSON.parse(JSON.stringify(s));
+  c.evidence=[];c.ledger=[];c.dossier='';c.portrait=null;c._autoCardTried=false;c.photos=undefined;c.qstatus={};c.freeDigest=true;c.runName=s.name;c.runSubject=JSON.parse(JSON.stringify(s));
   c.run={phases:{},log:[{msg:`Starting a free search for ${s.name.trim()}. No API key, so this uses free public sources only and costs nothing. Three rounds: sources searched by name, then accounts and websites they link to themselves, then their company. Usually 1 to 2 minutes.`,kind:'step',t:Date.now()}],hits:[],pages:[],started:Date.now(),done:false,running:true,free:true};c.autoLog=[];save();render();
   const N=s.name.trim(),co=(list(s.orgs)[0]||s.detail||'').trim();const ctx={co:isInt()||co?co:'',linked:[],handles:{},seAccounts:[]};
   try{
@@ -2318,6 +2354,7 @@ async function runFree(){
     for(const x of likely.filter(x=>!x.profile||x.text.length>40))c.evidence.push({retrieved:new Date().toISOString(),id:nextEv(),url:x.url,title:x.title,date:x.date||'',type:TYPES.includes(x.type)?x.type:'Other',prov:x.type==='Social post'||x.profile?'first':(x.company?'third':'observed'),label:'Observed',excerpt:x.text,supports:x.company?`${x.src}: about ${ctx.co}`:`${x.src}: matched on ${freeWhy(x,s)}`,auto:true,free:true});
     setPhase('resolve','done');setPhase('write','active');
     c.dossier=freeDigest(s,likely,possible,all.filter(x=>x.company));c._view='full';
+    c.portrait=localCard(c);
     setPhase('write','done');c.run.done=true;c.run.running=false;rlog('Source digest ready. Next: run the full research prompt in your own AI chat, or add an API key for the full briefing.','ok');save();render();
     setTimeout(()=>{if(tab==='run')openPromptModal()},400);
   }catch(e){runFail(e)}
@@ -2408,7 +2445,7 @@ async function startRun(){
     c.subject=c.runSubject?JSON.parse(JSON.stringify(c.runSubject)):{...s,name:c.runName};
     store.cases[n.id]=n;store.current=n.id;c=n;s=c.subject;renderCases();
     toast('Started a new case. Your earlier research is still in the case menu.')}
-  c.evidence=[];c.ledger=[];c.dossier='';c.portrait=null;c.photos=undefined;c.qstatus={};
+  c.evidence=[];c.ledger=[];c.dossier='';c.portrait=null;c._autoCardTried=false;c.photos=undefined;c.qstatus={};
   c.runName=s.name;c.runSubject=JSON.parse(JSON.stringify(s));
   c.run={phases:{},log:[],hits:[],candidates:null,started:Date.now(),done:false,running:true,session:newSession(),provider:LLM().label};c.imported=false;
   c.run.log.push({msg:`Starting research on ${s.name.trim()} with ${LLM().label}. A full run usually takes 3 to 6 minutes and goes through 7 steps; each one is described here as it starts. You can stop at any time and resume later.${costLine()?' '+costLine():''}`,kind:'step',t:Date.now()});c.autoLog=[];save();render();
@@ -2948,7 +2985,7 @@ function portraitHtml(c){
     </div>
     ${kry.length?`<div class="p90krypto"><div class="sl">Personas they’d likely wear</div><div class="kgrid">${kry.map(k=>`<div class="kitem"><div class="kt">${esc(k.text)}${cite(k.cite)}</div>${k.why?`<div><b>How it works on you:</b> ${esc(k.why)}</div>`:''}${k.sign?`<div><b>The tell:</b> ${esc(k.sign)}</div>`:''}${k.instead?`<div><b>Check it:</b> ${esc(k.instead)}</div>`:''}</div>`).join('')}</div></div>`:''}
     ${sh.length?`<div class="p90shield"><div class="sl">Already working for you</div><div class="kgrid">${sh.map(x=>`<div class="sitem"><b>${esc(x.name)}</b> ${esc(x.detail||'')}${cite(x.cite)}</div>`).join('')}</div></div>`:''}
-    <div class="p90foot"><span class="tnote">Built from your public footprint and the traits it reveals.</span><button class="btn sm teal" id="redrawP">Redraw</button></div>
+    <div class="p90foot"><span class="tnote">${p.local?'Quick card from the free sources. Add an API key or paste a briefing for one written from your own words.':'Built from your public footprint and the traits it reveals.'}</span><button class="btn sm teal" id="redrawP">${p.local?'Write it with AI':'Redraw'}</button></div>
   </div>`}
   return `<div class="p90wrap">
     <div class="p90card">${portraitSVG(p)}</div>
@@ -2961,11 +2998,12 @@ function portraitHtml(c){
       ${p.use?`<div class="statblock use"><div class="sl">Use it</div><div class="st">${esc(p.use)}</div></div>`:''}
     </div>
     ${kry.length?`<div class="p90krypto"><div class="sl">Kryptonite: what turns them off, and why</div><div class="kgrid">${kry.map(k=>`<div class="kitem"><div class="kt">${esc(k.text)}${cite(k.cite)}</div>${k.why?`<div><b>Why it bothers them:</b> ${esc(k.why)}</div>`:''}${k.sign?`<div><b>How you'd notice:</b> ${esc(k.sign)}</div>`:''}${k.instead?`<div><b>Do instead:</b> ${esc(k.instead)}</div>`:''}</div>`).join('')}</div></div>`:''}
-    <div class="p90foot"><button class="btn sm teal" id="redrawP">Redraw</button></div>
+    <div class="p90foot">${p.local?'<span class="tnote">Quick card from the free sources. Add an API key or paste a briefing for one written from their own words.</span>':''}<button class="btn sm teal" id="redrawP">${p.local?'Write it with AI':'Redraw'}</button></div>
   </div>`;
 }
 async function drawPortrait(){
   const c=C(),st=document.getElementById('pstat');const sample=await getSample();
+  if(!sample&&!c.portrait){const lp=localCard(c);if(lp){c.portrait=lp;save();render();return}}
   if(!sample){if(NEEDKEY()){openSettings(true);return}if(st)st.textContent='Claude is not available in this view.';return}
   if(!c.evidence.length){if(st)st.textContent='Run first so there is evidence to draw from.';return}
   if(st)st.textContent='Sketching…';document.getElementById('pbox')?.classList.add('busy');

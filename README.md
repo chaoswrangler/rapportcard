@@ -36,7 +36,7 @@ Their full name:      Miles Dyson, Director of Special Projects at Cyberdyne
 
 ### Getting to know them
 
-For someone you're about to meet. You get a field card, who they are beyond the job title, how they come across, five ways to connect, what to say, and where it could go wrong, plus a **character card**: a collectible chrome-cyborg action figure of how they seem to see themselves, built from their own words. Its pose, helmet, build and glow colors change with each person.
+For someone you're about to meet. You get a field card, who they are beyond the job title, how they come across, five ways to connect, what to say, and where it could go wrong, plus a **character card**: a collectible chrome-cyborg action figure of how they seem to see themselves, built from their own words. Its pose, helmet, build and glow colors change with each person. The card is made on every run: with an API key it's written from the person's own words; without one you get a quick card built from the free sources, with a button to write it with AI later. Imported briefings get a card too.
 
 Example field card:
 
