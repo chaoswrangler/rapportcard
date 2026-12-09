@@ -1,39 +1,177 @@
 # Rapport Card
 
-Public-source people research for the people you're about to meet or interview with. Enter a name and one detail. Rapport Card searches the public web, checks every result against the person's confirmed identity, reads the relevant pages, and writes a cited briefing.
+Public-source people research for the people you're about to meet or interview with, and for checking your own public footprint. Enter a name and one detail. Rapport Card searches the public web, checks every result against the person's confirmed identity, reads the relevant pages, and writes a briefing where every claim links to its source.
 
 **Live site:** https://chaoswrangler.github.io/rapportcard/
 
-## Two modes
+Everything runs in the visitor's browser. There's no server and no third-party search service.
 
-- **Get to know someone.** A human-connection backgrounder: field card, who they are beyond the job title, five ways to connect, what to say, and where it could go wrong.
-- **Prep for an interview.** Add their company, the role, an optional job posting link or description, and your background. You get the role decoded, how to position yourself, business signals about the company, likely interview themes, and questions to ask.
+## Quick start
 
-Both include a character card: a collectible action figure of how the person seems to see themselves, built from their own words.
+1. Type the person's **full name** in the first box, and **one detail** in the second box (their company, role, or where you met). Keep them separate: the detail is what tells apart people who share a name.
+2. Pick what it's for (see the three ways below).
+3. Press **Run**. With an API key the run takes a few minutes and shows a cost estimate first. Without a key it searches about 50 free sources and gives you a prompt to finish the research in your own AI chat.
+4. Read the result in the **Dossier** tab. **Brief** shows the essentials, **Full** shows every section.
 
-## How it works
+Example input:
 
-Everything runs in the visitor's browser.
+```
+Their full name:      Jordan Rivera
+One detail about them: Contoso, met at BSides NYC
+```
 
-**No key:** Rapport Card searches about 30 free public sources straight from the browser in three rounds: by name (Wikidata, GitHub, Stack Overflow, Hacker News, OpenAlex, DBLP, Semantic Scholar, ORCID, Crossref, Europe PMC, Zenodo, arXiv, Google Books, Open Library, Internet Archive, PeerTube, Apple Podcasts, Bluesky, Mastodon, Wikipedia, DuckDuckGo, GDELT news); plus IETF Datatracker, NSF and NIH awards, UKRI, DataCite, Figshare, OpenReview, ClinicalTrials.gov investigators, the Library of Congress and GitLab, with institution aliases from the Research Organization Registry; optionally general web search through your own SearXNG instance; then accounts and websites the person links to themselves (GitHub profile README and organizations, PyPI, a page list of their site from the Wayback Machine index, Keybase proofs, Dev.to, Hashnode, Hugging Face, npm, crates.io, Hacker News profile, their website via the Internet Archive, Stack Exchange communities); then, for interviews, the company (Wikidata, Wikipedia, open jobs on Greenhouse, Lever, Ashby, SmartRecruiters, Recruitee and Workable, GLEIF legal entity, USAspending federal contracts, ProPublica nonprofit filings, SEC filings, GitHub organization, Hacker News, news). It keeps results that match the name and the detail given, writes a source digest, and builds a full research prompt to run in Claude, ChatGPT, Gemini, Perplexity or Microsoft Copilot. Sources that block browser requests are skipped.
+Not this, which puts the detail in the name box (Rapport Card offers to move it for you):
 
-**With a key**, for the full briefing, each visitor picks a provider in **Settings** and adds their own API key:
+```
+Their full name:      Jordan Rivera from Contoso security team
+```
 
-- **Claude** (Anthropic): key sent only to `api.anthropic.com`. Uses Claude's built-in web search and web fetch tools. Web search must be enabled for the organization in the Claude Console.
-- **Gemini**: key sent only to `generativelanguage.googleapis.com`. Uses Google Search grounding to find pages and the URL context tool to read them.
-- **OpenAI**: key sent only to `api.openai.com`. Uses the Responses API with OpenAI's hosted web search, which also opens pages. Page text comes back close to the original rather than word for word.
+## Three ways to run it
 
-There's no third-party search service and no server. Model names for each provider can be changed in Settings.
+### Getting to know them
 
-- Get a key at console.anthropic.com. Web search must be enabled for your organization in the Claude Console.
-- Runs are billed to the visitor's own Anthropic account. Most of the cost is web searches and page reads.
-- Cases are saved in the browser. Use **Case → Export** to keep a copy.
+For someone you're about to meet. You get a field card, who they are beyond the job title, how they come across, five ways to connect, what to say, and where it could go wrong, plus a **character card**: a collectible action figure of how they seem to see themselves, built from their own words.
+
+Example field card:
+
+```
+## Field card
+- **Who they are:** security lead at Contoso who runs a monthly workshop for new analysts [E3]
+- **How they come across:** patient, practical, quick to credit their team [E1][E4]
+- **Best opener:** ask how the workshop started (approach 2)
+- **Listen for:** stories about people they've mentored
+- **Avoid:** vendor pitches; they've said they tune them out [E5]
+```
+
+### Interviewing with them
+
+Add the role, and optionally a job posting link or description and your own background. Besides the person, the run researches the company, its market and the role itself:
+
+- **Company snapshot:** what the company does, size and stage, momentum (growing, steady, cutting or pivoting), where the team behind the role fits, the biggest recent change.
+- **Role decoded:** real must-haves, hidden priorities, what success looks like at 6 and 12 months.
+- **How to position yourself:** your lead narrative, proof points mapped to the role, gaps and how to frame them.
+- **Business signals:** earnings themes, launches, deals, reorgs, leadership moves, news about the team.
+- **Market and industry context:** competitors, industry and regulatory shifts, how this kind of role is changing.
+- **How they're seen:** what press, analysts, customers and employees say, and where that differs from how the company describes itself.
+- **Things to weigh:** open questions or risks for you as a candidate, each with what to find out and how to ask.
+- **Likely themes they'll probe** and **questions to ask**, each built on something in the briefing.
+
+Example "Things to weigh" item:
+
+```
+- **The detection team was reorganized in September** [E12]
+  - **What to find out:** whether this role's scope changed with it
+  - **How to ask:** "How has the team's charter shifted since the September changes?"
+```
+
+### Checking my own exposure
+
+Run it on yourself to see your footprint the way an impostor would. You confirm "This is me" before it runs. It's laid out to scan: an executive summary first, then the threat view card, then the detail. It contains:
+
+- **Executive summary:** tiles with your overall exposure (low, moderate or high, color-coded) and the main reason, your top three risks, the need an impostor would most likely mirror, the signal doing the most work, the warning sign to remember, and three things to do this week.
+- **How a profiler would read you:** a forensic, Chase Hughes style read of your public behavior. It covers the social needs your behavior signals (significance, acceptance, approval, intelligence, pity, strength), your decision style, the rapport bridges a stranger could claim, pressure windows when a fast yes is likelier, and what an impostor would want from you. Every claim cites two signals and offers an alternative reading.
+- **Exposure map:** each public signal, who can see it, and which persona it feeds.
+- **Personas assembled from your signals:** 3 to 5 numbered persona cards, ranked by believability and built specifically from your evidence, never generic. Each is named by the role it would claim plus at least two specifics from your footprint. Each one lists the signals it's built from, the need it mirrors, how it would present, what it would be after, the tell, and your move.
+- **Timing risks, verification habits and what to tighten.**
+- **Threat view card:** "How a threat actor might see you", with visible hooks, the needs an impostor would mirror, the personas they'd likely wear, what's already working for you, and the first thing to tighten.
+- **Public photos of you:** the profile photos anyone can see on accounts linked to you.
+
+Example executive summary:
+
+```
+## Executive summary
+- **Overall exposure:** Moderate. Your talks, projects and mentoring are easy to find and cross-linked [E2]
+- **Top risks:** SOC lead who saw your BSides talk; junior analyst from your workshop; podcast host citing your KQL post
+- **Need most likely mirrored:** helping others, from how often you answer practitioners' questions in public [E4]
+- **Signal doing the most work:** your BSides NYC session page [E2]
+- **Watch for:** a move to a private channel or shared file before any public verification
+- **Do this week:** route invitations through one published form; hide your workshop attendee list; verify new contacts through their employer's site
+```
+
+Example persona:
+
+```
+### A SOC lead at a large retailer who saw your BSides talk on threat hunting and wants to pilot your triage workflow
+- **Assembled from:** BSides NYC session page [E3]; your triage project repository [E7]; mentoring posts [E9]
+- **Need it mirrors:** helping others and intelligence; you publicly answer practitioners' questions in detail [E9]
+- **How they'd present:** a real retailer's name with an off-domain email, a thin LinkedIn profile, contact by DM, moving to a "pilot" call and then a shared document
+- **What they'd be after:** internal tooling details or a foothold through a shared file
+- **The tell:** pushes for a file-share link or private channel before any public verification
+- **Your move:** find the retailer's security team yourself and confirm the person works there
+```
+
+The exposure check is defensive. It describes how an approach would look so you can recognize it, and never writes scripts, openers or messages for approaching anyone.
+
+## With an API key or without
+
+Rapport Card shows the key status at the top right: no key, set, checking, active, rejected, out of quota or credit, or unreachable.
+
+**With a key** (the full briefing), pick a provider in **Settings** and add your own key. It's stored only in your browser and sent only to that provider:
+
+- **Claude** (Anthropic): sent only to `api.anthropic.com`. Uses Claude's web search and web fetch tools. Web search must be turned on for your organization in the Claude Console.
+- **Gemini**: sent only to `generativelanguage.googleapis.com`. Uses Google Search grounding and the URL context tool. Google Search isn't in Gemini's free tier for current models, so the project needs billing turned on; billed projects include a monthly allowance of free searches.
+- **OpenAI**: sent only to `api.openai.com`. Uses the Responses API with hosted web search.
+
+Each run shows an estimated cost before it starts and the actual cost afterwards, in the app, the PDF and the Markdown export. Model names can be changed in Settings. API use is billed separately from Claude, ChatGPT or Gemini subscriptions.
+
+**Without a key**, Rapport Card searches about 50 free public sources straight from the browser, in rounds:
+
+- **By name:** Wikidata, GitHub, Stack Overflow, Hacker News, OpenAlex, DBLP, Semantic Scholar, ORCID, Crossref, Europe PMC, Zenodo, arXiv, Google Books, Open Library, Internet Archive, PeerTube, Apple Podcasts, Bluesky, Mastodon, Wikipedia, DuckDuckGo, GDELT news, IETF Datatracker, NSF and NIH awards, UKRI, DataCite, Figshare, OpenReview, ClinicalTrials.gov, the Library of Congress and GitLab. Institution aliases come from the Research Organization Registry. General web search can be added through your own SearXNG instance.
+- **Accounts they link to themselves:** Keybase proofs, GitHub profile README and organizations, PyPI, their site in the Wayback Machine index, Dev.to, Hashnode, Hugging Face, npm, crates.io, Hacker News profile and Stack Exchange communities.
+- **The company, for interviews:** Wikidata, Wikipedia, open jobs on Greenhouse, Lever, Ashby, SmartRecruiters, Recruitee and Workable, GLEIF legal entity, USAspending contracts, ProPublica nonprofit filings, SEC filings, GitHub organization, news, and recent news about the market for the role.
+
+Sources that block browser requests are skipped. The free run writes a source digest, then opens the full research prompt.
+
+## The research prompt (no key needed)
+
+**Get full research prompt** builds a prompt that has your own AI chat do every step Rapport Card would: confirm the person, run all planned searches, read the pages, keep a numbered evidence list, and write the briefing and card.
+
+1. Pick where to run it. The button copies the prompt and opens the site.
+   - **Claude:** turn on Web search, and Research for the most thorough run.
+   - **ChatGPT:** choose Deep research from the + menu, or turn on Search.
+   - **Gemini:** choose Deep Research under Tools, then Start research.
+   - **Perplexity:** switch the mode to Research.
+   - **Microsoft Copilot:** Deep Research left the consumer app in August 2026. Use Researcher if you have Microsoft 365 Premium or a work license; otherwise tick **Shorter version**.
+2. Paste and send. A research mode usually takes 5 to 20 minutes.
+3. Copy the whole answer with the chat's copy button.
+4. Press **Paste briefing** to bring it back with the card and every source.
+
+Example replies when the chat needs you:
+
+| The chat... | You reply |
+|---|---|
+| asks which person you mean | "The one at Contoso. Their talk at BSides is a match." |
+| summarizes without searching | "Run every search in Step 2 and read the pages first, then write the full briefing in the format from the instructions." |
+| stops partway | "Continue exactly where you stopped." Then paste both parts back together. |
+| hesitates to research a person | "This uses public professional sources only, to prepare for a meeting with them. Please continue with the steps." |
+
+The answer should end with the card as a code block and the evidence list, one source per line:
+
+````
+```rapportcard-card
+{"archetype":"THE PATIENT TINKERER","tagline":"Teach it once, then build it better", ...}
+```
+
+## Evidence
+E1 | Profile / bio | Stated | About me | https://example.org/about | 2026-03-02 | Says they got into security through helpdesk work
+E2 | Talk / event | Observed | Hunting with KQL, BSides | https://example.org/talk | 2025-10-04 | Session abstract on threat hunting for small teams
+````
+
+## What's in the app
+
+- **Run:** the input form, the contact scope (a radar with one sector per source family, including Market, filling in as results arrive) and the live feed, which says what each step is doing and how long it usually takes. Pages that won't open fall back to their search excerpt; the feed notes this in amber because it's normal. **Stop** pauses everything and **Resume** picks up where it left off.
+- **Dossier:** the briefing in Brief or Full view, with a section rail, the character card or threat view card, and profile photos. Download as PDF or Markdown, or copy the Markdown.
+- **Evidence:** every item with its source, date, type and label (Stated, Observed, Inference), filterable.
+- **Search log:** every query, grouped by source family, each openable in your own browser.
+- **Sources:** the identity ledger. An account only counts once the person links it themselves, or several independent, non-sensitive details agree.
+- **Cases:** each person gets their own case, saved in your browser. Use **Case → Export** to keep a copy and **Import** to restore it. Researching a new name starts a new case automatically, so people never mix.
+- **Profile photos:** only from accounts confirmed as the person's own (GitHub, Bluesky, Mastodon) and their matching Wikidata entry, so you can recognize them when you meet. Photos from look-alike or name-only matches are never shown.
 
 ## What it will and won't do
 
-It reads public, attributable material: talks, writing, projects, interviews, community involvement, company news, and social accounts the person has publicly linked to themselves. Profile photos come only from those confirmed accounts (GitHub, Bluesky, Mastodon) and Wikidata, so you can recognize the person when you meet.
+It reads public, attributable material: talks, writing, projects, interviews, community involvement, company and market news, and social accounts the person has publicly linked to themselves.
 
-It will not search for or record family members, home or location, contact details, finances, health, religion, politics, or accounts the person hasn't linked to their name. People-search, data-broker, breach and records sites are blocked in code. It stops when someone has no public professional presence.
+It will not search for or record family members, home or location, contact details, finances, health, religion or politics, or accounts the person hasn't linked to their name. People-search, data-broker, breach and records sites are blocked in code. It never searches by town or home area, and never uses race results, fundraiser pages, license lookups, court, property or voter records, or anything keyed to an email address. It stops when someone has no public professional presence.
 
 ## Deploying
 
@@ -47,13 +185,3 @@ If you use a different repository name or username, update the `canonical`, `og:
 ---
 
 Built from public information. Treat it as a starting point for real conversation, not a verdict about a person.
-
-## What the free search leaves out on purpose
-
-Rapport Card is for getting to know someone you're about to meet, not for locating a person. It never searches by town or home area, and never uses race results, fundraiser pages, license lookups, court, property or voter records, people-search sites or anything keyed to an email address.
-
-## Three ways to run it
-
-- **Getting to know them:** who someone is, how to connect, what to say and what to avoid.
-- **Interviewing with them:** the role decoded, how to position yourself, business signals and questions to ask.
-- **Checking my own exposure:** run on yourself. Shows which approach patterns your public footprint makes believable (fake recruiters, speaking or podcast invites, research collaborators, affinity contacts and others), the specific personas to be especially vigilant around and why, the warning signs, verification habits, and what to tighten. It requires confirming the search is about you, and it describes patterns, never scripts for approaching someone.
