@@ -31,9 +31,9 @@ There's no third-party search service and no server. Model names for each provid
 
 ## What it will and won't do
 
-It reads public, attributable material: talks, writing, projects, interviews, community involvement, company news, and social accounts the person has publicly linked to themselves.
+It reads public, attributable material: talks, writing, projects, interviews, community involvement, company news, and social accounts the person has publicly linked to themselves. Profile photos come only from those confirmed accounts (GitHub, Bluesky, Mastodon) and Wikidata, so you can recognize the person when you meet.
 
-It will not search for or record family members, home or location, contact details, photos, finances, health, religion, politics, or accounts the person hasn't linked to their name. People-search, data-broker, breach and records sites are blocked in code. It stops when someone has no public professional presence.
+It will not search for or record family members, home or location, contact details, finances, health, religion, politics, or accounts the person hasn't linked to their name. People-search, data-broker, breach and records sites are blocked in code. It stops when someone has no public professional presence.
 
 ## Deploying
 

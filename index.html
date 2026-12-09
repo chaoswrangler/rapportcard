@@ -289,6 +289,17 @@ th{font-weight:600;font-size:12.5px;color:var(--muted)}
 .statblock.use .st{color:var(--hi);max-width:64ch}
 .cite{display:inline-block;white-space:nowrap;font-family:var(--dot);font-weight:900;font-size:11px;color:var(--teal);margin-left:6px;vertical-align:1px}
 .p90sec>*{max-width:none}
+.photos{padding:16px 18px;margin-bottom:18px}
+.photos .phead h3{margin:0 0 4px}
+.photos .phead p{margin:0 0 12px;color:var(--muted);font-size:14px;max-width:80ch}
+.pgrid{display:flex;flex-wrap:wrap;gap:14px}
+.ph{display:flex;flex-direction:column;align-items:center;gap:6px;width:112px;text-decoration:none;color:var(--text);font-size:12.5px;text-align:center}
+.ph img{width:96px;height:96px;object-fit:cover;border-radius:50%;box-shadow:0 0 0 2px var(--line),0 0 0 4px rgba(95,208,255,.25);background:rgba(8,19,38,.6)}
+.ph:hover img{box-shadow:0 0 0 2px var(--teal),0 0 0 4px rgba(95,208,255,.4)}
+.ph span{overflow-wrap:anywhere}
+.feed .soft{color:#E8B86B}
+.feed{scrollbar-color:#2B4F9E rgba(8,19,38,.8);scrollbar-width:thin}
+.feed::-webkit-scrollbar{width:8px}.feed::-webkit-scrollbar-track{background:rgba(8,19,38,.8)}.feed::-webkit-scrollbar-thumb{background:#2B4F9E;border-radius:4px}
 .p90krypto{grid-column:1/-1}
 .p90shield{grid-column:1/-1}
 .p90shield .sl{color:var(--teal)}
@@ -1502,7 +1513,7 @@ function viewIdentity(m){
   const c=C();
   m.innerHTML=`<h2>Sources</h2>
   <p class="lede">Keep the person straight. An account or page only counts once it's explicitly cross-linked from a subject-controlled source, or corroborated by several independent, non-sensitive details. Only confirmed entries feed findings.</p>
-  <div class="note">A matching name, avatar, writing style or city is not enough. Don't try to connect pseudonymous accounts the person hasn't publicly linked to themselves.</div>
+  <div class="note">A matching name, photo, writing style or city is not enough. Don't try to connect pseudonymous accounts the person hasn't publicly linked to themselves.</div>
   <table><thead><tr><th style="width:28%">Source or account</th><th>Linking evidence</th><th style="width:150px">Status</th><th>Conflict</th><th></th></tr></thead><tbody>
   ${c.ledger.map(l=>`<tr data-id="${l.id}"><td><input type="text" data-f="account" value="${esc(l.account)}">${/^https?:/.test(l.account)?`<a class="arch" href="https://web.archive.org/web/*/${esc(l.account)}" target="_blank" rel="noopener">Archived copies</a>`:''}</td><td><textarea data-f="evidence" style="min-height:44px">${esc(l.evidence)}</textarea></td><td><span class="badge st-${l.status}">${l.status}</span><select data-f="status" style="margin-top:6px">${['confirmed','provisional','rejected'].map(s=>`<option ${s===l.status?'selected':''}>${s}</option>`).join('')}</select></td><td><input type="text" data-f="conflict" value="${esc(l.conflict)}"></td><td><button class="btn sm ghost" data-rm>×</button></td></tr>`).join('')||`<tr><td colspan="5" class="status">No entries yet. Extracting evidence with a URL adds one automatically.</td></tr>`}
   </tbody></table>
@@ -1525,8 +1536,9 @@ function viewDossier(m){
   <div class="row" style="margin-bottom:18px">${costText(c,true)?`<span class="pill cost" title="${esc(costText(c))}">${esc(costText(c,true))}</span>`:''}<span class="pill">${c.evidence.length} evidence items</span><span class="pill">${ran.length} queries logged</span><span class="pill">${conf} confirmed identities</span><span class="pill ${coverage==='rich'?'ok':coverage==='mixed'?'acc':'warn'}">coverage: ${coverage}</span></div>
   ${coverage==='limited'?`<div class="note">With fewer than 5 evidence items the dossier will lean on discovery questions and include a limited-footprint section. That's expected, not a failure.</div>`:''}
   <div class="status" id="ds"></div>
-  <section class="dsec p90sec" id="pbox">${c.portrait?portraitHtml(c):`<div class="p90empty"><div><h3 style="margin-top:0">${isSelf()?'How a threat actor might see you':'Character card'}</h3><p class="lede" style="margin:0">${isSelf()?'Your visible hooks, the motivations an impostor would appeal to, and the personas to watch for, drawn from your public footprint.':'How they seem to see themselves and what to steer clear of, drawn from their own words.'}</p></div><div class="row"><button class="btn teal" id="drawP" ${c.evidence.length?'':'disabled'}>Draw it</button><span class="status" id="pstat"></span></div></div>`}</section>
+  ${photosHtml(c)}  <section class="dsec p90sec" id="pbox">${c.portrait?portraitHtml(c):`<div class="p90empty"><div><h3 style="margin-top:0">${isSelf()?'How a threat actor might see you':'Character card'}</h3><p class="lede" style="margin:0">${isSelf()?'Your visible hooks, the motivations an impostor would appeal to, and the personas to watch for, drawn from your public footprint.':'How they seem to see themselves and what to steer clear of, drawn from their own words.'}</p></div><div class="row"><button class="btn teal" id="drawP" ${c.evidence.length?'':'disabled'}>Draw it</button><span class="status" id="pstat"></span></div></div>`}</section>
   <div class="dwrap"><nav class="drail" id="dtoc" aria-label="Dossier sections"></nav><div class="dossier ${c.dossier?'':'hidden'}" id="dout">${c.dossier?md(c.dossier):''}</div></div>`;
+  if(c.run?.done&&!c.run?.running&&c.photos===undefined){c.photos=[];gatherPhotos(c).then(ph=>{if(ph.length&&tab==='dossier'&&C()===c)render()}).catch(()=>{})}
   const dp=m.querySelector('#drawP');if(dp)dp.onclick=drawPortrait;
   const rp=m.querySelector('#redrawP');if(rp)rp.onclick=()=>{rp.parentElement.insertAdjacentHTML('beforeend','<span class="status" id="pstat" style="margin-left:12px"></span>');drawPortrait()};
   m.querySelector('#gen').onclick=generate;m.querySelector('#rpOpen')?.addEventListener('click',openPromptModal);m.querySelector('#impOpen')?.addEventListener('click',openImport);
@@ -1680,7 +1692,7 @@ async function webFetch(mcp,urls,objective,queries){
   urls=urls.filter(u=>u&&!blockedUrl(u)).slice(0,20);if(!urls.length)return[];
   try{const sch=await getSchema(mcp,'web_fetch');const r=await withRetry(()=>mcp.callTool(SERVER,'web_fetch',fetchArgs(sch,urls,objective.slice(0,200),queries),{signal:runCtl.signal}));
     const pl=payloadOf(r);const errs=pl?.errors||[];
-    if(errs.length){const codes=[...new Set(errs.map(x=>x.code))].join(', ');rlog(`Couldn't read ${errs.length} page${errs.length>1?'s':''} (${codes})`,'warn')}
+    if(errs.length){const why=c=>({not_fetched:'the site blocks automated reading',rate_limited:'the provider was busy',too_many_requests:'the provider was busy',overloaded:'the provider was busy',empty_page:'the page was empty',unavailable:'the site was down'})[c]||'the site didn’t respond';const ws=[...new Set(errs.map(x=>why(x.code)))].join(' or ');rlog(`${errs.length} page${errs.length>1?'s':''} wouldn’t open (${ws}). Using ${errs.length>1?'their':'its'} search excerpt${errs.length>1?'s':''} instead; this is normal.`,'soft')}
     const pages=hitsFrom({results:pl?.results||pl},9000).filter(x=>x.text);
     const last=C().autoLog[C().autoLog.length-1];if(last){last.fetched=[...(last.fetched||[]),...urls];save()}
     if(pages.length===1&&!pages[0].url&&urls.length===1)pages[0].url=urls[0];
@@ -1866,6 +1878,26 @@ function importBriefing(t){
   if(c.portrait&&isSelf()){c.portrait.kind='threat';c.portrait.palette='redline'}
   c.dossier=t.trim();c.freeDigest=false;c.imported=true;c._view='brief';save();return res;
 }
+
+/* ================= Profile photos (self-published, confirmed accounts only) ================= */
+function photoAccounts(c){const r=c.run||{};const H=JSON.parse(JSON.stringify(r.handles||{}));const add=(k,v)=>{v=String(v||'').replace(/^@/,'').trim();if(!v)return;const a=H[k]||(H[k]=[]);if(!a.some(x=>x.toLowerCase()===v.toLowerCase()))a.push(v)};
+  for(const x of r.linkedHandles||[]){const p=String(x.platform||'').toLowerCase();if(/github/.test(p))add('github',x.handle);else if(/bluesky|bsky/.test(p))add('bluesky',x.handle);else if(/mastodon|fediverse/.test(p))add('mastodon',x.handle)}
+  for(const l of c.ledger||[]){if(l.status!=='confirmed')continue;const a=String(l.account||'');let m;
+    if((m=a.match(/^https?:\/\/(?:www\.)?github\.com\/([A-Za-z0-9-]+)\/?$/i))||(m=a.match(/^github:([A-Za-z0-9-]+)$/i)))add('github',m[1]);
+    else if((m=a.match(/bsky\.app\/profile\/([^\/?#]+)/i))||(m=a.match(/^bluesky:(.+)$/i)))add('bluesky',m[1]);
+    else if(m=a.match(/^https?:\/\/([^\/]+)\/@([A-Za-z0-9_]+)\/?$/i))add('mastodon',m[2]+'@'+m[1])}
+  return H}
+async function gatherPhotos(c){c=c||C();const H=photoAccounts(c),out=[];const push=(img,src,profile,handle)=>{if(img&&!out.some(x=>x.img===img))out.push({img,src,profile,handle})};
+  try{
+    for(const h of (H.github||[]).slice(0,2)){const u=await jget(`https://api.github.com/users/${encodeURIComponent(h)}`,9000);if(u?.avatar_url)push(u.avatar_url+(u.avatar_url.includes('?')?'&':'?')+'s=240','GitHub',u.html_url||`https://github.com/${h}`,h)}
+    for(const h of (H.bluesky||[]).slice(0,2)){const u=await jget(`https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=${encodeURIComponent(h)}`,9000);if(u?.avatar)push(u.avatar,'Bluesky',`https://bsky.app/profile/${h}`,h)}
+    for(const h of (H.mastodon||[]).slice(0,2)){const [user,inst]=String(h).split('@');if(!inst)continue;const u=await jget(`https://${inst}/api/v1/accounts/lookup?acct=${encodeURIComponent(user)}`,9000);if(u?.avatar&&!/missing\.png/.test(u.avatar))push(u.avatar_static||u.avatar,'Mastodon',u.url||`https://${inst}/@${user}`,h)}
+    if(c.run?.wdImage)push(`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(c.run.wdImage)}?width=300`,'Wikidata',c.run.wdUrl||'https://www.wikidata.org','');
+  }catch(e){if(e?.code==='cancelled')throw e}
+  c.photos=out.slice(0,6);save();return c.photos}
+function photosHtml(c){const P=c.photos||[];if(!P.length)return '';const me=c.subject.mode==='self';
+  return `<section class="dsec photos" id="photos"><div class="phead"><h3>${me?'Public photos of you':'Profile photos'}</h3><p>${me?'These are the photos anyone can see on profiles linked to you. They make it easier for an impostor to recognize you or borrow your likeness, so check you’re comfortable with each.':'From profiles they link to themselves, so you can recognize them when you meet. Check it’s the same person before relying on it.'}</p></div>
+  <div class="pgrid">${P.map(p=>`<a class="ph" href="${esc(p.profile)}" target="_blank" rel="noopener"><img src="${esc(p.img)}" alt="${esc(p.src)} profile photo${p.handle?' of '+esc(p.handle):''}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.ph').remove()"><span>${esc(p.src)}${p.handle?' · '+esc(p.handle):''}</span></a>`).join('')}</div></section>`}
 /* ================= Free public sources (no API key) ================= */
 async function jget(url,ms=14000){
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms),on=()=>ctl.abort();runCtl?.signal.addEventListener('abort',on,{once:true});
@@ -1948,7 +1980,7 @@ const FREE_SOURCES_2=[
      const facts=Object.entries(WD_PROPS).map(([p,l])=>{const v=wdVals(ent,p).map(x=>L[x.id]||'').filter(Boolean);return v.length?`${l}: ${v.slice(0,5).join(', ')}`:''}).filter(Boolean);
      const txt=`${it.description||''}. ${facts.join('; ')}`;const sc2=freeScore(`${it.label} ${txt}`,s);
      out.push({cat:'identity',type:'Profile / bio',url:`https://www.wikidata.org/wiki/${it.id}`,title:`Wikidata: ${it.label}`,text:txt,sc:sc2,profile:true});
-     if(sc2>=freeTH(s)){for(const [p,k] of Object.entries(WD_IDS))for(const v of wdVals(ent,p))addH(ctx,k,typeof v==='string'?v:'');const wp=ent.sitelinks?.enwiki?.title;if(wp)ctx.wikiTitle=wp}}
+     if(sc2>=freeTH(s)){for(const [p,k] of Object.entries(WD_IDS))for(const v of wdVals(ent,p))addH(ctx,k,typeof v==='string'?v:'');const wp=ent.sitelinks?.enwiki?.title;if(wp)ctx.wikiTitle=wp;const im=wdVals(ent,'P18')[0];if(typeof im==='string'&&!ctx.wdImage){ctx.wdImage=im;ctx.wdUrl=`https://www.wikidata.org/wiki/${it.id}`}}}
    return out}],
  ['DuckDuckGo',async(s,N)=>{const r=await jsonp(`https://api.duckduckgo.com/?q=${E(N)}&format=json&no_html=1&skip_disambig=1`);if(!r?.AbstractText)return[];
    return [{cat:'press',type:'Profile / bio',url:r.AbstractURL||`https://duckduckgo.com/?q=${E(N)}`,title:`${r.Heading||N} (${r.AbstractSource||'summary'})`,text:r.AbstractText,sc:freeScore(r.Heading+' '+r.AbstractText,s)}]}],
@@ -2153,7 +2185,7 @@ async function runFree(){
   const nm=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,' ');
   if((c.evidence.length||c.dossier||c.portrait)&&c.runName&&nm(c.runName)!==nm(s.name)){const n=blankCase();n.id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);n.subject=JSON.parse(JSON.stringify(s));
     c.subject=c.runSubject?JSON.parse(JSON.stringify(c.runSubject)):{...s,name:c.runName};store.cases[n.id]=n;store.current=n.id;c=n;s=c.subject;renderCases()}
-  c.evidence=[];c.ledger=[];c.dossier='';c.portrait=null;c.qstatus={};c.freeDigest=true;c.runName=s.name;c.runSubject=JSON.parse(JSON.stringify(s));
+  c.evidence=[];c.ledger=[];c.dossier='';c.portrait=null;c.photos=undefined;c.qstatus={};c.freeDigest=true;c.runName=s.name;c.runSubject=JSON.parse(JSON.stringify(s));
   c.run={phases:{},log:[{msg:`Starting a free search for ${s.name.trim()}. No API key, so this uses free public sources only and costs nothing. Three rounds: sources searched by name, then accounts and websites they link to themselves, then their company. Usually 1 to 2 minutes.`,kind:'step',t:Date.now()}],hits:[],pages:[],started:Date.now(),done:false,running:true,free:true};c.autoLog=[];save();render();
   const N=s.name.trim(),co=(list(s.orgs)[0]||s.detail||'').trim();const ctx={co:isInt()||co?co:'',linked:[],handles:{},seAccounts:[]};
   try{
@@ -2173,7 +2205,8 @@ async function runFree(){
     if(hk.length||ctx.seAccounts.length){rlog(`Round 2: following accounts they link to themselves (${hk.map(k=>`${k} ${ctx.handles[k].slice(0,2).join(', ')}`).join('; ')||'Stack Exchange'})`,'step');await pool(HANDLE_SOURCES.filter(([n])=>n==='Keybase'),1,runSrc);await pool([...HANDLE_SOURCES.filter(([n])=>n!=='Keybase'),...HANDLE_SOURCES_3],4,runSrc)}
     else rlog('Round 2 skipped: no account they link to themselves was found in round 1.');
     if(ctx.co){rlog(`Company round: ${ctx.co}`,'step');await pool([...COMPANY_SOURCES,...COMPANY_SOURCES_3,...(isInt()||/foundation|association|society|nonprofit|charity|institute/i.test(ctx.co)?COMPANY_SOURCES_4:[]),...companyOld],4,runSrc)}
-    c.run.handles=ctx.handles;
+    c.run.handles=ctx.handles;if(ctx.wdImage){c.run.wdImage=ctx.wdImage;c.run.wdUrl=ctx.wdUrl}
+    {const ph=await gatherPhotos(c);if(ph.length)rlog(`Found ${ph.length} profile photo${ph.length>1?'s':''} on accounts ${s.mode==='self'?'linked to you':'they link to themselves'}`,'ok')}
     setPhase('find','done');setPhase('resolve','active');
     {const best=new Map();for(const x of all){const k=(x.url||'')+'|'+(x.company?'c':'p');const o=best.get(k);if(!o||(x.sc>o.sc))best.set(k,x)}all.length=0;all.push(...best.values())}
     const TH=freeTH(s),likely=all.filter(x=>x.sc>=TH||x.linked),possible=all.filter(x=>x.sc>=2&&x.sc<TH&&!x.company);
@@ -2265,7 +2298,7 @@ async function startRun(){
     c.subject=c.runSubject?JSON.parse(JSON.stringify(c.runSubject)):{...s,name:c.runName};
     store.cases[n.id]=n;store.current=n.id;c=n;s=c.subject;renderCases();
     toast('Started a new case. Your earlier research is still in the case menu.')}
-  c.evidence=[];c.ledger=[];c.dossier='';c.portrait=null;c.qstatus={};
+  c.evidence=[];c.ledger=[];c.dossier='';c.portrait=null;c.photos=undefined;c.qstatus={};
   c.runName=s.name;c.runSubject=JSON.parse(JSON.stringify(s));
   c.run={phases:{},log:[],hits:[],candidates:null,started:Date.now(),done:false,running:true,session:newSession(),provider:LLM().label};c.imported=false;
   c.run.log.push({msg:`Starting research on ${s.name.trim()} with ${LLM().label}. A full run usually takes 3 to 6 minutes and goes through 7 steps; each one is described here as it starts. You can stop at any time and resume later.${costLine()?' '+costLine():''}`,kind:'step',t:Date.now()});c.autoLog=[];save();render();
@@ -2451,6 +2484,7 @@ ${b.map((x,i)=>`[${i+1}] ${x.title} | ${x.url}\n    ${x.text.slice(0,240)}`).joi
   await generate();
   if(dossierCtl?.signal.aborted){C().run.phases.write='stopped';save();renderNav();return}
   C().run.phases.write=C().dossier?'done':'stopped';save();renderNav();
+  {const ph=await gatherPhotos(C());if(ph.length){rlog(`Found ${ph.length} profile photo${ph.length>1?'s':''} on confirmed accounts`,'ok');render()}}
   if(C().dossier&&!C().portrait)await drawPortrait();
   runSummary();
 }
