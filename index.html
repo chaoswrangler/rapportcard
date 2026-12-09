@@ -326,6 +326,16 @@ th{font-weight:600;font-size:12.5px;color:var(--muted)}
 @media (max-width:760px){.xtiles{grid-template-columns:1fr}}
 .dsec>.xtiles,.dsec>.pcard{max-width:none}
 .xt:nth-child(even):last-child{grid-column:1/-1}
+.dsec>.rfgrid{max-width:none}
+.rfgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:6px}
+.rfcard{padding:14px 16px;background:rgba(8,19,38,.7);box-shadow:inset 0 0 0 1px var(--line)}
+.rfh{font-weight:700;color:var(--hi);font-size:15.5px;margin-bottom:8px}
+.rfcols{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;font-size:12.5px;color:var(--muted);padding-bottom:4px;border-bottom:1px solid var(--line)}
+.rfrow{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;padding:8px 0;border-bottom:1px solid rgba(95,208,255,.1);font-size:14px;line-height:1.45}
+.rfrow:last-child{border-bottom:0}
+.rf{color:var(--text)}
+.ra{color:#5EF0B0}
+@media (max-width:860px){.rfgrid{grid-template-columns:1fr}}
 .p90krypto{grid-column:1/-1}
 .p90shield{grid-column:1/-1}
 .p90shield .sl{color:var(--teal)}
@@ -1622,6 +1632,13 @@ function styleSelf(out,secs){
         return `<div class="xt"><div class="xl">${esc(label)}</div>${parts&&parts.length>1?`<ol>${parts.map(x=>`<li>${x.replace(/\.\s*$/,'')}</li>`).join('')}</ol>`:`<div class="xv">${html}</div>`}</div>`});
       const grid=document.createElement('div');grid.className='xtiles';grid.innerHTML=tiles.join('');ul.replaceWith(grid)}
     const anchor=ex.nextSibling;['photos','pbox'].forEach(id=>{const el=document.getElementById(id);if(el&&!out.contains(el))out.insertBefore(el,anchor)})}
+  const lo=secs.find(s=>/look out for/i.test(s.querySelector('h2')?.textContent||''));
+  if(lo&&!lo.dataset.styled){lo.dataset.styled='1';lo.classList.add('dsec-flags');const ul=lo.querySelector(':scope > ul');
+    if(ul){const groups=[];[...ul.children].forEach(el=>{if(el.tagName==='LI'){const sub=el.querySelector(':scope > ul');groups.push({li:el,sub});if(sub)sub.remove()}else if(el.tagName==='UL'&&groups.length&&!groups[groups.length-1].sub)groups[groups.length-1].sub=el});
+      const cards=groups.map(({li,sub})=>{const st=li.querySelector('strong');const label=st?st.textContent.replace(/:\s*$/,''):li.textContent.replace(/:\s*$/,'');
+        const rows=sub?[...sub.children].map(x=>{const hh=x.innerHTML;const i=hh.lastIndexOf(': ');return i>0?`<div class="rfrow"><div class="rf">${hh.slice(0,i)}</div><div class="ra">${hh.slice(i+2)}</div></div>`:`<div class="rfrow"><div class="rf">${hh}</div><div class="ra"></div></div>`}).join(''):'';
+        return `<div class="rfcard"><div class="rfh">${esc(label)}</div><div class="rfcols"><span>Red flag</span><span>What to do</span></div>${rows}</div>`});
+      const g=document.createElement('div');g.className='rfgrid';g.innerHTML=cards.join('');ul.replaceWith(g)}}
   const ps=secs.find(s=>/assembled from|personas to watch|vigilant/i.test(s.querySelector('h2')?.textContent||''));
   if(ps&&!ps.dataset.styled){ps.dataset.styled='1';ps.classList.add('dsec-personas');let n=0,card=null;
     [...ps.childNodes].forEach(el=>{if(el.nodeName==='H2')return;if(el.nodeName==='H3'){card=document.createElement('div');card.className='pcard';n++;const rk=document.createElement('span');rk.className='prank';rk.textContent=n;el.prepend(rk);ps.insertBefore(card,el);card.appendChild(el);return}if(card)card.appendChild(el)})}

@@ -120,6 +120,8 @@ Example persona:
 
 ![A numbered persona card assembled from the user's own signals](assets/screens/exposure-persona.png)
 
+![Red-flag checklist with what to do for each flag](assets/screens/red-flags.png)
+
 
 ## With an API key or without
 
