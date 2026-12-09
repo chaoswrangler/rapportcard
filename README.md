@@ -51,3 +51,9 @@ Built from public information. Treat it as a starting point for real conversatio
 ## What the free search leaves out on purpose
 
 Rapport Card is for getting to know someone you're about to meet, not for locating a person. It never searches by town or home area, and never uses race results, fundraiser pages, license lookups, court, property or voter records, people-search sites or anything keyed to an email address.
+
+## Three ways to run it
+
+- **Getting to know them:** who someone is, how to connect, what to say and what to avoid.
+- **Interviewing with them:** the role decoded, how to position yourself, business signals and questions to ask.
+- **Checking my own exposure:** run on yourself. Shows which approach patterns your public footprint makes believable (fake recruiters, speaking or podcast invites, research collaborators, affinity contacts and others), the specific personas to be especially vigilant around and why, the warning signs, verification habits, and what to tighten. It requires confirming the search is about you, and it describes patterns, never scripts for approaching someone.

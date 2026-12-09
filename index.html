@@ -459,7 +459,9 @@ input[type=password]:focus{border-bottom-color:var(--amber)}
 .welcome{display:block;padding:22px 26px 20px}
 .welcome h3{font-size:26px;margin:0 0 6px}
 .welcome .wlede{font-size:16px;margin:0 0 16px;color:var(--text)}
-.wsteps{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.wsteps{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:1100px){.wsteps{grid-template-columns:repeat(2,1fr)}}
+.wsteps i{font-style:normal;color:var(--text)}
 .wsteps li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:rgba(8,19,38,.6);box-shadow:inset 0 0 0 1px var(--line)}
 .wn{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--amber);color:#02101E;font-family:var(--disp);font-weight:700;font-size:15px}
 .wsteps b{display:block;color:var(--hi);font-size:15px}
@@ -576,6 +578,16 @@ input[type=password]:focus{border-bottom-color:var(--amber)}
 @media (max-width:680px){.brandrow .brand{display:none}.cmd{grid-template-columns:44px minmax(0,1fr)!important}.homewolf{width:36px;height:36px;min-width:36px;margin:0}}
 @media (max-width:420px){#setBtn{font-size:10px;letter-spacing:.3px}}
 .plats{display:flex;flex-wrap:wrap;gap:8px}
+.rpx{margin:10px 0;padding:10px 14px;background:rgba(8,19,38,.6);box-shadow:inset 0 0 0 1px var(--line)}
+.rpx summary{cursor:pointer;color:var(--teal);font-weight:600}
+.rpx-list{margin:10px 0 2px;padding-left:18px}
+.rpx-list li{margin:8px 0;font-size:14.5px;line-height:1.5;color:var(--text)}
+.rpx-list li b{color:var(--hi)}
+.rpx-say{margin-top:6px;padding:8px 10px;background:rgba(95,208,255,.07);box-shadow:inset 0 0 0 1px rgba(95,208,255,.25);color:var(--text)}
+.rpx-say span{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.rpx-note{font-size:14px;color:var(--muted);margin:8px 0}
+.rpx-ex{white-space:pre-wrap;word-break:break-word;font-size:12.5px;line-height:1.5;margin:0;padding:10px 12px;background:rgba(2,10,22,.8);box-shadow:inset 0 0 0 1px var(--line);color:var(--text);max-height:280px;overflow:auto}
+
 .occ.prov{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .pill.cost{border-color:rgba(94,240,176,.5);color:#5EF0B0}
 
@@ -599,6 +611,10 @@ input[type=password]:focus{border-bottom-color:var(--amber)}
 .sform .keyreq .kdot{margin-top:7px}
 .sform .keyreq .row{grid-column:2;justify-content:flex-start;flex-wrap:wrap}
 @media (max-width:760px){.casebox .menu{position:fixed;right:10px;left:auto;top:58px;z-index:80;width:min(300px,calc(100vw - 20px));background:#081530;box-shadow:0 12px 40px rgba(0,0,0,.6)}}
+.selfok{display:flex;gap:10px;align-items:flex-start;margin:14px auto 0;width:min(760px,100%);text-align:left;padding:12px 14px;background:rgba(95,208,255,.06);box-shadow:inset 0 0 0 1px rgba(95,208,255,.3);font-size:14px;line-height:1.45;color:#C9DAF2}
+.selfok input{margin-top:3px}
+.occ{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:760px){.occ{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -716,7 +732,19 @@ INTERVIEW PREP ORDER (use only when Mode is INTERVIEW PREP; same brevity, voice,
 ## Where it could go wrong (3 bold parent bullets naming the misstep, each with **Looks like:**, **Why it lands badly:** (cited), **Do instead:**)
 ## Research notes (method, sources, executed searches, open questions, as in REQUIRED ORDER)
 
-FINAL CHECK before returning: exactly the sections above and no others; bullet and section length limits met; count the reader-facing bullets; if more than half are about their job, rewrite until the person leads (mine work material for human signals, or replace job bullets with discovery questions); the reader would come away knowing them as a person, not just their career; no method vocabulary or restated instructions outside Research notes; every reader-facing bullet ends in something to do, say or notice; field card usable on its own; consequential inferences note a plausible alternative briefly where it changes the advice; identity and attribution; each motive has an anchor and label; whole person not usefulness; five usable approaches with natural lines; no unsupported sparse-footprint claims; bullets only; no duplicates, generic praise, jargon, em dashes, or staccato fragment runs and mic-drop closers; self-protection kept separate; no caveat reversals; check that every opener sounds natural when spoken. Never suggest outreach the user didn't ask for.
+SELF-CHECK ORDER (use only when Mode is SELF-CHECK. The subject is the reader: write to them as "you". This is a defensive review of their own public footprint. Describe approach patterns and their warning signs at the level of patterns. Never write an approach script, opener, pitch, message or step-by-step plan someone could use on them. Rank patterns and personas only by how believable the subject's own public footprint would make them, so the subject knows where to be most careful; describe each persona by the role it would claim and the reasoning, never by how to play it. Same brevity, voice, evidence and guardrail rules apply.)
+# Your exposure check: [Name]
+- One line: what was searched and how much public footprint there is. One line: overall exposure (low, moderate or high) and the main reason.
+## At a glance (exactly 6 short lines: your most exposed pattern; the persona to be most vigilant around; the signal that powers it most; the warning sign to remember; the verification habit to adopt; the one thing to tighten first)
+## Exposure map (5–8 bold parent bullets, each a public signal about you, cited, with **Makes believable:** which approach patterns it supports and **Who can see it:** how public it is)
+## Approach patterns you're most exposed to (3–6 ### headings ranked by how much evidence supports each, chosen from: fake recruiter or hiring manager; speaking, podcast or award invitation; research or open-source collaborator; journalist or analyst; investor, advisor or board offer; affinity contact (shared hobby, cause, school or community); romance or friendship slow build; vendor, partner or customer insider. Each has exactly 4 bullets: **What it looks like:** a pattern-level description; **Built on:** the cited signals it would draw on; **Warning signs:** 3 specific tells in one line; **Check it:** how to verify through a channel you find yourself)
+## Personas to be especially vigilant around (3–5 bold parent bullets, ranked. Each names a specific persona by the role and affiliation it would claim, built from your footprint, for example "a recruiter from a company you've publicly praised" or "a fellow speaker from a conference you've presented at". Each has exactly 4 sub-bullets: **Why you're more exposed to this one:** the rationale in 1–2 sentences, citing the signals it would mirror and the motivation it would appeal to (recognition, mission, career growth, helping others, curiosity, belonging), said without judgment; **How they'd present:** 2–3 sentences so you'd recognize it: the identity and credentials they'd claim, what their profile would likely look like (new or thin account, borrowed photos, a real company name with an off-domain email, mutual connections that don't hold up), the channel they'd likely use, the general shape of the first contact (described, never quoted or written out as a message), and how it would escalate over the following contacts; **The tell:** the moment this persona would give itself away, such as an unusual ask, a move to a private channel, urgency or secrecy; **Your move:** one verification step that settles it)
+## Timing risks (2–4 bullets on recent or time-bound signals, such as a job change, open-to-work signal, launch, upcoming talk or travel announcement, each dated and cited, with how long the raised risk likely lasts; or one line saying none were found)
+## Verification habits (4–6 bullets: concrete checks to make routine, tied to your top patterns)
+## What to tighten (4–6 bullets ranked by how much each removes: the exact detail, where it is (cited), and the change: remove, make private, generalize, or keep on purpose because it serves you)
+## Research notes (method, sources, executed searches, what was not found, as in REQUIRED ORDER)
+
+FINAL CHECK before returning (in SELF-CHECK: the person-first rule does not apply; there must be no scripts, openers, quoted or drafted messages, or instructions for approaching the subject anywhere, and How they'd present stays a description for recognizing an approach): exactly the sections above and no others; bullet and section length limits met; count the reader-facing bullets; if more than half are about their job, rewrite until the person leads (mine work material for human signals, or replace job bullets with discovery questions); the reader would come away knowing them as a person, not just their career; no method vocabulary or restated instructions outside Research notes; every reader-facing bullet ends in something to do, say or notice; field card usable on its own; consequential inferences note a plausible alternative briefly where it changes the advice; identity and attribution; each motive has an anchor and label; whole person not usefulness; five usable approaches with natural lines; no unsupported sparse-footprint claims; bullets only; no duplicates, generic praise, jargon, em dashes, or staccato fragment runs and mic-drop closers; self-protection kept separate; no caveat reversals; check that every opener sounds natural when spoken. Never suggest outreach the user didn't ask for.
 </script>
 
 <script>
@@ -730,6 +758,8 @@ function load(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.cases&&
 function save(){C().updated=Date.now();try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}}
 const C=()=>store.cases[store.current];
 const isInt=()=>C().subject.mode==='interview';
+const isSelf=()=>C().subject.mode==='self';
+const modeLine=m=>m==='interview'?'INTERVIEW PREP (use the INTERVIEW PREP ORDER below instead of REQUIRED ORDER)':m==='self'?'SELF-CHECK (use the SELF-CHECK ORDER below instead of REQUIRED ORDER). The user is the subject and is reviewing their own exposure.':'Get to know someone (use REQUIRED ORDER)';
 const hasId=s=>!!s.name.trim();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const list=s=>String(s||'').split(/[,\n;]/).map(x=>x.trim()).filter(Boolean);
@@ -1477,7 +1507,7 @@ function viewDossier(m){
   const conf=c.ledger.filter(l=>l.status==='confirmed').length;
   const ready=hasId(c.subject)||(isInt()&&!!(c.subject.jobDesc||'').trim());
   const coverage=c.evidence.length>=12?'rich':c.evidence.length>=5?'mixed':'limited';
-  m.innerHTML=`<div class="dbar"><h2>${c.freeDigest&&NEEDKEY()?'Source digest':isInt()?'Interview briefing':'Dossier'}</h2>
+  m.innerHTML=`<div class="dbar"><h2>${c.freeDigest&&NEEDKEY()?'Source digest':isInt()?'Interview briefing':isSelf()?'Exposure check':'Dossier'}</h2>
     <div class="row">${c.dossier?`<div class="seg" role="tablist"><button class="${(c._view||'brief')==='brief'?'on':''}" data-view="brief">Brief</button><button class="${c._view==='full'?'on':''}" data-view="full">Full</button></div>`:''}${NEEDKEY()?`<button class="btn teal" id="rpOpen">Get research prompt</button><button class="btn teal" id="impOpen">Paste briefing</button>`:''}<button class="btn pri" id="gen" ${ready?'':'disabled'}>${NEEDKEY()?'Add API key for full briefing':c.dossier&&!c.freeDigest?'Rewrite':'Write dossier'}</button><button class="btn hidden" id="stop">Stop</button>${c.dossier?'<button class="btn teal" id="cpd">Copy Markdown</button><button class="btn teal" id="dlm">Download .md</button><button class="btn teal" id="pdf">Download PDF</button>':''}</div></div>
   <div class="row" style="margin-bottom:18px">${costText(c,true)?`<span class="pill cost" title="${esc(costText(c))}">${esc(costText(c,true))}</span>`:''}<span class="pill">${c.evidence.length} evidence items</span><span class="pill">${ran.length} queries logged</span><span class="pill">${conf} confirmed identities</span><span class="pill ${coverage==='rich'?'ok':coverage==='mixed'?'acc':'warn'}">coverage: ${coverage}</span></div>
   ${coverage==='limited'?`<div class="note">With fewer than 5 evidence items the dossier will lean on discovery questions and include a limited-footprint section. That's expected, not a failure.</div>`:''}
@@ -1489,7 +1519,7 @@ function viewDossier(m){
   m.querySelector('#gen').onclick=generate;m.querySelector('#rpOpen')?.addEventListener('click',openPromptModal);m.querySelector('#impOpen')?.addEventListener('click',openImport);
   m.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{c._view=b.dataset.view;save();render()});
   const cp=m.querySelector('#cpd');if(cp)cp.onclick=()=>copy(c.dossier+(costText(c)?`\n\n---\n*${costText(c)}.*\n`:''));
-  const dl=m.querySelector('#dlm');if(dl)dl.onclick=()=>{const meta=`<!-- Rapport Card · ${c.subject.name} · ${isInt()?'Interview briefing':'Connection briefing'} · ${stampShort()} · ${c.evidence.length} evidence items · ${c.autoLog.length} searches${costText(c)?' · '+costText(c):''} -->\n\n`;const foot=costText(c)?`\n\n---\n*${costText(c)}. Generated ${stampShort()}.*\n`:'';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([meta+c.dossier+foot],{type:'text/markdown'}));a.download=fileBase()+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+  const dl=m.querySelector('#dlm');if(dl)dl.onclick=()=>{const meta=`<!-- Rapport Card · ${c.subject.name} · ${isInt()?'Interview briefing':isSelf()?'Exposure check':'Connection briefing'} · ${stampShort()} · ${c.evidence.length} evidence items · ${c.autoLog.length} searches${costText(c)?' · '+costText(c):''} -->\n\n`;const foot=costText(c)?`\n\n---\n*${costText(c)}. Generated ${stampShort()}.*\n`:'';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([meta+c.dossier+foot],{type:'text/markdown'}));a.download=fileBase()+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
   const pdfb=m.querySelector('#pdf');if(pdfb)pdfb.onclick=()=>downloadPdf(pdfb);
   m.querySelector('#stop').onclick=()=>stopAll();
 }
@@ -1512,8 +1542,8 @@ function badgeText(t){
 // bold short sub-labels that open a list item or line ("Evidence:", "You'll know when:", "If warm:")
 function boldLeads(html){return html.replace(/(<li>|<p>|<br\s*\/?>)(\s*)([A-Z](?:[\w'’]|&#39;|&#x27;|&rsquo;)*(?:[ \-](?:[\w'’]|&#39;|&#x27;|&rsquo;)+){0,4}):(?=\s)/g,(m,tag,sp,lbl)=>lbl.replace(/&[^;]+;/g,"'").length>34?m:`${tag}${sp}<strong>${lbl}:</strong>`)}
 function badgeify(html){return boldLeads(html).replace(/>([^<]+)</g,(all,t)=>'>'+badgeText(t)+'<')}
-const BRIEF_CONNECT=/field card|who they are|five ways|could go wrong/i,BRIEF_INT=/field card|position yourself|likely themes|questions to ask/i;
-const TOC_SHORT=[[/role decoded/i,'Role decoded'],[/position yourself/i,'Positioning'],[/business signals/i,'Business signals'],[/how they.re seen/i,'Perception'],[/what they care about/i,'What they care about'],[/company and team/i,'Company context'],[/likely themes/i,'Likely themes'],[/questions to ask/i,'Questions to ask'],[/openers and common/i,'Openers'],[/^who they are$|who they are/i,'Who they are'],[/in the conversation/i,'In the conversation'],[/first three/i,'First 3 meetings'],[/could go wrong/i,'Could go wrong'],[/field card/i,'Field card'],[/whole-person/i,'Whole person'],[/seem to decide/i,'How they decide'],[/toolkit/i,'Toolkit'],[/beyond the job/i,'Beyond the job'],[/glance/i,'At a glance'],[/come across/i,'How they come across'],[/persona/i,'Persona'],[/five ways|ways to connect/i,'5 ways in'],[/first three/i,'First 3 meetings'],[/listen for/i,'Listen for'],[/lead with/i,'Lead with'],[/tick/i,'What makes them tick'],[/how they communicate/i,'Language'],[/interests|communit/i,'Interests'],[/reading the quiet|footprint/i,'Reading the quiet'],[/go wrong/i,'Friction'],[/protection/i,'Self-protection'],[/next step/i,'Next step'],[/research notes|search log/i,'Research notes'],[/sources|open questions/i,'Sources']];
+const BRIEF_CONNECT=/field card|who they are|five ways|could go wrong/i,BRIEF_INT=/field card|position yourself|likely themes|questions to ask/i,BRIEF_SELF=/at a glance|vigilant|approach patterns|what to tighten/i;
+const TOC_SHORT=[[/at a glance/i,'At a glance'],[/exposure map/i,'Exposure map'],[/approach patterns/i,'Patterns'],[/vigilant/i,'Personas'],[/timing risks/i,'Timing'],[/verification habits/i,'Verify'],[/what to tighten/i,'Tighten'],[/role decoded/i,'Role decoded'],[/position yourself/i,'Positioning'],[/business signals/i,'Business signals'],[/how they.re seen/i,'Perception'],[/what they care about/i,'What they care about'],[/company and team/i,'Company context'],[/likely themes/i,'Likely themes'],[/questions to ask/i,'Questions to ask'],[/openers and common/i,'Openers'],[/^who they are$|who they are/i,'Who they are'],[/in the conversation/i,'In the conversation'],[/first three/i,'First 3 meetings'],[/could go wrong/i,'Could go wrong'],[/field card/i,'Field card'],[/whole-person/i,'Whole person'],[/seem to decide/i,'How they decide'],[/toolkit/i,'Toolkit'],[/beyond the job/i,'Beyond the job'],[/glance/i,'At a glance'],[/come across/i,'How they come across'],[/persona/i,'Persona'],[/five ways|ways to connect/i,'5 ways in'],[/first three/i,'First 3 meetings'],[/listen for/i,'Listen for'],[/lead with/i,'Lead with'],[/tick/i,'What makes them tick'],[/how they communicate/i,'Language'],[/interests|communit/i,'Interests'],[/reading the quiet|footprint/i,'Reading the quiet'],[/go wrong/i,'Friction'],[/protection/i,'Self-protection'],[/next step/i,'Next step'],[/research notes|search log/i,'Research notes'],[/sources|open questions/i,'Sources']];
 const BEHIND=/research notes|search log|sources and open/i;
 let spy=null;
 function layoutDossier(streaming){
@@ -1524,7 +1554,7 @@ function layoutDossier(streaming){
   const secs=[...out.querySelectorAll('section.dsec:not(.dsec-head)')];
   const view=C()._view||'brief';
   secs.forEach(s=>{const t=s.querySelector('h2')?.textContent||'';if(/field card/i.test(t))s.classList.add('dsec-card');if(BEHIND.test(t))s.classList.add('behind');
-    const BRIEF=C().freeDigest?/./:(isInt()?BRIEF_INT:BRIEF_CONNECT);if(!BRIEF.test(t))s.classList.add('nonbrief');if(view==='brief'&&!BRIEF.test(t))s.classList.add('hidden');
+    const BRIEF=C().freeDigest?/./:(isInt()?BRIEF_INT:isSelf()?BRIEF_SELF:BRIEF_CONNECT);if(!BRIEF.test(t))s.classList.add('nonbrief');if(view==='brief'&&!BRIEF.test(t))s.classList.add('hidden');
     const h2=s.querySelector('h2');if(h2&&!streaming){h2.tabIndex=0;h2.setAttribute('role','button');h2.onclick=h2.onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault?.();s.classList.toggle('collapsed')}}});
   out.querySelector('#ds-top')?.classList.toggle('hidden',false);
   const behind=secs.filter(s=>s.classList.contains('behind'));
@@ -1554,7 +1584,7 @@ async function generate(){
 Research date: ${new Date().toISOString().slice(0,10)}
 Scope: ${({integrated:'Integrated rapport + protective self-review',rapport:'Rapport only (omit the self-protection section)',self:'Protective self-review only (omit the five approaches and persona matrix)'})[s.scope]}
 Subject: ${JSON.stringify({detail:s.detail,name:s.name,variants:s.variants,orgs:s.orgs,pastOrgs:s.pastOrgs,region:s.region,anchor:s.anchor,handles:s.handles,interests:s.interests,events:s.events})}
-Mode: ${s.mode==='interview'?'INTERVIEW PREP (use the INTERVIEW PREP ORDER below instead of REQUIRED ORDER)':'Get to know someone (use REQUIRED ORDER)'}
+Mode: ${modeLine(s.mode)}
 ${s.mode==='interview'?`Interview: the user is interviewing for "${s.role||'role not given'}" at ${s.detail||s.orgs||'company not given'}; this person is the ${s.itype}.
 User's own background (user-supplied, use only to map their experience to the role): ${s.mine||'not given'}
 Job posting link: ${s.jobUrl||'not given'}
@@ -1677,7 +1707,7 @@ function researchPrompt(short){
   const ev=c.evidence.map(e=>`${e.id} | ${e.type} | ${e.label} | ${e.title} | ${e.url} | ${e.date||''} | ${String(e.excerpt||'').replace(/\n/g,' ')}`).join('\n');
   const ledger=c.ledger.map(l=>`- ${l.account} (${l.status}: ${l.evidence})`).join('\n');
   const subj=[`Name: ${N}`,s.variants&&`Other names they use: ${s.variants}`,s.detail&&`Detail: ${s.detail}`,s.orgs&&`Organizations: ${s.orgs}`,s.pastOrgs&&`Past organizations: ${s.pastOrgs}`,s.region&&`Region: ${s.region}`,s.anchor&&`Known profile: ${s.anchor}`,s.handles&&`Handles they use: ${s.handles}`,s.interests&&`Interests I know of: ${s.interests}`,s.events&&`Events: ${s.events}`,s.setting&&`How I know them / the setting: ${s.setting}`,s.shared&&`What I genuinely share or enjoy: ${s.shared}`].filter(Boolean).join('\n');
-  const intBlock=INT?`\nPurpose: I'm interviewing for "${s.role||'role not given'}" at ${s.detail||s.orgs||'company not given'}. This person is the ${s.itype}.\nJob posting link: ${s.jobUrl||'not given'}\nJob description: ${(s.jobDesc||'').trim().slice(0,15000)||'not given'}\nMy background (use only to map my experience to the role): ${s.mine||'not given'}`:`\nPurpose: getting to know this person before we meet.`;
+  const intBlock=INT?`\nPurpose: I'm interviewing for "${s.role||'role not given'}" at ${s.detail||s.orgs||'company not given'}. This person is the ${s.itype}.\nJob posting link: ${s.jobUrl||'not given'}\nJob description: ${(s.jobDesc||'').trim().slice(0,15000)||'not given'}\nMy background (use only to map my experience to the role): ${s.mine||'not given'}`:s.mode==='self'?`\nPurpose: a defensive review of my own public footprint. I am the person named. Show which approach patterns my public signals make believable, the specific personas I should be especially vigilant around and why, the warning signs, how to verify contacts, and what to tighten. Never write scripts, openers or messages for approaching me.`:`\nPurpose: getting to know this person before we meet.`;
   const icons=Object.keys(ICONS).join('|');
   return `You are running Rapport Card's full research workflow yourself, with your web search and page-reading tools. Rapport Card normally runs these steps through an API; you are standing in for it, so be just as thorough. Work through every step in order before you write the briefing. Use web search for every step; do not answer from memory.
 
@@ -1713,36 +1743,77 @@ ${ev?`
 ${ev}${ledger?`\nProfiles that matched the name and detail:\n${ledger}`:''}${(()=>{const H=C().run?.handles||{};const rows=Object.entries(H).filter(([k,v])=>v&&v.length).map(([k,v])=>`${k}: ${v.join(', ')}`);return rows.length?`\nAccounts and websites they link to themselves (start the deep dive here):\n${rows.join('\n')}`:''})()}
 `:''}
 === STEP 6. WRITE THE BRIEFING ===
-Follow the writing instructions at the end exactly, including the section order for the mode (${INT?'INTERVIEW PREP ORDER':'REQUIRED ORDER'}). Cite evidence inline as [E#](url). In Research notes, report the searches you actually ran.
+Follow the writing instructions at the end exactly, including the section order for the mode (${INT?'INTERVIEW PREP ORDER':s.mode==='self'?'SELF-CHECK ORDER':'REQUIRED ORDER'}). Cite evidence inline as [E#](url). In Research notes, report the searches you actually ran.
 
-=== STEP 7. CHARACTER CARD ===
+${s.mode==='self'?`=== STEP 7. NO CHARACTER CARD ===
+This is an exposure check, so skip the character card.
+
+`:`=== STEP 7. CHARACTER CARD ===
 After the briefing, add a fenced code block whose first line is \`\`\`rapportcard-card containing only JSON describing how they seem to see themselves, based on their own words. Kind, never mocking; nothing about appearance, age, gender, race, health, religion, politics, finances, family or private life. Plain complete sentences, no punchy one-liners. Shape:
 {"archetype":"THE ... (2-4 words, cartoon-hero style)","tagline":"catchphrase in their spirit, 9 words max","self_line":"how they'd introduce themselves at a backyard party, leading with life not job","self_line_cite":"E#","props":[{"icon":"one of ${icons}","label":"2-4 words about the person, not a job title","cite":"E#"}],"powers":[{"name":"2-3 words","detail":"under 12 words","cite":"E#"}],"kryptonite":[{"text":"an evidenced pet peeve or style that turns them off","why":"what explains it","sign":"how you'd notice you hit it","instead":"the better move","cite":"E#"}],"palette":"arcade|grunge|mall|skate","pose":"wave|think|power|point|cheer|build","helmet":"visor|crest|ears|antenna|halo|goggles","build":"lean|sturdy|compact","use":"one sentence on how knowing their self-image helps you connect"}
 Use 3 or 4 props, exactly 3 powers and 2 or 3 kryptonite items.
 
-=== STEP 8. EVIDENCE LIST ===
+`}=== STEP 8. EVIDENCE LIST ===
 End with a section "## Evidence" listing every item, one per line, in exactly this format:
 E# | type | label | title | url | date | excerpt
+For example:
+E2 | Talk / event | Observed | Hunting with KQL, BSides | https://example.org/talk | 2025-10-04 | Session abstract on threat hunting for small teams
+Use the real URL of each page you read. Put each item on its own line with no bullet, and no | characters inside the fields.
 
-When you're done, I'll paste your whole answer into Rapport Card, which reads the briefing, the character card and the evidence list.
+When you're done, I'll paste your whole answer into Rapport Card, which reads the briefing${s.mode==='self'?'':', the character card'} and the evidence list.
 
 === WRITING INSTRUCTIONS ===
 ${short?shortSpec(INT):document.getElementById('spec').textContent}
-Mode: ${INT?'INTERVIEW PREP (use the INTERVIEW PREP ORDER above instead of REQUIRED ORDER)':'Get to know someone (use REQUIRED ORDER)'}
+Mode: ${modeLine(s.mode).replace('below','above')}
 Scope: ${({integrated:'Integrated rapport + protective self-review',rapport:'Rapport only (omit the self-protection section)',self:'Protective self-review only'})[s.scope]||'Integrated rapport + protective self-review'}`;
 }
-const PLATFORMS=[['claude','Claude','https://claude.ai/new','turn on web search, or Research for the most thorough run'],['chatgpt','ChatGPT','https://chatgpt.com/','turn on Search, or Deep research for the most thorough run'],['gemini','Gemini','https://gemini.google.com/app','Deep Research gives the most thorough run'],['perplexity','Perplexity','https://www.perplexity.ai/','Research mode gives the most thorough run'],['copilot','Microsoft Copilot','https://copilot.microsoft.com/','use the shorter version if it says the message is too long']];
-function shortSpec(INT){const t=document.getElementById('spec').textContent;const start=t.indexOf(INT?'INTERVIEW PREP ORDER':'REQUIRED ORDER');let block=start>=0?t.slice(start):'';const stop=block.indexOf('\n\n',200);
+const PLATFORMS=[['claude','Claude','https://claude.ai/new','turn on Web search, and Research for the most thorough run'],['chatgpt','ChatGPT','https://chatgpt.com/','choose Deep research from the + menu, or turn on Search'],['gemini','Gemini','https://gemini.google.com/app','choose Deep Research under Tools, then Start research'],['perplexity','Perplexity','https://www.perplexity.ai/','switch the mode to Research'],['copilot','Microsoft Copilot','https://copilot.microsoft.com/','use Researcher if you have it, or tick Shorter version for a normal chat']];
+function shortSpec(INT){const t=document.getElementById('spec').textContent;const start=t.indexOf(INT?'INTERVIEW PREP ORDER':isSelf()?'SELF-CHECK ORDER':'REQUIRED ORDER');let block=start>=0?t.slice(start):'';const stop=block.indexOf('\n\n',200);
   const heads=(block.slice(0,stop>0?stop+4000:6000).match(/^## .*$/gm)||[]).map(x=>x.replace(/\s*\(.*$/,'')).slice(0,16);
+  if(isSelf()&&!INT)return `Write an exposure check addressed to me as "you", with these sections in this order:\n${heads.join('\n')}\nUse bold labels and short bullets. Rank approach patterns and personas by how believable my own public footprint makes them. For each persona give: why I'm more exposed to it; how it would present (the identity and credentials it would claim, what its profile would look like, the channel, and the general shape of the first contact and how it would escalate, described rather than written out); the tell; and one way to verify. Never write scripts, openers, drafted messages or instructions for approaching me. Every claim cites [E#](url). Keep facts, what I said, and your inferences clearly separate.`;
   return `Write a practical, warm, plain-language briefing with these sections in this order:\n${heads.join('\n')}\nUse bold labels and short bullets. Lead with who they are as a person, not their résumé. Every claim cites [E#](url). Keep facts, what they said, and your inferences clearly separate. No punchy one-liners or dramatic fragments; write complete, conversational sentences.`}
 function openPromptModal(){
-  const c=C();if(!c.subject.name.trim()){toast('Enter a name first.');return}
-  const txt=researchPrompt();
+  const c=C(),s=c.subject;if(!s.name.trim()){toast('Enter a name first.');return}
+  const txt=researchPrompt(),SELF=s.mode==='self',INT=isInt();
+  const who=esc(s.name.trim()),det=esc(s.detail||s.orgs||'Contoso');
+  const gets=SELF?'your exposure check: the approach patterns and personas your public footprint makes believable, how each would present, the warning signs, how to verify, and what to tighten'
+    :INT?'the interview briefing: the role decoded, how to position yourself, business signals with sources, how they’re seen, and questions to ask, plus their character card'
+    :'the briefing: who they are, how to connect, what to ask and what to avoid, plus their character card';
+  const exHead=SELF?`# Your exposure check: ${who}\n- Searched talks, writing, code and linked profiles; a moderate public footprint.\n\n## At a glance\n- **Most exposed to:** speaking or podcast invitations, because your talk history is easy to find [E2](https://example.org/talk)\n...`
+    :INT?`# ${who}: Interview briefing\n- Likely the hiring manager for the role at ${det}.\n\n## Field card\n- **Who they are:** leads the detection team and writes about mentoring new analysts [E4](https://example.org/blog)\n...`
+    :`# ${who}\n- Security lead at ${det}; you'll meet at a conference.\n\n## Field card\n- **Best opener:** ask about the community workshop they run each month [E3](https://example.org/workshop)\n...`;
+  const exCard=SELF?'':`\n\n\`\`\`rapportcard-card\n{"archetype":"THE PATIENT TINKERER","tagline":"Teach it once, then build it better", ...}\n\`\`\``;
+  const exEv=`\n\n## Evidence\nE1 | Profile / bio | Stated | About me | https://example.org/about | 2026-03-02 | Says they got into security through helpdesk work\nE2 | Talk / event | Observed | Hunting with KQL, BSides | https://example.org/talk | 2025-10-04 | Session abstract on threat hunting for small teams`;
+  const ex=(q,a)=>`<div class="rpx-say"><span>You reply</span>${a}</div>`;
   modal(`<h3>Full research prompt</h3>
-  <p class="lede" style="margin-top:0">This runs Rapport Card's full research in your own AI chat, no API key needed: confirming who it is, every planned search, reading the pages, cited evidence, the briefing and the character card.</p>
-  <ol class="steps"><li><b>Pick where to run it</b> below. The button copies the prompt and opens that site; paste it into a new chat with web search on. A research or deep research mode gives the most thorough results.</li><li><b>Let it finish.</b> It may ask you which person you mean if the name is shared.</li><li><b>Paste the whole answer back</b> with Paste briefing on the Dossier tab to see it here with the character card and evidence.</li></ol>
-  <label class="ack" style="margin-top:6px"><input type="checkbox" id="rpshort"> Shorter version, for chats that limit how much you can paste</label>
-  <textarea id="rpt" readonly style="width:100%;height:200px;margin-top:10px;font-size:12px">${esc(txt)}</textarea>
+  <p class="lede" style="margin-top:0">No API key needed. The prompt has your AI chat do every step Rapport Card would: confirm it’s the right person, run all the planned searches, read the pages, keep a numbered evidence list, and write ${gets}.</p>
+  <ol class="steps">
+    <li><b>Copy it and open a chat.</b> Pick a site under Copy and open in. Start a new chat and turn on web search or a research mode first (see Where to run it). Without search, the chat answers from memory and the results are thin or wrong.</li>
+    <li><b>Paste and send.</b> A research mode usually takes 5 to 20 minutes. It may ask you a question first, like which person you mean; see the examples.</li>
+    <li><b>Copy the whole answer.</b> Use the copy button under the reply rather than selecting text, so everything at the end comes along: the evidence list${SELF?'':' and the character card code block'}.</li>
+    <li><b>Paste it back.</b> Press Paste briefing here or on the Dossier tab. Rapport Card shows the briefing with ${SELF?'':'the character card and '}every source in the Evidence tab.</li>
+  </ol>
+  <details class="rpx"><summary>Where to run it</summary><ul class="rpx-list">
+    <li><b>Claude:</b> start a new chat at claude.ai, turn on Web search in the tools menu, and turn on Research for the most thorough run.</li>
+    <li><b>ChatGPT:</b> choose Deep research from the + menu, or turn on Search for a quicker run. Deep research often asks one or two questions before it starts.</li>
+    <li><b>Gemini:</b> choose Deep Research under Tools. It shows a research plan first; press Start research.</li>
+    <li><b>Perplexity:</b> switch the mode to Research. Search mode is too short for this.</li>
+    <li><b>Microsoft Copilot:</b> Deep Research left the consumer Copilot app in August 2026. Use Researcher if you have Microsoft 365 Premium or a work Copilot license. In a normal chat, tick Shorter version.</li>
+  </ul></details>
+  <details class="rpx"><summary>Examples: what to say when the chat needs you</summary><ul class="rpx-list">
+    <li><b>It asks which person you mean.</b> For example, it found two people named ${who}.${ex('','The one at '+det+(SELF?'. That’s me.':'. Their talk at BSides is a match.'))}</li>
+    <li><b>It writes a short summary without searching or citing.</b>${ex('','Run every search in Step 2 and read the pages first, then write the full briefing in the format from the instructions.')}</li>
+    <li><b>It stops partway or runs out of room.</b>${ex('','Continue exactly where you stopped.')} Then copy both parts and paste them back together.</li>
+    <li><b>It says the message is too long.</b> Tick Shorter version below and paste again in a new chat.</li>
+    <li><b>It hesitates to research a person.</b>${ex('',SELF?'I’m the person named. This is a review of my own public footprint, using public professional sources only.':'This uses public professional sources only, to prepare for a meeting with them. Please continue with the steps.')}</li>
+  </ul></details>
+  <details class="rpx"><summary>Example: what a finished answer looks like</summary>
+    <p class="rpx-note">The start of a good answer, shortened. Each claim links to an evidence item${SELF?'':', the character card is a code block that starts with rapportcard-card,'} and the answer ends with the evidence list, one source per line. Example sites are placeholders.</p>
+    <pre class="rpx-ex">${esc(exHead+exCard+exEv)}</pre>
+    <p class="rpx-note">If your answer has no evidence list at the end, ask: <i>Add the ## Evidence section in the exact format from Step 8.</i></p>
+  </details>
+  <label class="ack" style="margin-top:10px"><input type="checkbox" id="rpshort"> Shorter version, for chats that limit how much you can paste</label>
+  <textarea id="rpt" readonly style="width:100%;height:160px;margin-top:10px;font-size:12px">${esc(txt)}</textarea>
   <div class="field" style="margin-top:12px"><label>Copy and open in</label><div class="plats">${PLATFORMS.map(([id,l,u])=>`<button class="btn teal" data-plat="${id}">${l}</button>`).join('')}</div></div>
   <div class="row" style="margin-top:12px"><button class="btn pri" id="rpcopy">Copy prompt</button><button class="btn ghost" id="rpimport">Paste briefing</button><span class="status" id="rplen">${Math.round(txt.length/1000)}k characters</span></div>`,r=>{
     let cur=txt;const ta=r.querySelector('#rpt'),len=r.querySelector('#rplen');
@@ -2091,17 +2162,26 @@ function linkedSection(H){if(!H)return '';const U={x:h=>`https://x.com/${h}`,ins
   mastodon:h=>{const m=String(h).replace(/^@/,'').split('@');return m.length===2?`https://${m[1]}/@${m[0]}`:''},bluesky:h=>`https://bsky.app/profile/${h}`,youtube:h=>`https://www.youtube.com/channel/${h}`,github:h=>`https://github.com/${h}`,orcid:h=>`https://orcid.org/${h}`,dblp:h=>`https://dblp.org/pid/${h}`,scholar:h=>`https://scholar.google.com/citations?user=${h}`,hn:h=>`https://news.ycombinator.com/user?id=${h}`,website:h=>/^https?:/.test(h)?h:`https://${h}`};
   const L={x:'X',instagram:'Instagram',tiktok:'TikTok',facebook:'Facebook',linkedin:'LinkedIn',mastodon:'Mastodon',bluesky:'Bluesky',youtube:'YouTube',github:'GitHub',orcid:'ORCID',dblp:'DBLP',scholar:'Google Scholar',hn:'Hacker News',website:'Website'};
   const rows=Object.entries(H).flatMap(([k,v])=>(v||[]).map(h=>U[k]?.(h)?`- **${L[k]||k}:** [${h}](${U[k](h)})`:'')).filter(Boolean);
-  return rows.length?`## Accounts they link to themselves\n\nFound on profiles that match them (GitHub, Wikidata, Keybase or Stack Exchange). Open these to see what they share publicly.\n\n${rows.join('\n')}\n\n`:''}
+  const me=C().subject.mode==='self';return rows.length?`## ${me?'Accounts you link to yourself':'Accounts they link to themselves'}\n\nFound on profiles that match ${me?'you':'them'} (GitHub, Wikidata, Keybase or Stack Exchange). Open these to see what they share publicly.\n\n${rows.join('\n')}\n\n`:''}
+
+function selfHints(g,company){const rows=[];const n=k=>(g[k]||[]).length;
+  if(n('identity')||n('history'))rows.push(`- **Affinity contact and fake insider:** your public profiles and affiliations (${n('identity')+n('history')} found) tell a stranger what to claim in common. **Check it:** confirm shared connections through someone you already know.`);
+  if(n('code')||n('writing'))rows.push(`- **Research or open-source collaborator:** your published work (${n('code')+n('writing')} items) makes a "loved your work, can we collaborate?" approach believable. **Check it:** look for the person's own history in the field before sharing anything unpublished.`);
+  if(n('media')||n('press'))rows.push(`- **Speaking, podcast or journalist invitation:** your talks, podcasts and coverage (${n('media')+n('press')} items) make invitations believable. **Check it:** confirm through the event's or outlet's official site, not links in the message.`);
+  if(company.length)rows.push(`- **Fake recruiter or hiring manager:** your employer's open roles and news are public. **Check it:** find the role on the company's own careers page and reply through it.`);
+  if(n('community'))rows.push(`- **Affinity or friendship slow build:** your public posts (${n('community')}) show interests someone could mirror. **Check it:** be wary when a new contact matches your interests unusually closely and steers off-platform.`);
+  return rows.length?`## Exposure hints\n\nPatterns your free-source footprint could make believable. Add an API key or run the research prompt for the full exposure check.\n\n${rows.join('\n')}\n\n`:''}
 function freeDigest(s,likely,possible,company){
   const N=s.name.trim(),g={};const ev=C().evidence;const cite=u=>{const e=ev.find(x=>x.url===u);return e?` [${e.id}](${u})`:''};
   for(const x of likely)(g[x.cat]=g[x.cat]||[]).push(x);
-  const CL={history:'Affiliations',identity:'Profiles',code:'Code, research and projects',writing:'Writing and discussion',media:'Podcasts',press:'News and reference',community:'Posts they shared'};
+  const CL={history:'Affiliations',identity:'Profiles',code:'Code, research and projects',writing:'Writing and discussion',media:'Podcasts',press:'News and reference',community:s.mode==='self'?'Posts you shared':'Posts they shared'};
   const line=x=>`- **${x.title.replace(/[\[\]*]/g,'')}**${x.date?` (${x.date})`:''}: ${x.text.replace(/\n/g,' ').slice(0,260)}${cite(x.url)||` [link](${x.url})`}`;
   const q=t=>encodeURIComponent(t).replace(/\(/g,'%28').replace(/\)/g,'%29'),anchor=list(s.orgs)[0]||s.detail||'';const gq=t=>`https://www.google.com/search?q=${q(t)}`;
-  let o=`# ${N}: source digest\n\n**What this is:** results from free public sources that match ${N}${anchor?` and "${anchor}"`:''}, collected without an API key. Nothing here has been read in full or analysed. **Add a Claude, OpenAI or Gemini API key in Settings for the full briefing:** search across the whole web, reading every page, identity checks, and the written analysis with how to connect and questions to ask.\n\n`;
+  let o=`# ${N}: ${s.mode==='self'?'your exposure check (free sources)':'source digest'}\n\n**What this is:** results from free public sources that match ${N}${anchor?` and "${anchor}"`:''}, collected without an API key. Nothing here has been read in full or analysed. **Add a Claude, OpenAI or Gemini API key in Settings for the full briefing:** search across the whole web, reading every page, identity checks, and the written analysis with how to connect and questions to ask.\n\n`;
   if(!likely.length)o+=`## What was found\n\nNo free source had a result that matched both the name and your detail. Add a detail such as their company or role, check the possible matches below, or add an API key for a wider search.\n\n`;
   for(const k of ['identity','history','code','writing','media','press','community'])if(g[k]?.length)o+=`## ${CL[k]}\n\n${g[k].slice(0,14).map(line).join('\n')}\n\n`;
   o+=linkedSection(C().run?.handles);
+  if(s.mode==='self')o+=selfHints(g,company);
   if(company.length)o+=`## Company context\n\n${company.slice(0,10).map(line).join('\n')}\n\n`;
   if(possible.length)o+=`## Possible matches to check\n\nThese match the name but not your detail, so they may be someone else.\n\n${possible.slice(0,12).map(x=>`- ${x.src}: [${x.title.replace(/[\[\]*]/g,'')}](${x.url})`).join('\n')}\n\n`;
   o+=`## Search further yourself\n\nThese open in a new tab. Free sources can't cover talks, blogs, company pages or most social media.\n\n`+[
@@ -2139,6 +2219,7 @@ function splitName(v){const t=String(v||'').trim().replace(/\s+/g,' ');if(!t)ret
   if(w.length>2&&/\b(ceo|cto|cfo|coo|ciso|vp|svp|director|manager|engineer|recruiter|founder|lead|head|inc|llc|corp|linkedin)\b/i.test(t)){const i=w.findIndex(x=>/^(ceo|cto|cfo|coo|ciso|vp|svp|director|manager|engineer|recruiter|founder|lead|head|inc|llc|corp|linkedin)$/i.test(x.replace(/[^a-z]/gi,'')));const cut=i>=1?Math.min(i,3):2;return{name:w.slice(0,cut).join(' '),detail:w.slice(cut).join(' ')}}
   return null}
 async function startRun(){
+  if(C().subject.mode==='self'&&!C().subject.selfOk){toast('Tick “This is me” to run an exposure check.');return}
   {const c0=C(),sp=splitName(c0.subject.name);if(sp){c0.subject.name=sp.name;c0.subject.detail=[sp.detail,(c0.subject.detail||'').trim()].filter(Boolean).join('; ');save();toast(`Moved “${sp.detail}” from the name box to the detail box.`);render()}}
   let c=C(),s=c.subject;if(!s.name.trim())return;
   if(!ackOk()){openPurpose(()=>startRun());return}
@@ -2341,7 +2422,7 @@ ${b.map((x,i)=>`[${i+1}] ${x.title} | ${x.url}\n    ${x.text.slice(0,240)}`).joi
   await generate();
   if(dossierCtl?.signal.aborted){C().run.phases.write='stopped';save();renderNav();return}
   C().run.phases.write=C().dossier?'done':'stopped';save();renderNav();
-  if(C().dossier&&!C().portrait)await drawPortrait();
+  if(C().dossier&&!C().portrait&&!isSelf())await drawPortrait();
   runSummary();
 }
 function costText(c,short){c=c||C();const r=c.run;
@@ -2362,7 +2443,7 @@ async function extractFrom(sample,N,ctx,pages,hits,snippetsOnly,perPage,tier){
 1b. For social media posts: use only what they broadcast publicly about their work, creative pursuits and interests. Skip anything showing or naming family, children, partners, homes, places they are or go regularly, and other people tagged in posts.
 2. Extract up to ${pages.length?16:(snippetsOnly?10:20)} evidence items from this batch. At least half should be about them as a person (interests, humor, values, causes, curiosities, how they spend time, stories about themselves) rather than job duties; mine work material for the human signals inside it. Favor passages they authored or spoke (these feed language analysis) and covering at least two different contexts, about what they enjoy, how they explain things, metaphors they reach for, humor, craft, stated values, frustrations with systems or practices, collaboration, preferred formats. Skip family members, minors, home or precise locations, health, finances, religion, politics, sexuality, private relationships. Never use items from sources judged "different". Each item: url, short title, date if shown, a quote of 15 words or fewer OR a paraphrase (isQuote), provenance ("first" if they wrote/said it, "observed" if it documents their public action, "third" otherwise), label ("Stated" for first-person, "Observed" for documented behavior), type (${TYPES.join(', ')}), and what it supports in under 15 words.
 3. ${snippetsOnly?'Return an empty leads array.':'Up to 6 follow-up leads the pages explicitly tie to this person: talk titles, project names, events, publications, handles. Give a short Google-style query for each, without private-information terms.'}
-${isInt()?'3b. Business signals: also log items of type "Business signal" for company priorities, earnings themes, launches, deals, org changes, leadership moves and competitive pressure relevant to the role; label them Observed and say what each means for someone interviewing there.\n3c. Perception: also log items of type "Perception" for what press, analysts, customers or employees publicly say about the company, product or team, and how peers or press publicly describe the person (introductions, awards, profiles). Say whose view it is, label it Third-party report, and keep opinions as opinions.\n':''}4. Human signals: also log items for personal clues hidden in work material: pop-culture, sports, music or film references, jokes, analogies, side projects, causes, places they love, how they talk about colleagues. Label these Observed and say what they suggest about the person.
+${isSelf()?'3b. Exposure: the user is the subject. In each item\'s "supports" field, also name which approach patterns it could make believable (fake recruiter, speaking or podcast invite, research collaborator, journalist, investor or advisor, affinity contact, romance or friendship, vendor or partner insider), and note dates for time-bound signals like job changes or upcoming talks.\n':''}${isInt()?'3b. Business signals: also log items of type "Business signal" for company priorities, earnings themes, launches, deals, org changes, leadership moves and competitive pressure relevant to the role; label them Observed and say what each means for someone interviewing there.\n3c. Perception: also log items of type "Perception" for what press, analysts, customers or employees publicly say about the company, product or team, and how peers or press publicly describe the person (introductions, awards, profiles). Say whose view it is, label it Third-party report, and keep opinions as opinions.\n':''}4. Human signals: also log items for personal clues hidden in work material: pop-culture, sports, music or film references, jokes, analogies, side projects, causes, places they love, how they talk about colleagues. Label these Observed and say what they suggest about the person.
 5b. linked_handles: social or creator accounts that a page judged "match" EXPLICITLY links to this person (a profile link or "follow me @..." on their own site, speaker bio, author page or official profile). Give platform, handle, and the page URL that links it. Never infer a handle from a name, avatar or writing style.
 5. personal_leads: up to 5 short terms naming non-work interests, teams, artists, hobbies or causes the pages tie to this person (e.g. "Allen Iverson", "trail running"), for follow-up searches.
 Reply with only JSON: {"linked_handles":[{"platform":"instagram|tiktok|facebook|x|bluesky|threads|youtube|github|linkedin|mastodon|other","handle":"...","linked_from":"url"}],"personal_leads":["..."],"sources":[{"url":"...","verdict":"...","reason":"..."}],"items":[{"url":"...","title":"...","date":"","excerpt":"...","isQuote":false,"prov":"first","label":"Stated","type":"...","supports":"..."}],"leads":[{"lead":"...","query":"...","why":"..."}]}
@@ -2402,28 +2483,31 @@ function viewRun(m){
   const lockState=running?'locking':r?.done?'locked':'';
   let seen=false;try{seen=localStorage.getItem('rapport-card-welcome')==='1'}catch(e){}
   const welcome=seen?'':`<div class="welcome" role="region" aria-label="How Rapport Card works"><button class="x" id="wx" aria-label="Dismiss">×</button>
-    <h3>Research the people you’re about to meet</h3>
-    <p class="wlede">Enter a name and one detail. Rapport Card reads what the person has shared publicly and writes a briefing for your conversation, with links to the pages it used.</p>
+    <h3>Research the people you’re about to meet, or check your own footprint</h3>
+    <p class="wlede">Rapport Card reads what a person has shared publicly and writes a briefing with links to every page it used. Nothing private, no people-search sites, no records.</p>
     <ol class="wsteps">
-      <li><span class="wn">1</span><div><b>Who you're meeting</b><span>Their name and one detail, like their company.</span></div></li>
-      <li><span class="wn">2</span><div><b>What it's for</b><span>Getting to know them, or interviewing with them.</span></div></li>
-      <li><span class="wn">3</span><div><b>Your briefing</b><span>Who they are, how to connect, what to ask and what to avoid.</span></div></li>
+      <li><span class="wn">1</span><div><b>Enter the name</b><span>Full name in the first box. Their company, role or where you met goes in the second box, so it finds the right person.</span></div></li>
+      <li><span class="wn">2</span><div><b>Pick what it’s for</b><span><i>Getting to know them</i> before a meeting, <i>Interviewing with them</i> for role and business prep, or <i>Checking my own exposure</i> on your name to see which fake personas your footprint makes believable.</span></div></li>
+      <li><span class="wn">3</span><div><b>Run it</b><span>With an API key it searches the whole web and reads each page, usually a few minutes, with the cost estimate shown first. Without a key it searches about 50 free sources and gives you a prompt to finish in your own chat.</span></div></li>
+      <li><span class="wn">4</span><div><b>Use the briefing</b><span>Who they are, how to connect, what to ask and avoid, plus a character card, in the Dossier tab. The Evidence tab shows every source. Download it as a PDF or Markdown. Stop pauses a run and Resume picks it up.</span></div></li>
     </ol>
     <div class="wneed">${(typeof IN_CLAUDE!=='undefined'&&IN_CLAUDE)?'<b>What you need:</b> nothing to set up. Writing and analysis run on your Claude account. Inside Claude this page can’t search the web, so research comes in through a Claude chat or by hand.':(getKey()?'<b>You’re set up.</b> Your '+LLM().label+' API key is saved in this browser.':'<b>No key needed to start.</b> Without one, Rapport Card searches free public sources. Add a Claude, OpenAI or Gemini API key for the full briefing; setup takes about five minutes.')}</div>
     <div class="acts">${!(typeof IN_CLAUDE!=='undefined'&&IN_CLAUDE)&&!getKey()?'<button class="btn pri" id="wkey">Set up my key</button>':''}<button class="btn teal" id="wok">Got it</button></div></div>`;
   m.innerHTML=welcome+`<section class="stage ${lockState}" id="stage"><div class="lock"><i></i><i></i><i></i><i></i></div>
   <div class="console"><div class="dradis ${running?'live':''}" id="dradis">${scopeFrame()}<div class="dstat" id="dstat"></div></div><div class="sform">
-    <label class="hl" for="nm">Who are you meeting?</label>
-    <div class="fbox namebox"><label class="flab" for="nm">Their full name<em>name only</em></label>
+    <label class="hl" for="nm">${s.mode==='self'?'Check your own footprint':'Who are you meeting?'}</label>
+    <div class="fbox namebox"><label class="flab" for="nm">${s.mode==='self'?'Your full name':'Their full name'}<em>name only</em></label>
       <input id="nm" class="big" type="text" value="${esc(s.name)}" placeholder="First and last name" autocomplete="off" spellcheck="false" aria-describedby="nmHint" ${running?'disabled':''}>
-      <div class="fhint" id="nmHint">Just their name, like Jordan Rivera. Their company, role or how you know them goes in the box below.</div>
+      <div class="fhint" id="nmHint">${s.mode==='self'?'Just your name, the way it appears publicly. Your company or role goes in the box below.':'Just their name, like Jordan Rivera. Their company, role or how you know them goes in the box below.'}</div>
       <div class="nmwarn hidden" id="nmWarn" role="status"></div></div>
-    <div class="fbox detbox"><label class="flab" for="dt">${s.mode==='interview'?'Their company':'One detail about them'}<em>tells apart people with the same name</em></label>
+    <div class="fbox detbox"><label class="flab" for="dt">${s.mode==='interview'?'Their company':s.mode==='self'?'One detail about you':'One detail about them'}<em>tells apart people with the same name</em></label>
       <input id="dt" class="mid" type="text" value="${esc(s.detail)}" placeholder="${s.mode==='interview'?'For example: Contoso':'For example: Contoso, or met at BSides'}" autocomplete="off" ${running?'disabled':''}></div>
     <div class="occ" role="radiogroup" aria-label="What it's for"><div class="occl">What's it for?</div>
-      <button class="occo ${s.mode!=='interview'?'on':''}" data-mode="connect" role="radio" aria-checked="${s.mode!=='interview'}" ${running?'disabled':''}><b>Getting to know them</b><span>Who they are, how to connect, what to say and what to avoid.</span></button>
+      <button class="occo ${s.mode!=='interview'&&s.mode!=='self'?'on':''}" data-mode="connect" role="radio" aria-checked="${s.mode!=='interview'&&s.mode!=='self'}" ${running?'disabled':''}><b>Getting to know them</b><span>Who they are, how to connect, what to say and what to avoid.</span></button>
       <button class="occo ${s.mode==='interview'?'on':''}" data-mode="interview" role="radio" aria-checked="${s.mode==='interview'}" ${running?'disabled':''}><b>Interviewing with them</b><span>The role decoded, how to position yourself, business signals and questions to ask.</span></button>
+      <button class="occo ${s.mode==='self'?'on':''}" data-mode="self" role="radio" aria-checked="${s.mode==='self'}" ${running?'disabled':''}><b>Checking my own exposure</b><span>The personas you should be most careful with and why, how your public footprint makes them believable, the warning signs, and what to tighten.</span></button>
     </div>
+    ${s.mode==='self'?`<label class="ack selfok"><input type="checkbox" id="selfOk" ${s.selfOk?'checked':''} ${running?'disabled':''}> <span><b>This is me.</b> I’m checking my own public footprint. Exposure checks are written to the person named and only describe patterns and warning signs, never how to approach someone.</span></label>`:''}
     ${s.mode==='interview'?`<div class="introw"><input id="rl" class="mid" type="text" value="${esc(s.role)}" placeholder="Role you're interviewing for" autocomplete="off" ${running?'disabled':''}>
       <select id="it" ${running?'disabled':''}>${['Recruiter screen','Hiring manager','Peer or team member','Skip-level or executive','Panel'].map(o=>`<option ${s.itype===o?'selected':''}>${o}</option>`).join('')}</select>
       <input id="ju" class="mid full" type="url" value="${esc(s.jobUrl)}" placeholder="Link to the job posting (optional)" autocomplete="off" ${running?'disabled':''}>
@@ -2431,7 +2515,7 @@ function viewRun(m){
       <textarea id="mn" placeholder="Your background in a few lines (optional). Used to map your experience to the role." ${running?'disabled':''}>${esc(s.mine)}</textarea></div>`:''}
     ${NEEDKEY()&&!running?`<div class="keyreq" role="status"><span class="kdot"></span><div><b>No API key: free sources, or run it in your own chat.</b> Without a key, Rapport Card searches about 50 free public sources: Wikidata, GitHub, research, grant and book databases, recorded talks, podcasts, Bluesky, Mastodon, news, the accounts and sites they link to themselves, and for interviews the company’s open jobs, filings and contracts. <b>Add a Claude, OpenAI or Gemini key for the full briefing:</b> search across the whole web, reading every page, identity checks, and the written analysis with questions to ask. <b>Or get the full research prompt</b> to run the same steps in Claude or ChatGPT, then paste the answer back.</div><div class="row"><button class="btn sm teal" id="kreqAdd">Add my key</button><button class="btn sm ghost" id="kreqPrompt">Get full research prompt</button><button class="btn sm ghost" id="kreqHow">How to get one</button></div></div>`:''}
     <div class="row">
-      ${running?`<button class="btn big" id="stopRun">Stop</button>`:`<button class="btn pri big" id="go" ${s.name.trim()?'':'disabled'}>${NEEDKEY()?(r?.done?'Run free search again':'Run free search'):(r?.done?'Run again':'Run')}</button>`}
+      ${running?`<button class="btn big" id="stopRun">Stop</button>`:`<button class="btn pri big" id="go" ${s.name.trim()&&(s.mode!=='self'||s.selfOk)?'':'disabled'}>${NEEDKEY()?(r?.done?'Run free search again':'Run free search'):(r?.done?'Run again':'Run')}</button>`}
       <button class="btn ghost" id="more">${c._more?'Hide extra details':'Add extra details'}</button>
     </div>
     ${!running&&getKey()&&costLine()?`<div class="tip costline">${esc(costLine())}</div>`:''}
@@ -2447,7 +2531,8 @@ function viewRun(m){
   const checkName=()=>{const sp=splitName(nm.value);if(!warn)return;if(!sp){warn.classList.add('hidden');warn.innerHTML='';return}
     warn.classList.remove('hidden');warn.innerHTML=`<div>It looks like there’s more than a name here. Rapport Card searches the name box as a name, so details belong in the box below.<br><b>Name:</b> ${esc(sp.name)}<br><b>Detail:</b> ${esc(sp.detail)}</div><button class="btn sm teal" type="button" id="nmFix">Move the detail down</button>`;
     warn.querySelector('#nmFix').onclick=()=>{nm.value=sp.name;dt.value=[sp.detail,dt.value.trim()].filter(Boolean).join('; ');sync();checkName();dt.focus()}};
-  const sync=()=>{s.name=nm.value;s.detail=dt.value;save();renderCases();const g=m.querySelector('#go');if(g)g.disabled=!s.name.trim()};
+  const sync=()=>{s.name=nm.value;s.detail=dt.value;save();renderCases();const g=m.querySelector('#go');if(g)g.disabled=!s.name.trim()||(s.mode==='self'&&!s.selfOk)};
+  const so=m.querySelector('#selfOk');if(so)so.onchange=()=>{s.selfOk=so.checked;sync()};
   nm.oninput=()=>{sync();checkName()};dt.oninput=sync;checkName();
   [nm,dt].forEach(el=>el.onkeydown=e=>{if(e.key==='Enter'&&s.name.trim()&&!running)startRun()});
   m.querySelector('#more').onclick=()=>{c._more=!c._more;save();render()};
@@ -2811,7 +2896,7 @@ function openSettings(needKey){
 
 /* ================= PDF export ================= */
 function stampShort(d=new Date()){return d.toLocaleString(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}
-function fileBase(d=new Date()){const c=C();const p=n=>String(n).padStart(2,'0');return (c.subject.name||'rapport-card').trim().replace(/\W+/g,'-').replace(/^-|-$/g,'').toLowerCase()+(isInt()?'-interview-briefing':'-connection-briefing')+`-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`}
+function fileBase(d=new Date()){const c=C();const p=n=>String(n).padStart(2,'0');return (c.subject.name||'rapport-card').trim().replace(/\W+/g,'-').replace(/^-|-$/g,'').toLowerCase()+(isInt()?'-interview-briefing':isSelf()?'-exposure-check':'-connection-briefing')+`-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`}
 function loadPdfLib(){if(window.html2pdf)return Promise.resolve();return new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';s.onload=ok;s.onerror=()=>no(new Error('PDF library failed to load'));document.head.appendChild(s)})}
 async function downloadPdf(btn){
   const c=C();if(!c.dossier)return;
@@ -2819,7 +2904,7 @@ async function downloadPdf(btn){
   try{
     await loadPdfLib();
     const wrap=document.createElement('div');wrap.className='pdfdoc';
-    const kind=isInt()?'Interview briefing':'Connection briefing';
+    const kind=isInt()?'Interview briefing':isSelf()?'Exposure check':'Connection briefing';
     const card=c.portrait?`<div class="pdfcard">${portraitSVG(c.portrait).replace('<svg ','<svg width="170" height="255" ')}<div class="pdfcardtxt"><h2>How they see themselves</h2><p><i>${esc(c.portrait.self_line||'')}</i></p>${(c.portrait.props||[]).length?`<p><b>Signature gear:</b> ${c.portrait.props.map(x=>esc(x.label)).join(', ')}</p>`:''}${(c.portrait.powers||[]).length?`<p><b>Power moves:</b> ${c.portrait.powers.map(x=>esc(x.name)+(x.detail?' ('+esc(x.detail)+')':'')).join('; ')}</p>`:''}${[].concat(c.portrait.kryptonite||[]).length?`<p><b>Kryptonite:</b> ${[].concat(c.portrait.kryptonite).map(k=>esc(k.text)+(k.instead?'. Do instead: '+esc(k.instead):'')).join('; ')}</p>`:''}</div></div>`:'';
     wrap.innerHTML=`<header class="pdfhead"><div class="pdfbrand">RAPPORT CARD</div><div class="pdfmeta">${esc(c.subject.name||'')} · ${esc(kind)} · ${stampShort()}${costText(c,true)?' · '+esc(costText(c,true)):''}</div></header>${card}<div class="pdfbody">${md(c.dossier)}</div><footer class="pdffoot">Built from public information. Treat it as a starting point for real conversation, not a verdict about a person. ${c.evidence.length} evidence items, ${c.autoLog.length} searches.${costText(c)?' '+esc(costText(c))+'.':''}</footer>`;
     const hold=document.createElement('div');hold.className='pdfhold';hold.appendChild(wrap);document.body.appendChild(hold);
