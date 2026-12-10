@@ -1,8 +1,8 @@
 # Rapport Card
 
-Public-source people research for the people you're about to meet or interview with, and for checking your own public footprint. Enter a name and one detail. Rapport Card searches the public web, checks every result against the person's confirmed identity, reads the relevant pages, and writes a briefing where every claim links to its source.
+[![version](https://img.shields.io/badge/version-v2.0.0-2f6fd6)](#version-history) [![built](https://img.shields.io/badge/built-2026--12--10-555)](#version-history) [![live](https://img.shields.io/website?url=https%3A%2F%2Fchaoswrangler.github.io%2Frapportcard%2F&label=live&up_message=online&down_message=offline)](https://chaoswrangler.github.io/rapportcard/)
 
-**Version:** 2.0.0 (2026-12-10)
+Public-source people research for the people you're about to meet or interview with, and for checking your own public footprint. Enter a name and one detail. Rapport Card searches the public web, checks every result against the person's confirmed identity, reads the relevant pages, and writes a briefing where every claim links to its source.
 
 **Live site:** https://chaoswrangler.github.io/rapportcard/
 
