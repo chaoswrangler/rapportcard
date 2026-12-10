@@ -135,6 +135,10 @@ Rapport Card shows the key status at the top right: no key, set, checking, activ
 - **Gemini**: sent only to `generativelanguage.googleapis.com`. Uses Google Search grounding and the URL context tool. Google Search isn't in Gemini's free tier for current models, so the project needs billing turned on; billed projects include a monthly allowance of free searches.
 - **OpenAI**: sent only to `api.openai.com`. Uses the Responses API with hosted web search.
 
+With a key, the sweep plans 24 to 32 targeted searches, then runs about 60 more across talks and recordings, conference programs and speaker lineups, books and reports, business press, podcast databases, code outside GitHub, packages, hackathons, patents, research profiles, security credits, press releases, awards, career moves, boards and advisory roles, mentoring, alumni news and organizing roles. It reads up to 80 pages.
+
+If the AI check that filters results down to the right person fails, it retries in smaller batches before falling back to matching on the surname. If pulling evidence from a batch of pages fails, it retries by splitting the batch before moving on.
+
 Each run shows an estimated cost before it starts and the actual cost afterwards, in the app, the PDF and the Markdown export. Model names can be changed in Settings. API use is billed separately from Claude, ChatGPT or Gemini subscriptions.
 
 **Without a key**, Rapport Card searches about 50 free public sources straight from the browser, in rounds:
@@ -142,6 +146,8 @@ Each run shows an estimated cost before it starts and the actual cost afterwards
 - **By name:** Wikidata, GitHub, Stack Overflow, Hacker News, OpenAlex, DBLP, Semantic Scholar, ORCID, Crossref, Europe PMC, Zenodo, arXiv, Google Books, Open Library, Internet Archive, PeerTube, Apple Podcasts, Bluesky, Mastodon, Wikipedia, DuckDuckGo, GDELT news, IETF Datatracker, NSF and NIH awards, UKRI, DataCite, Figshare, OpenReview, ClinicalTrials.gov, the Library of Congress and GitLab. Institution aliases come from the Research Organization Registry. General web search can be added through your own SearXNG instance.
 - **Accounts they link to themselves:** Keybase proofs, GitHub profile README and organizations, PyPI, their site in the Wayback Machine index, Dev.to, Hashnode, Hugging Face, npm, crates.io, Hacker News profile and Stack Exchange communities.
 - **The company, for interviews:** Wikidata, Wikipedia, open jobs on Greenhouse, Lever, Ashby, SmartRecruiters, Recruitee and Workable, GLEIF legal entity, USAspending contracts, ProPublica nonprofit filings, SEC filings, GitHub organization, news, and recent news about the market for the role.
+
+Round 1 also covers Lemmy, MusicBrainz, HAL, DOAJ, INSPIRE-HEP, OSF, MetaCPAN, Wikiquote, Wikinews, the Federal Register, Reddit mentions, fyyd podcast episodes and GitHub commits under their name. Round 2 adds their GitHub gists, the topics they star, RubyGems and Codeberg.
 
 Sources that block browser requests are skipped. The free run writes a source digest, then opens the full research prompt.
 
@@ -181,6 +187,28 @@ The answer should end with the card as a code block and the evidence list, one s
 E1 | Profile / bio | Stated | About me | https://example.org/about | 2026-03-02 | Says they got into security through helpdesk work
 E2 | Talk / event | Observed | Hunting with KQL, BSides | https://example.org/talk | 2025-10-04 | Session abstract on threat hunting for small teams
 ````
+
+## Saved sessions and reusing a sweep
+
+Each person is a case, and every module you run on them is saved in that case as its own session: **Getting to know them**, **Interviewing with them** and **Exposure check**. Switching between the three options shows that module's saved briefing and card; options with a saved session show **Saved** and the date. Nothing leaves your browser.
+
+Running a second module on the same person reuses the first sweep instead of searching from scratch. The run skips finding, confirming and reading the person again and goes straight to what the new module adds:
+
+| Module you add | What runs |
+|---|---|
+| Getting to know them, or Exposure check | Writing the new briefing and card from the saved evidence |
+| Interviewing with them (first time) | The company, market and role searches, reading the most relevant of those pages, then writing |
+| Interviewing with them, new job link | Reading the new posting, then writing |
+
+Example: a full run on Miles Dyson takes about 28 searches and 25 page reads. Adding the interview module afterwards took 9 searches and 3 page reads in testing, with no identity step. Free-source runs reuse their results the same way.
+
+The run screen says when it's reusing ("Reusing the sweep from Dec 9: 84 pages read, 112 evidence items") with a **Sweep again** link. A fresh sweep for someone who already has saved sessions starts a new case, so the citations in the earlier sessions still point to the right sources.
+
+## Running in the background
+
+- **Desktop:** runs keep going when the tab is behind other windows or apps. Rapport Card holds a browser lock while running so Chrome doesn't freeze the tab, and keeps the screen awake while it's in view.
+- **Phones:** iOS and Android pause a backgrounded browser after a few seconds to a few minutes, and no web page can prevent that. Progress is saved after every step, so when you come back, Rapport Card notices the run was interrupted and picks up from the last finished step on its own. It also retries automatically, up to twice, if the connection dropped while you were away.
+- **Done notification:** if you allow notifications when you start a run, you get one when the briefing is ready and the tab isn't in view.
 
 ## What's in the app
 
